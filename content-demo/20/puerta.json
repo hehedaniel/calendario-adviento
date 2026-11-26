@@ -6,5 +6,8 @@
       "archivo": "audio.mp3",
       "titulo": "Ejemplo"
     }
-  ]
+  ],
+  "reto": {
+    "tipo": "memoria"
+  }
 }

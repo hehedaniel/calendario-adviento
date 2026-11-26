@@ -3,7 +3,7 @@ import { soloAdmin, usaNube } from "./admin";
 import * as almacen from "./almacen";
 import { extension, nombreValido } from "./tipos-medio";
 import { nombreSeguro } from "./nombres";
-import { APERTURAS, type Ajustes, type Bloque, type Puerta } from "./tipos";
+import { APERTURAS, type Ajustes, type Bloque, type Puerta, type Reto } from "./tipos";
 
 export type { Archivo } from "./almacen";
 
@@ -60,6 +60,30 @@ function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
   }
 }
 
+function limpiarReto(r: Reto | undefined): Reto | null {
+  if (!r) return null;
+  const t = (x: unknown) => (typeof x === "string" ? x.trim().slice(0, 500) : "");
+  const intentos = Math.min(10, Math.max(1, Math.round(Number((r as { intentos?: number }).intentos) || 3)));
+  const pista = t((r as { pista?: string }).pista);
+  switch (r.tipo) {
+    case "pregunta": {
+      const respuestas = (Array.isArray(r.respuestas) ? r.respuestas : []).map(t).filter(Boolean);
+      if (!t(r.pregunta) || !respuestas.length) return null;
+      return { tipo: "pregunta", pregunta: t(r.pregunta), respuestas, ...(pista && { pista }), intentos };
+    }
+    case "opciones": {
+      const opciones = (Array.isArray(r.opciones) ? r.opciones : []).map(t).filter(Boolean);
+      const correcta = Number(r.correcta);
+      if (!t(r.pregunta) || opciones.length < 2 || !(correcta >= 0 && correcta < opciones.length)) return null;
+      return { tipo: "opciones", pregunta: t(r.pregunta), opciones, correcta, ...(pista && { pista }), intentos };
+    }
+    case "memoria":
+      return { tipo: "memoria" };
+    default:
+      return null;
+  }
+}
+
 export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
   await soloAdmin();
   const existentes = new Set((await almacen.listarArchivos(dia)).map((a) => a.nombre));
@@ -69,6 +93,8 @@ export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
     ...(p.apertura && p.apertura !== "auto" && APERTURAS.includes(p.apertura) && { apertura: p.apertura }),
     bloques: (p.bloques ?? []).map((b) => limpiarBloque(b, existentes)).filter((b): b is Bloque => !!b),
   };
+  const reto = limpiarReto(p.reto);
+  if (reto) limpia.reto = reto;
   await almacen.guardarPuerta(dia, limpia);
   return limpia;
 }

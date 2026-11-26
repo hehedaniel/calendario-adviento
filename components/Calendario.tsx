@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import type { PuertaResumen } from "@/lib/tipos";
 import { textoQueda, useRelojServidor } from "./useRelojServidor";
 import { Luces } from "./Luces";
+import { ControlesNieve } from "./Nieve";
 import { SelectorTema } from "./SelectorTema";
 import { borrarVistas, leerVistas } from "./vistas";
+import { reiniciarRetosDemo } from "@/app/reto-acciones";
 
 const ANCHAS = new Set([7, 13, 19]);
 const ALTAS = new Set([2, 16]);
@@ -19,6 +21,7 @@ export function Calendario({
   terminado,
   obligarOrden,
   luces,
+  nieve = false,
   base = "",
   etiqueta,
   reiniciable = false,
@@ -29,6 +32,7 @@ export function Calendario({
   terminado: boolean;
   obligarOrden: boolean;
   luces: boolean;
+  nieve?: boolean;
   /** Prefijo de las rutas: "" para el calendario real, "/demo" para la versión de prueba. */
   base?: string;
   etiqueta?: string;
@@ -113,6 +117,7 @@ export function Calendario({
 
   function reiniciar() {
     borrarVistas(base);
+    reiniciarRetosDemo().catch(() => {});
     try {
       sessionStorage.removeItem(`sobre-abierto${base}`);
     } catch {}
@@ -223,6 +228,7 @@ export function Calendario({
         )}
 
         <SelectorTema base={base} />
+        {nieve && <ControlesNieve />}
       </main>
 
       {aviso && (

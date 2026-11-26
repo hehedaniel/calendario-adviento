@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
-import type { Apertura } from "@/lib/tipos";
+import type { Apertura, RetoPublico } from "@/lib/tipos";
+import { RetoPuerta } from "./RetoPuerta";
 import { leerVistas, marcarVista } from "./vistas";
 import { BolaNieve, Calcetin, Cascanueces, Copo, Galleta, Llave, Pergamino, Puzle, Vaho } from "./AperturasNuevas";
 
 type Modo = Exclude<Apertura, "auto">;
-type Fase = "comprobando" | "orden" | "revelando" | "cargando" | "contenido";
+type Fase = "comprobando" | "orden" | "reto" | "revelando" | "cargando" | "contenido";
 
 /** Espera a que las imágenes del contenido estén descargadas y decodificadas (con un tope, por si la red va mal). */
 function imagenesListas(caja: HTMLElement | null, tope = 4000): Promise<void> {
@@ -44,8 +45,11 @@ export function Revelado({
   especial,
   vistaPrevia = false,
   base = "",
+  reto,
   children,
 }: {
+  /** Puerta sorpresa sin superar: se enseña el reto y el servidor no ha mandado el contenido. */
+  reto?: RetoPublico;
   vistaPrevia?: boolean;
   base?: string;
   dia: number;
@@ -74,9 +78,15 @@ export function Revelado({
         }
       }
     }
-    setFase(modo === "nada" ? "cargando" : "revelando");
-    if (modo === "nada") marcarVista(dia, base);
-  }, [dia, modo, obligarOrden, vistaPrevia, base]);
+    if (reto) return setFase("reto");
+    if (modo === "nada") {
+      // Primera vez sin animación (o justo después de superar el reto): también hay estrellas.
+      fiesta.current = conDestellos || especial;
+      marcarVista(dia, base);
+      return setFase("cargando");
+    }
+    setFase("revelando");
+  }, [dia, modo, obligarOrden, vistaPrevia, base, reto, conDestellos, especial]);
 
   // Antes de enseñar el contenido, las fotos tienen que estar ya cargadas: así no hay tirones.
   useEffect(() => {
@@ -116,6 +126,14 @@ export function Revelado({
           ← Volver al calendario
         </Link>
       </main>
+    );
+  }
+
+  if (fase === "reto" && reto) {
+    return (
+      <div className="revelado revelado-reto">
+        <RetoPuerta dia={dia} reto={reto} demo={!!base} />
+      </div>
     );
   }
 

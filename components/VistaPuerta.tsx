@@ -2,7 +2,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { aperturaDe } from "@/lib/ajustes";
 import { imagenesDe } from "@/lib/imagenes";
-import type { Ajustes, Bloque, Puerta } from "@/lib/tipos";
+import type { Ajustes, Bloque, Puerta, RetoPublico } from "@/lib/tipos";
 import { urlIncrustada } from "./incrustar";
 import { Revelado } from "./Revelado";
 
@@ -124,6 +124,7 @@ export function VistaPuerta({
   volver = "/",
   vistaPrevia = false,
   base = "",
+  reto,
 }: {
   dia: number;
   puerta: Puerta;
@@ -131,6 +132,8 @@ export function VistaPuerta({
   volver?: string;
   vistaPrevia?: boolean;
   base?: string;
+  /** Reto pendiente. Entonces `puerta` llega vacía: el contenido no sale del servidor hasta superarlo. */
+  reto?: RetoPublico;
 }) {
   const especial = dia === 24;
   // Las fotos de la puerta empiezan a descargarse en cuanto llega la página, antes de la animación.
@@ -157,9 +160,10 @@ export function VistaPuerta({
   );
   return (
     <Revelado
-      key={vistaPrevia ? `prev-${Date.now()}` : dia}
+      key={vistaPrevia ? `prev-${Date.now()}` : `${dia}-${reto ? "reto" : "abierta"}`}
       dia={dia}
-      modo={aperturaDe(dia, puerta.apertura)}
+      modo={reto || puerta.reto ? "nada" : aperturaDe(dia, puerta.apertura)}
+      reto={vistaPrevia ? undefined : reto}
       obligarOrden={ajustes.obligarOrden && !vistaPrevia}
       conDestellos={ajustes.efectos.destellos}
       especial={especial}

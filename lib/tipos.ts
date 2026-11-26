@@ -45,7 +45,25 @@ export interface Puerta {
   apertura?: Apertura;
   subtitulo?: string;
   bloques: Bloque[];
+  /** Puerta sorpresa: en vez de la apertura, hay que superar esto. Las respuestas nunca salen del servidor. */
+  reto?: Reto;
 }
+
+export const TIPOS_RETO = ["pregunta", "opciones", "memoria"] as const;
+
+export type Reto =
+  /** Pregunta de respuesta libre. Vale cualquiera de `respuestas` (sin importar mayúsculas, tildes ni signos). */
+  | { tipo: "pregunta"; pregunta: string; respuestas: string[]; pista?: string; intentos?: number }
+  /** Pregunta con varias opciones; `correcta` es la posición de la buena (empezando en 0). */
+  | { tipo: "opciones"; pregunta: string; opciones: string[]; correcta: number; pista?: string; intentos?: number }
+  /** Minijuego de parejas. */
+  | { tipo: "memoria" };
+
+/** Lo que sí puede ver el navegador de un reto: sin respuestas. */
+export type RetoPublico =
+  | { tipo: "pregunta"; pregunta: string; pista?: string; intentos: number }
+  | { tipo: "opciones"; pregunta: string; opciones: string[]; pista?: string; intentos: number }
+  | { tipo: "memoria" };
 
 /** Lo que llega al navegador por cada puerta en la cuadrícula: nada de contenido. */
 export interface PuertaResumen {

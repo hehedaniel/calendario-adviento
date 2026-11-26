@@ -21,6 +21,7 @@ export default async function Demo() {
       ahoraServidor={instanteLocal(ANIO, 12, 24, 12)}
       obligarOrden={ajustes.obligarOrden}
       luces={ajustes.efectos.luces}
+      nieve={ajustes.efectos.nieve}
     />
   );
 }

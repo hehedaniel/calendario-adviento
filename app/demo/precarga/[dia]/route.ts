@@ -10,5 +10,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ dia: string }>
   const { dia: diaTxt } = await ctx.params;
   const dia = Number(diaTxt);
   if (!/^\d{1,2}$/.test(diaTxt) || !esDiaValido(dia)) return noEncontrado();
-  return Response.json({ imagenes: imagenesDe(await leerPuertaDemo(dia)) });
+  const puerta = await leerPuertaDemo(dia);
+  return Response.json({ imagenes: puerta.reto ? [] : imagenesDe(puerta) });
 }

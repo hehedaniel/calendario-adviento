@@ -5,5 +5,17 @@
       "tipo": "vale",
       "texto": "elegir la peli esta noche"
     }
-  ]
+  ],
+  "reto": {
+    "tipo": "opciones",
+    "pregunta": "¿Cuántas puertas tiene este calendario?",
+    "opciones": [
+      "12",
+      "24",
+      "31"
+    ],
+    "correcta": 1,
+    "pista": "Una por día hasta Nochebuena",
+    "intentos": 2
+  }
 }

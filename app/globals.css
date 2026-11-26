@@ -49,6 +49,10 @@ a { color: inherit; }
 }
 @keyframes nevar { from { background-position: 0 0; } to { background-position: 60px 720px; } }
 @media (prefers-reduced-motion: reduce) { .nieve { animation: none; } }
+.nieve-viva { background: none; animation: none; width: 100vw; height: 100vh; opacity: .75; }
+.controles-nieve { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; margin: .8rem auto 0; font-size: .72rem; opacity: .55; transition: opacity .3s ease; }
+.controles-nieve:hover, .controles-nieve:focus-within { opacity: 1; }
+.controles-nieve button { border: 1px solid currentColor; background: none; border-radius: 999px; padding: .25rem .7rem; font-size: .72rem; }
 
 main { position: relative; z-index: 1; }
 
@@ -542,7 +546,7 @@ html[data-tema="kraft"] { background: #b08d63; }
 .panel-tipos { display: flex; gap: .3rem; flex-wrap: wrap; align-items: center; font-size: .95rem; }
 .panel-meta { color: #888; font-size: .8rem; margin-left: .3rem; }
 .panel-campo { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .8rem; font-weight: 700; font-size: .9rem; }
-.panel input:not([type=checkbox]):not([type=file]), .panel textarea, .panel select {
+.panel input:not([type=checkbox]):not([type=file]):not([type=radio]), .panel textarea, .panel select {
   width: 100%; font: inherit; font-weight: 400; padding: .6rem .7rem; border-radius: 9px; border: 1px solid #d9d2c3; background: #fffdf9; color: #222;
 }
 .panel textarea { resize: vertical; line-height: 1.5; }
@@ -776,3 +780,33 @@ html[data-tema="kraft"] { background: #b08d63; }
 @media (prefers-reduced-motion: reduce) {
   .bola, .galleta, .pergamino.atado, .copo, .llave { animation: none; }
 }
+
+/* ============ Puertas sorpresa ============ */
+.revelado-reto { overflow-y: auto; }
+.reto { width: min(92vw, 380px); display: flex; flex-direction: column; align-items: center; gap: .9rem; text-align: center; padding: 1.6rem 1.2rem; border-radius: 18px; background: var(--papel); color: var(--vino); box-shadow: var(--sombra); border: 3px double var(--oro); }
+.reto-etq { margin: 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 800; opacity: .8; }
+.reto-pregunta { margin: 0; font-family: var(--fuente-titulos), serif; font-size: 1.5rem; line-height: 1.2; }
+.reto-form { display: flex; flex-direction: column; gap: .6rem; width: 100%; }
+.reto-campo { width: 100%; padding: .8rem 1rem; border-radius: 12px; border: 2px solid #e0d4bd; font: inherit; font-size: 1.1rem; text-align: center; background: #fff; color: #2b1a12; }
+.reto-campo:focus { outline: none; border-color: var(--oro); }
+.reto-opciones { display: flex; flex-direction: column; gap: .5rem; width: 100%; }
+.reto-opcion { padding: .8rem 1rem; border-radius: 12px; border: 2px solid #e0d4bd; background: #fff; color: #2b1a12; font-weight: 700; font-size: 1rem; transition: transform .15s ease, opacity .2s ease; }
+.reto-opcion:active { transform: scale(.97); }
+.reto-opcion.mal { opacity: .4; text-decoration: line-through; border-color: #d9a3a3; }
+.reto-estado { margin: 0; min-height: 1.3em; font-weight: 700; }
+.reto-pista { margin: 0; font-size: .95rem; padding: .5rem .8rem; border-radius: 10px; background: rgba(201,161,74,.15); }
+.reto-rendirse { border: 0; background: none; text-decoration: underline; opacity: .7; font-size: .9rem; color: inherit; }
+.reto-solucion { margin: 0; font-family: var(--fuente-titulos), serif; font-size: 2rem; font-style: italic; }
+.reto-acierto { animation: latido .6s ease; box-shadow: var(--sombra), 0 0 40px 8px rgba(255,230,160,.6); }
+.memoria { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; width: 100%; }
+.memoria-carta { position: relative; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; perspective: 500px; }
+.memoria-dorso, .memoria-cara { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; backface-visibility: hidden; transition: transform .4s ease; font-size: 1.8rem; }
+.memoria-dorso { background: repeating-linear-gradient(45deg, #b3263a 0 8px, #c23347 8px 16px); color: #f5e2a0; font-size: 1.2rem; box-shadow: inset 0 0 0 3px #e8cf8a; }
+.memoria-cara { background: #fff; transform: rotateY(180deg); box-shadow: inset 0 0 0 2px #e0d4bd; }
+.memoria-carta.vuelta .memoria-dorso { transform: rotateY(180deg); }
+.memoria-carta.vuelta .memoria-cara { transform: rotateY(360deg); }
+.memoria-carta.hecha .memoria-cara { box-shadow: inset 0 0 0 3px var(--oro); background: #fff8e4; }
+.panel-nota { margin: 0 0 .8rem; font-size: .85rem; color: #6b6257; }
+.panel-opcion { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+.panel-opcion input[type="text"], .panel-opcion input:not([type]) { flex: 1; }
+.panel-mini { align-self: flex-start; white-space: nowrap; width: auto; height: auto; border: 1px dashed #c9bfa9; background: none; border-radius: 999px; padding: .3rem .8rem; font: inherit; font-size: .85rem; }

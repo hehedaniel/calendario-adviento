@@ -6,6 +6,7 @@ import { leerAjustes } from "@/lib/almacen";
 import { leerPuertaSiAbierta } from "@/lib/contenido";
 import { aperturaPuerta, ahora, esDiaValido, estadoPuerta } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
+import { retoPublico, retoSuperado } from "@/lib/reto";
 
 export const dynamic = "force-dynamic";
 
@@ -38,5 +39,9 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
     );
   }
 
+  // Puerta sorpresa sin superar: solo viaja la pregunta, ni el contenido ni la respuesta.
+  if (puerta.reto && !(await retoSuperado(dia, false))) {
+    return <VistaPuerta dia={dia} puerta={{ titulo: "", bloques: [] }} reto={retoPublico(puerta.reto)} ajustes={await leerAjustes()} />;
+  }
   return <VistaPuerta dia={dia} puerta={puerta} ajustes={await leerAjustes()} />;
 }

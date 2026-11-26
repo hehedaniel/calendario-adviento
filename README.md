@@ -7,7 +7,7 @@
 - El contenido se edita desde el móvil en `/config` y se guarda en un almacén privado de Vercel Blob.
 - Hay una versión de prueba en `/demo` para enseñarla sin destripar nada.
 
-**Índice:** [Desplegar en Vercel](#desplegar-en-vercel-paso-a-paso) · [Variables](#variables-de-entorno) · [Panel /config](#panel-de-configuración) · [Aperturas](#aperturas) · [Qué ve ella](#qué-ve-ella) · [Demo](#versión-de-prueba-demo) · [Bloqueo](#cómo-funciona-el-bloqueo) · [Contenido](#añadir-o-cambiar-una-puerta) · [Límites](#límites-de-tamaño) · [Copia para otra persona](#hacer-una-copia-para-otra-persona) · [Local](#arrancar-en-local)
+**Índice:** [Desplegar en Vercel](#desplegar-en-vercel-paso-a-paso) · [Variables](#variables-de-entorno) · [Panel /config](#panel-de-configuración) · [Aperturas](#aperturas) · [Puertas sorpresa](#puertas-sorpresa) · [Qué ve ella](#qué-ve-ella) · [Demo](#versión-de-prueba-demo) · [Bloqueo](#cómo-funciona-el-bloqueo) · [Contenido](#añadir-o-cambiar-una-puerta) · [Límites](#límites-de-tamaño) · [Copia para otra persona](#hacer-una-copia-para-otra-persona) · [Local](#arrancar-en-local)
 
 ## Arrancar en local
 
@@ -84,6 +84,33 @@ La primera vez que abre cada puerta tiene que "destaparla". Hay catorce formas y
 
 Después sale una lluvia de estrellas (y confeti el día 24). Si se ha saltado alguna puerta anterior, se le pide que la abra primero.
 
+## Puertas sorpresa
+
+En cualquier puerta puedes poner un reto en lugar de la animación. Se configura en `/config` → la puerta → **🎁 Puerta sorpresa**:
+
+| tipo | cómo es |
+|------|---------|
+| ❓ Pregunta | escribe la respuesta. Pones una o varias que valgan (una por línea); da igual mayúsculas, tildes y signos (`¡París!` = `paris`) |
+| 🔘 Opciones | elige entre 2 y 6 opciones; marcas cuál es la buena |
+| 🃏 Parejas | minijuego de memoria con 6 parejas de cartas navideñas |
+
+- **Pista:** opcional, sale después del primer fallo.
+- **Me rindo:** aparece tras los fallos que digas (3 por defecto). Le enseña la respuesta y abre la puerta.
+- **Seguridad:**
+  - La respuesta se comprueba en el servidor y nunca llega al navegador.
+  - Mientras no lo supere, de esa puerta solo viaja la pregunta. No viaja ni el contenido, ni las fotos (tampoco se precargan), ni la respuesta.
+  - El reto no se salta el bloqueo por fecha: antes de su día ni siquiera se puede responder.
+- Al superarlo se guarda en su navegador (una cookie por puerta), así que si vuelve a entrar ya la ve abierta.
+- La vista previa del panel enseña directamente el contenido, sin el reto. Para probar el reto, mira la demo.
+
+En `puerta.json` se escribe así:
+
+```json
+"reto": { "tipo": "pregunta", "pregunta": "¿Dónde nos conocimos?", "respuestas": ["retiro", "el retiro"], "pista": "Hay un lago", "intentos": 3 }
+"reto": { "tipo": "opciones", "pregunta": "¿Cuál fue nuestra primera peli?", "opciones": ["Up", "Coco", "Frozen"], "correcta": 1 }
+"reto": { "tipo": "memoria" }
+```
+
 ## Qué ve ella
 
 1. **PIN** (si has puesto `PIN`): una pantalla con lazo pide el código. Se recuerda 90 días en ese navegador.
@@ -94,7 +121,8 @@ Después sale una lluvia de estrellas (y confeti el día 24). Si se ha saltado a
    - **La que toca abrir** (la primera disponible que aún no ha abierto) brilla con un halo que late y un reflejo, y lleva "ábreme". Si se salta un día, brilla la que se dejó.
    - Las que ya abrió se quedan entornadas.
 4. **Puerta:** la animación de apertura que toque, luego el contenido con lluvia de estrellas (y confeti el 24).
-5. **Selector de diseño:** al final del calendario hay una fila discreta con 4 circulitos (Clásico, Nórdico, Noche de regalos, Papel kraft). El que elija se guarda en su móvil y manda sobre el diseño del panel. En el panel `/config` siempre se ve el diseño guardado en los ajustes.
+5. **Nieve viva:** si la nieve está activada, cae en un canvas ligero. Al inclinar el móvil, el viento la lleva hacia ese lado, y también se puede empujar arrastrando el dedo. Al final del calendario hay dos botones discretos: "❄ Nieve: sí/no", para apagarla en ese móvil, y en iPhone "📱 Moverla inclinando el móvil", porque iOS pide permiso para usar el sensor. Si no da permiso, se sigue moviendo con el dedo. Con "reducir movimiento" activado en el móvil, la nieve se queda quieta. Se para sola cuando la pestaña no se ve.
+6. **Selector de diseño:** al final del calendario hay una fila discreta con 4 circulitos (Clásico, Nórdico, Noche de regalos, Papel kraft). El que elija se guarda en su móvil y manda sobre el diseño del panel. En el panel `/config` siempre se ve el diseño guardado en los ajustes.
 
 ### Precarga (sin tirones)
 
@@ -114,6 +142,7 @@ En `/demo` hay una copia para enseñar a quien quieras, por ejemplo `https://tu-
 - Usa solo el contenido de ejemplo de `content-demo/`. Nunca lee la nube ni el contenido real.
 - Cuando se han abierto las 24, aparece un botón para cerrarlas todas y empezar de nuevo.
 - Tiene su propio selector de diseño y su propia lista de puertas vistas, separados de la web real.
+- Las puertas 16 (pregunta), 18 (opciones) y 20 (parejas) son puertas sorpresa de ejemplo. Al reiniciar, también se vuelven a cerrar.
 
 Para cambiar lo que se ve en la demo, edita `content-demo/` igual que `content/`.
 
@@ -243,8 +272,8 @@ Tiene manifest e iconos: en Android, Chrome ofrece "Instalar aplicación"; en iP
 | Carpeta / archivo | Qué es |
 |-------------------|--------|
 | `app/` | Páginas: portada, `puerta/[dia]`, `config/`, `demo/` y las rutas `api/media` y `api/precarga` |
-| `components/` | Calendario, aperturas (`Revelado.tsx` y `AperturasNuevas.tsx`), vista de puerta, panel |
-| `lib/` | Fechas y bloqueo (`fechas.ts`), sesión y PIN, panel, almacén (repo + nube), demo |
+| `components/` | Calendario, aperturas (`Revelado.tsx` y `AperturasNuevas.tsx`), puertas sorpresa (`RetoPuerta.tsx`), nieve (`Nieve.tsx`), vista de puerta, panel |
+| `lib/` | Fechas y bloqueo (`fechas.ts`), sesión y PIN, retos (`reto.ts`), panel, almacén (repo + nube), demo |
 | `content/` | Contenido de ejemplo de cada puerta (lo de la nube manda sobre esto) |
 | `content-demo/` | Contenido de la versión de prueba |
 | `ajustes.json` | Diseño, orden obligatorio y efectos por defecto |

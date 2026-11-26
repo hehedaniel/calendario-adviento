@@ -1,5 +1,6 @@
 import { leerPuertaSiAbierta } from "@/lib/contenido";
 import { imagenesDe } from "@/lib/imagenes";
+import { retoSuperado } from "@/lib/reto";
 import { haySesion } from "@/lib/sesion";
 import { noEncontrado } from "@/lib/servirArchivo";
 
@@ -16,5 +17,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ dia: string }>
   if (!(await haySesion())) return noEncontrado();
   const puerta = await leerPuertaSiAbierta(Number(diaTxt));
   if (!puerta) return noEncontrado();
+  // Si es puerta sorpresa y aún no la ha superado, no se adelanta nada de su contenido.
+  if (puerta.reto && !(await retoSuperado(Number(diaTxt), false))) return Response.json({ imagenes: [] }, { headers: { "Cache-Control": "private, no-store" } });
   return Response.json({ imagenes: imagenesDe(puerta) }, { headers: { "Cache-Control": "private, no-store" } });
 }

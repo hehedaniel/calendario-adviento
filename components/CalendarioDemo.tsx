@@ -8,7 +8,7 @@ import { PantallaPin } from "./PantallaPin";
 const CLAVE_PIN = "demo-pin";
 
 /** La demo pide PIN para que se vea igual que la de verdad, pero vale cualquier número. */
-export function CalendarioDemo(props: { puertas: PuertaResumen[]; ahoraServidor: number; obligarOrden: boolean; luces: boolean }) {
+export function CalendarioDemo(props: { puertas: PuertaResumen[]; ahoraServidor: number; obligarOrden: boolean; luces: boolean; nieve: boolean }) {
   const [dentro, setDentro] = useState<boolean | null>(null);
 
   useEffect(() => {

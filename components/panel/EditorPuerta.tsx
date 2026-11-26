@@ -7,7 +7,7 @@ import { uploadPresigned } from "@vercel/blob/client";
 import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones";
 import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
-import { APERTURAS, type Apertura, type Bloque, type Puerta } from "@/lib/tipos";
+import { APERTURAS, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
 
 interface Archivo {
   nombre: string;
@@ -210,6 +210,8 @@ export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; in
         </label>
       </section>
 
+      <EditorReto reto={p.reto} cambiar={(reto) => cambiar({ ...p, reto })} />
+
       <section className="panel-caja">
         <h2>Archivos de esta puerta</h2>
         <label className={`panel-subir ${subiendo ? "subiendo" : ""}`}>
@@ -379,4 +381,94 @@ function CamposBloque({
     case "texto":
       return <textarea rows={3} value={b.texto} onChange={(e) => onChange({ ...b, texto: e.target.value })} />;
   }
+}
+
+/* ---------- Puerta sorpresa ---------- */
+function EditorReto({ reto, cambiar }: { reto?: Reto; cambiar: (r: Reto | undefined) => void }) {
+  const tipo = reto?.tipo ?? "ninguno";
+  const lineas = (s: string) => s.split("\n");
+  const pista = reto && reto.tipo !== "memoria" ? (reto.pista ?? "") : "";
+  const intentos = reto && reto.tipo !== "memoria" ? (reto.intentos ?? 3) : 3;
+
+  const elegirTipo = (t: string) => {
+    if (t === "ninguno") return cambiar(undefined);
+    const pregunta = reto && reto.tipo !== "memoria" ? reto.pregunta : "";
+    if (t === "pregunta") cambiar({ tipo: "pregunta", pregunta, respuestas: [""], intentos, ...(pista && { pista }) });
+    if (t === "opciones") cambiar({ tipo: "opciones", pregunta, opciones: ["", "", ""], correcta: 0, intentos, ...(pista && { pista }) });
+    if (t === "memoria") cambiar({ tipo: "memoria" });
+  };
+
+  return (
+    <section className="panel-caja">
+      <h2>🎁 Puerta sorpresa</h2>
+      <p className="panel-nota">En vez de la animación, tiene que acertar o jugar para abrirla. La respuesta se comprueba en el servidor y la fecha sigue mandando.</p>
+      <label className="panel-campo">
+        <span>Tipo</span>
+        <select value={tipo} onChange={(e) => elegirTipo(e.target.value)}>
+          <option value="ninguno">Ninguna (puerta normal)</option>
+          <option value="pregunta">❓ Pregunta con respuesta escrita</option>
+          <option value="opciones">🔘 Pregunta con opciones</option>
+          <option value="memoria">🃏 Minijuego de parejas</option>
+        </select>
+      </label>
+
+      {reto && reto.tipo !== "memoria" && (
+        <>
+          <label className="panel-campo">
+            <span>Pregunta</span>
+            <input value={reto.pregunta} onChange={(e) => cambiar({ ...reto, pregunta: e.target.value })} placeholder="¿Dónde nos dimos el primer beso?" />
+          </label>
+
+          {reto.tipo === "pregunta" && (
+            <label className="panel-campo">
+              <span>Respuestas que valen (una por línea; da igual mayúsculas y tildes)</span>
+              <textarea rows={3} value={reto.respuestas.join("\n")} onChange={(e) => cambiar({ ...reto, respuestas: lineas(e.target.value) })} placeholder={"retiro\nel retiro\nparque del retiro"} />
+            </label>
+          )}
+
+          {reto.tipo === "opciones" && (
+            <div className="panel-campo">
+              <span>Opciones (marca la buena)</span>
+              {reto.opciones.map((o, i) => (
+                <div key={i} className="panel-opcion">
+                  <input type="radio" name="correcta" checked={reto.correcta === i} onChange={() => cambiar({ ...reto, correcta: i })} aria-label="Es la buena" />
+                  <input value={o} onChange={(e) => cambiar({ ...reto, opciones: reto.opciones.map((x, j) => (j === i ? e.target.value : x)) })} placeholder={`Opción ${i + 1}`} />
+                  {reto.opciones.length > 2 && (
+                    <button
+                      onClick={() =>
+                        cambiar({
+                          ...reto,
+                          opciones: reto.opciones.filter((_, j) => j !== i),
+                          correcta: reto.correcta === i ? 0 : reto.correcta > i ? reto.correcta - 1 : reto.correcta,
+                        })
+                      }
+                      aria-label="Quitar opción"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              ))}
+              {reto.opciones.length < 6 && (
+                <button className="panel-mini" onClick={() => cambiar({ ...reto, opciones: [...reto.opciones, ""] })}>
+                  ＋ Añadir opción
+                </button>
+              )}
+            </div>
+          )}
+
+          <label className="panel-campo">
+            <span>Pista (sale tras el primer fallo, opcional)</span>
+            <input value={pista} onChange={(e) => cambiar({ ...reto, pista: e.target.value })} />
+          </label>
+          <label className="panel-campo">
+            <span>Fallos antes de que salga &quot;Me rindo&quot;</span>
+            <input type="number" min={1} max={10} value={intentos} onChange={(e) => cambiar({ ...reto, intentos: Number(e.target.value) })} />
+          </label>
+        </>
+      )}
+
+      {reto?.tipo === "memoria" && <p className="panel-nota">Tendrá que encontrar 6 parejas de cartas navideñas para abrirla.</p>}
+    </section>
+  );
 }

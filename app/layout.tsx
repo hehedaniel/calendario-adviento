@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito } from "next/font/google";
+import { Nieve } from "@/components/Nieve";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import { leerAjustes } from "@/lib/almacen";
 import "./globals.css";
@@ -30,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
       <body>
-        {ajustes.efectos.nieve && <div className="nieve" aria-hidden />}
+        {ajustes.efectos.nieve && <Nieve />}
         {children}
       </body>
     </html>

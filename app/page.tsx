@@ -31,6 +31,7 @@ export default async function Inicio() {
       terminado={terminado}
       obligarOrden={ajustes.obligarOrden}
       luces={ajustes.efectos.luces}
+      nieve={ajustes.efectos.nieve}
     />
   );
 }
