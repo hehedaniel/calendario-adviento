@@ -268,12 +268,14 @@ main { position: relative; z-index: 1; }
 .vista-puerta.especial .vista-dia::before, .vista-puerta.especial .vista-dia::after { content: " ✦ "; }
 .vista-puerta.especial .bloque-carta { border: 2px solid var(--oro); }
 
-/* ============ Selector de tema (solo desarrollo) ============ */
-.selector-tema {
-  position: fixed; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 100; opacity: .8;
-  border: 0; border-radius: 999px; padding: 0.5rem 0.9rem; font-size: 0.8rem; font-weight: 700;
-  background: rgba(0,0,0,.75); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35);
-}
+/* ============ Selector de tema (al final del calendario) ============ */
+.selector-tema { display: flex; align-items: center; justify-content: center; gap: 0.55rem; margin: 2.2rem auto 0; opacity: 0.55; transition: opacity .3s ease; }
+.selector-tema:hover, .selector-tema:focus-within { opacity: 1; }
+.selector-tema-etq { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; margin-right: 0.2rem; }
+.selector-tema-opcion { width: 26px; height: 26px; padding: 0; border-radius: 50%; overflow: hidden; border: 2px solid rgba(255,255,255,.35); background: none; cursor: pointer; transition: transform .2s ease, border-color .2s ease; }
+.selector-tema-opcion .panel-tema-muestra { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.selector-tema-opcion.activo { border-color: currentColor; transform: scale(1.15); }
+.selector-tema-opcion:hover { transform: scale(1.15); }
 
 /* ============ Guirnalda de luces ============ */
 .luces { position: relative; height: 34px; margin: 0 6px -12px; z-index: 3; pointer-events: none; }

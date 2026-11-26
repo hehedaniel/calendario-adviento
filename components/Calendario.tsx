@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { PuertaResumen } from "@/lib/tipos";
 import { textoQueda, useRelojServidor } from "./useRelojServidor";
 import { Luces } from "./Luces";
+import { SelectorTema } from "./SelectorTema";
 import { borrarVistas, leerVistas } from "./vistas";
 
 const ANCHAS = new Set([7, 13, 19]);
@@ -201,6 +202,8 @@ export function Calendario({
             </button>
           </div>
         )}
+
+        <SelectorTema base={base} />
       </main>
 
       {aviso && (

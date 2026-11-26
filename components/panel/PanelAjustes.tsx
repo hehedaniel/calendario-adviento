@@ -14,7 +14,6 @@ export function PanelAjustes({ inicial }: { inicial: Ajustes }) {
     setA(nuevo);
     empezar(async () => {
       await guardarAjustesAccion(nuevo);
-      document.cookie = "tema-prueba=; path=/; max-age=0";
       setMsg("Guardado ✓");
       setTimeout(() => setMsg(""), 1800);
     });
