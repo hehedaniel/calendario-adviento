@@ -37,7 +37,7 @@ Lo que se sube online manda sobre lo del repo: si una puerta tiene `puerta.json`
 
 ### Activar el panel online (una vez)
 
-1. En Vercel, en tu proyecto: Storage → Create → **Blob**, elige acceso **Private** y conéctalo al proyecto. Vercel añade solo `BLOB_READ_WRITE_TOKEN`.
+1. En Vercel, en tu proyecto: Storage → Create → **Blob**, elige acceso **Private** y conéctalo al proyecto. Vercel añade solo `BLOB_STORE_ID` (o `BLOB_READ_WRITE_TOKEN` en almacenes antiguos); vale cualquiera de los dos.
 2. En Settings → Environment Variables añade `ADMIN_CLAVE` (una contraseña larga que ella no sepa) y `SECRETO_SESION` si no lo tenías.
 3. Redeploy. Entra en `https://tu-web/config`.
 
@@ -139,7 +139,7 @@ Si un vídeo es muy largo, súbelo a YouTube como **oculto** y usa `"youtube": "
 | `PIN`             | Código para entrar (opcional) |
 | `SECRETO_SESION`  | Cadena aleatoria larga para firmar las sesiones (PIN y admin) |
 | `ADMIN_CLAVE`     | Contraseña del panel online (mínimo 8 caracteres) |
-| `BLOB_READ_WRITE_TOKEN` | La pone Vercel al conectar el almacén Blob privado |
+| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | Las pone Vercel al conectar el almacén Blob privado |
 | `FECHA_SIMULADA`  | Solo desarrollo, ver arriba |
 
 ## Desplegar en Vercel

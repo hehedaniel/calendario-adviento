@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones";
 import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
@@ -115,7 +115,7 @@ export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; in
           }
         }
         if (!nombreValido(nombre)) throw new Error("tipo de archivo no admitido");
-        const r = await upload(rutaNube(dia, nombre), datos, {
+        const r = await uploadPresigned(rutaNube(dia, nombre), datos, {
           access: "private",
           handleUploadUrl: "/config/subir-token",
           multipart: datos.size > 20 * 1024 * 1024,

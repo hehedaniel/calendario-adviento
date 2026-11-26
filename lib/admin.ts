@@ -14,7 +14,9 @@ export const COOKIE_ADMIN = "admin";
 const CLAVE = (process.env.ADMIN_CLAVE || "").trim();
 
 export const enDesarrollo = () => process.env.NODE_ENV === "development";
-export const usaNube = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+// Vercel conecta el almacén Blob de dos formas: con BLOB_READ_WRITE_TOKEN (la clásica)
+// o con BLOB_STORE_ID + OIDC (la nueva, sin token). La librería sabe usar las dos.
+export const usaNube = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 export const panelDisponible = () => enDesarrollo() || (CLAVE.length >= 8 && usaNube());
 
 const firma = () => createHmac("sha256", `${SECRETO}:admin:${CLAVE}`).update("panel-calendario").digest("hex");
