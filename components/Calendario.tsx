@@ -129,6 +129,25 @@ export function Calendario({
     [puertas, vistas, abriendo],
   );
 
+  // En cuanto se sabe qué puerta toca, se descargan su página y sus fotos para que al abrirla no haya tirones.
+  // El servidor solo da la lista si esa puerta ya se puede abrir.
+  const precargadas = useRef(new Set<number>());
+  useEffect(() => {
+    if (!toca || precargadas.current.has(toca)) return;
+    precargadas.current.add(toca);
+    router.prefetch(`${base}/puerta/${toca}`);
+    fetch(`${base || "/api"}/precarga/${toca}`)
+      .then((r) => (r.ok ? r.json() : { imagenes: [] }))
+      .then(({ imagenes }: { imagenes: string[] }) => {
+        for (const url of imagenes) {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = url;
+        }
+      })
+      .catch(() => {});
+  }, [toca, base, router]);
+
   let cabecera: string;
   if (terminado) cabecera = "Gracias por abrir las 24 puertas conmigo ❤";
   else if (!siguiente) cabecera = "¡Feliz Nochebuena! Ya están todas abiertas";

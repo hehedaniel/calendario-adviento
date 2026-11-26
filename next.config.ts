@@ -13,6 +13,8 @@ const config: NextConfig = {
     "/config": ["./content/**/*"],
     "/demo/media/[dia]/[archivo]": ["./content-demo/**/*"],
     "/demo/puerta/[dia]": ["./content-demo/**/puerta.json"],
+    "/demo/precarga/[dia]": ["./content-demo/**/puerta.json"],
+    "/api/precarga/[dia]": ["./content/**/puerta.json"],
   },
   async headers() {
     return [

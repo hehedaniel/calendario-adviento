@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 import { aperturaDe } from "@/lib/ajustes";
+import { imagenesDe } from "@/lib/imagenes";
 import type { Ajustes, Bloque, Puerta } from "@/lib/tipos";
 import { urlIncrustada } from "./incrustar";
 import { Revelado } from "./Revelado";
@@ -20,7 +22,7 @@ function VistaBloque({ b }: { b: Bloque }) {
       return (
         <figure className="bloque bloque-foto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.archivo} alt={b.pie ?? ""} loading="lazy" />
+          <img src={b.archivo} alt={b.pie ?? ""} />
           {b.pie && <figcaption>{b.pie}</figcaption>}
         </figure>
       );
@@ -30,7 +32,7 @@ function VistaBloque({ b }: { b: Bloque }) {
           <div className="carrusel">
             {b.archivos.map((a, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={a} src={a} alt={`Foto ${i + 1}`} loading="lazy" />
+              <img key={a} src={a} alt={`Foto ${i + 1}`} />
             ))}
           </div>
           {b.pie && <figcaption>{b.pie}</figcaption>}
@@ -131,6 +133,8 @@ export function VistaPuerta({
   base?: string;
 }) {
   const especial = dia === 24;
+  // Las fotos de la puerta empiezan a descargarse en cuanto llega la página, antes de la animación.
+  for (const url of imagenesDe(puerta)) preload(url, { as: "image", fetchPriority: "high" });
   const contenido = (
     <main className={`vista-puerta ${especial ? "especial" : ""}`}>
       <Link href={volver} className="boton-volver arriba">

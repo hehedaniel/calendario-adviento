@@ -8,7 +8,14 @@ import { leerVistas, marcarVista } from "./vistas";
 import { BolaNieve, Calcetin, Cascanueces, Copo, Galleta, Llave, Pergamino, Puzle, Vaho } from "./AperturasNuevas";
 
 type Modo = Exclude<Apertura, "auto">;
-type Fase = "comprobando" | "orden" | "revelando" | "contenido";
+type Fase = "comprobando" | "orden" | "revelando" | "cargando" | "contenido";
+
+/** Espera a que las imágenes del contenido estén descargadas y decodificadas (con un tope, por si la red va mal). */
+function imagenesListas(caja: HTMLElement | null, tope = 4000): Promise<void> {
+  const imgs = Array.from(caja?.querySelectorAll("img") ?? []);
+  const todas = Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+  return Promise.race([todas.then(() => {}), new Promise<void>((r) => setTimeout(r, tope))]);
+}
 
 const ORO = ["#e8cf8a", "#c9a14a", "#fff4d0", "#b3263a", "#f6ecd9"];
 
@@ -50,11 +57,15 @@ export function Revelado({
 }) {
   const [fase, setFase] = useState<Fase>("comprobando");
   const [pendiente, setPendiente] = useState<number | null>(null);
+  const [lento, setLento] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const fiesta = useRef(false);
+  const traselTelon = useRef(false);
 
   useEffect(() => {
     if (vistaPrevia) return setFase(modo === "nada" ? "contenido" : "revelando");
     const vistas = leerVistas(base);
-    if (vistas.includes(dia)) return setFase("contenido");
+    if (vistas.includes(dia)) return setFase("cargando");
     if (obligarOrden) {
       for (let d = 1; d < dia; d++) {
         if (!vistas.includes(d)) {
@@ -63,15 +74,34 @@ export function Revelado({
         }
       }
     }
-    setFase(modo === "nada" ? "contenido" : "revelando");
+    setFase(modo === "nada" ? "cargando" : "revelando");
     if (modo === "nada") marcarVista(dia, base);
   }, [dia, modo, obligarOrden, vistaPrevia, base]);
 
+  // Antes de enseñar el contenido, las fotos tienen que estar ya cargadas: así no hay tirones.
+  useEffect(() => {
+    if (fase !== "cargando") return;
+    let vivo = true;
+    const aviso = setTimeout(() => vivo && setLento(true), 500);
+    imagenesListas(caja.current).then(() => {
+      if (!vivo) return;
+      clearTimeout(aviso);
+      setLento(false);
+      setFase("contenido");
+      if (fiesta.current) setTimeout(() => destellos(especial), 50);
+    });
+    return () => {
+      vivo = false;
+      clearTimeout(aviso);
+    };
+  }, [fase, especial]);
+
   const terminar = useCallback(() => {
     if (!vistaPrevia) marcarVista(dia, base);
-    setFase("contenido");
-    if (conDestellos || especial) setTimeout(() => destellos(especial), 50);
-  }, [dia, conDestellos, especial, vistaPrevia, base]);
+    fiesta.current = conDestellos || especial;
+    traselTelon.current = modo === "telon";
+    setFase("cargando");
+  }, [dia, conDestellos, especial, vistaPrevia, base, modo]);
 
   if (fase === "orden" && pendiente) {
     return (
@@ -92,11 +122,19 @@ export function Revelado({
   return (
     <>
       <div
-        className={fase === "contenido" ? "revelado-contenido" : modo === "telon" && fase === "revelando" ? "revelado-debajo" : "revelado-oculto"}
+        ref={caja}
+        className={
+          fase === "contenido"
+            ? "revelado-contenido"
+            : modo === "telon" && (fase === "revelando" || (fase === "cargando" && traselTelon.current))
+              ? "revelado-debajo"
+              : "revelado-oculto"
+        }
         aria-hidden={fase !== "contenido"}
       >
-        {fase === "contenido" || fase === "revelando" ? children : null}
+        {fase === "contenido" || fase === "revelando" || fase === "cargando" ? children : null}
       </div>
+      {fase === "cargando" && lento && <p className="revelado-esperando">Un momento…</p>}
       {fase === "revelando" && (
         <div className={`revelado revelado-${modo}`}>
           {modo === "regalo" && <Regalo dia={dia} onFin={terminar} />}

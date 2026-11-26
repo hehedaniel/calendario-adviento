@@ -299,7 +299,9 @@ main { position: relative; z-index: 1; }
 @keyframes titilar { 50% { transform: scale(0.5) rotate(90deg); opacity: 0.4; } }
 
 /* ============ Revelados (la primera vez que se abre cada puerta) ============ */
-.revelado-oculto { display: none; }
+/* Oculto pero cargando: las fotos e iframes se descargan mientras dura la animación. */
+.revelado-oculto { visibility: hidden; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.revelado-esperando { position: fixed; left: 0; right: 0; top: 45%; text-align: center; margin: 0; opacity: .7; animation: latir 1.6s ease-in-out infinite; }
 .revelado-debajo { pointer-events: none; }
 .revelado-contenido { animation: aparecer 0.6s ease; }
 .revelado {
