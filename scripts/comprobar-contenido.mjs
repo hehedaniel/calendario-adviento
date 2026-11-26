@@ -22,7 +22,7 @@ for (let dia = 1; dia <= 24; dia++) {
   let p;
   try { p = JSON.parse(readFileSync(json, "utf8")); } catch (e) { error(`puerta.json no es JSON válido: ${e.message}`); continue; }
   if (!p.titulo) error("falta el título");
-  if (p.apertura && !["auto", "regalo", "rasca", "sobre", "hielo", "telon", "nada"].includes(p.apertura)) error(`apertura desconocida: ${p.apertura}`);
+  if (p.apertura && !["auto", "regalo", "rasca", "sobre", "hielo", "telon", "bola", "vaho", "calcetin", "galleta", "pergamino", "puzle", "copo", "llave", "cascanueces", "nada"].includes(p.apertura)) error(`apertura desconocida: ${p.apertura}`);
   if (!Array.isArray(p.bloques) || p.bloques.length === 0) error("no tiene bloques");
 
   const archivos = [];

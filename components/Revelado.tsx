@@ -5,6 +5,7 @@ import Link from "next/link";
 import confetti from "canvas-confetti";
 import type { Apertura } from "@/lib/tipos";
 import { leerVistas, marcarVista } from "./vistas";
+import { BolaNieve, Calcetin, Cascanueces, Copo, Galleta, Llave, Pergamino, Puzle, Vaho } from "./AperturasNuevas";
 
 type Modo = Exclude<Apertura, "auto">;
 type Fase = "comprobando" | "orden" | "revelando" | "contenido";
@@ -103,6 +104,15 @@ export function Revelado({
           {modo === "sobre" && <SobrePuerta dia={dia} onFin={terminar} />}
           {modo === "hielo" && <Hielo dia={dia} onFin={terminar} />}
           {modo === "telon" && <Telon dia={dia} onFin={terminar} />}
+          {modo === "bola" && <BolaNieve dia={dia} onFin={terminar} />}
+          {modo === "vaho" && <Vaho dia={dia} onFin={terminar} />}
+          {modo === "calcetin" && <Calcetin dia={dia} onFin={terminar} />}
+          {modo === "galleta" && <Galleta dia={dia} onFin={terminar} />}
+          {modo === "pergamino" && <Pergamino dia={dia} onFin={terminar} />}
+          {modo === "puzle" && <Puzle dia={dia} onFin={terminar} />}
+          {modo === "copo" && <Copo dia={dia} onFin={terminar} />}
+          {modo === "llave" && <Llave dia={dia} onFin={terminar} />}
+          {modo === "cascanueces" && <Cascanueces dia={dia} onFin={terminar} />}
         </div>
       )}
     </>

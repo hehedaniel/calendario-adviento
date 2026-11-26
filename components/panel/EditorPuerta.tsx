@@ -39,6 +39,15 @@ const NOMBRES_APERTURA: Record<Apertura, string> = {
   sobre: "✉️ Sobre con lacre",
   hielo: "🧊 Romper el hielo",
   telon: "🎭 Telón de teatro",
+  bola: "🔮 Bola de nieve",
+  vaho: "🪟 Vaho en el cristal",
+  calcetin: "🧦 Calcetín de chimenea",
+  galleta: "🍪 Galleta de jengibre",
+  pergamino: "📜 Pergamino",
+  puzle: "🧩 Puzle de 4 piezas",
+  copo: "❄️ Copo que se derrite",
+  llave: "🗝️ Llave dorada",
+  cascanueces: "🥜 Cascanueces",
   nada: "Sin animación",
 };
 

@@ -1,6 +1,10 @@
 import type { Apertura } from "./tipos";
 
-const ROTACION: Apertura[] = ["regalo", "rasca", "sobre", "hielo", "telon"];
+// 14 aperturas para 23 días: no se repite ninguna hasta el día 15. La 24 siempre es el regalo.
+const ROTACION: Apertura[] = [
+  "regalo", "bola", "rasca", "calcetin", "sobre", "galleta", "hielo",
+  "pergamino", "telon", "puzle", "vaho", "llave", "copo", "cascanueces",
+];
 
 /** La apertura que toca para una puerta: la elegida, o una que va rotando para no repetir. */
 export function aperturaDe(dia: number, elegida?: Apertura): Exclude<Apertura, "auto"> {

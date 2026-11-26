@@ -10,7 +10,24 @@ export type Bloque =
   | { tipo: "cancion"; url: string; texto?: string }
   | { tipo: "texto"; texto: string };
 
-export const APERTURAS = ["auto", "regalo", "rasca", "sobre", "hielo", "telon", "nada"] as const;
+export const APERTURAS = [
+  "auto",
+  "regalo",
+  "rasca",
+  "sobre",
+  "hielo",
+  "telon",
+  "bola",
+  "vaho",
+  "calcetin",
+  "galleta",
+  "pergamino",
+  "puzle",
+  "copo",
+  "llave",
+  "cascanueces",
+  "nada",
+] as const;
 export type Apertura = (typeof APERTURAS)[number];
 
 export const TEMAS = ["clasico", "nordico", "noche", "kraft"] as const;

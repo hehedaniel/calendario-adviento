@@ -55,7 +55,7 @@ Mientras pruebas en local, el botón 🎨 de arriba a la derecha cambia de dise�
 
 ## Aperturas
 
-La primera vez que abre cada puerta tiene que "destaparla". Hay cinco formas y, si no eliges ninguna, van rotando día a día:
+La primera vez que abre cada puerta tiene que "destaparla". Hay catorce formas y, si no eliges ninguna, van rotando día a día sin repetirse hasta el día 15. La 24 siempre es el regalo:
 
 | apertura | cómo es |
 |----------|---------|
@@ -64,6 +64,15 @@ La primera vez que abre cada puerta tiene que "destaparla". Hay cinco formas y, 
 | `sobre`  | sobre con sello de lacre |
 | `hielo`  | bloque de hielo que se agrieta a golpes |
 | `telon`  | telón de teatro que se abre |
+| `bola`   | bola de nieve que se agita; cuando se posa la nieve, se abre |
+| `vaho`   | ventana empañada que se limpia con el dedo |
+| `calcetin` | calcetín de chimenea del que se tira y cae un regalo |
+| `galleta` | galleta de jengibre que se come a mordiscos |
+| `pergamino` | pergamino al que se le quita el lazo y se desenrolla |
+| `puzle`  | puzle de 4 piezas que se encajan tocándolas |
+| `copo`   | copo de nieve que se derrite dejando el dedo encima |
+| `llave`  | llave dorada que se arrastra hasta la cerradura (o se toca) |
+| `cascanueces` | cascanueces que parte la nuez en dos toques |
 | `nada`   | sin animación |
 
 Después sale una lluvia de estrellas (y confeti el día 24). Si se ha saltado alguna puerta anterior, se le pide que la abra primero.
