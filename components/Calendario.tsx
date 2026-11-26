@@ -122,6 +122,12 @@ export function Calendario({
 
   const todasVistas = puertas.every((p) => vistas.includes(p.dia));
 
+  // La que toca abrir ahora: la primera ya disponible que aún no se ha abierto en este móvil.
+  const toca = useMemo(
+    () => (abriendo ? null : (puertas.filter((p) => p.abierta && !vistas.includes(p.dia)).sort((a, b) => a.dia - b.dia)[0]?.dia ?? null)),
+    [puertas, vistas, abriendo],
+  );
+
   let cabecera: string;
   if (terminado) cabecera = "Gracias por abrir las 24 puertas conmigo ❤";
   else if (!siguiente) cabecera = "¡Feliz Nochebuena! Ya están todas abiertas";
@@ -164,6 +170,7 @@ export function Calendario({
               p.dia === 24 ? "grande" : ANCHAS.has(p.dia) ? "ancha" : ALTAS.has(p.dia) ? "alta" : "",
               p.abierta ? "disponible" : "bloqueada",
               p.dia === hoy ? "hoy" : "",
+              p.dia === toca ? "toca" : "",
               vistas.includes(p.dia) ? "vista" : "",
               abriendo === p.dia ? "abriendo" : "",
               aviso?.dia === p.dia ? "sacudir" : "",
@@ -177,7 +184,8 @@ export function Calendario({
                 <span className="puerta-hoja">
                   <span className="puerta-num">{p.dia}</span>
                   {!p.abierta && <span className="puerta-candado" aria-hidden>🔒</span>}
-                  {p.dia === hoy && <span className="puerta-hoy">hoy</span>}
+                  {p.dia === toca && <span className="puerta-reflejo" aria-hidden />}
+                  {p.dia === hoy ? <span className="puerta-hoy">hoy</span> : p.dia === toca && <span className="puerta-hoy">ábreme</span>}
                   <span className="puerta-pomo" aria-hidden />
                 </span>
               </button>
