@@ -2,6 +2,13 @@
 
 24 puertas, una por día del 1 al 24 de diciembre. Next.js (App Router) + TypeScript, desplegado en Vercel, sin base de datos.
 
+- Cada puerta se desbloquea a las 00:00 de su día (hora del servidor, en la zona que elijas) y se puede volver a abrir hasta el 6 de enero.
+- Nada de una puerta llega al navegador antes de su día: ni el texto, ni las fotos, ni los enlaces.
+- El contenido se edita desde el móvil en `/config` y se guarda en un almacén privado de Vercel Blob.
+- Hay una versión de prueba en `/demo` para enseñarla sin destripar nada.
+
+**Índice:** [Desplegar en Vercel](#desplegar-en-vercel-paso-a-paso) · [Variables](#variables-de-entorno) · [Panel /config](#panel-de-configuración) · [Aperturas](#aperturas) · [Qué ve ella](#qué-ve-ella) · [Demo](#versión-de-prueba-demo) · [Bloqueo](#cómo-funciona-el-bloqueo) · [Contenido](#añadir-o-cambiar-una-puerta) · [Límites](#límites-de-tamaño) · [Copia para otra persona](#hacer-una-copia-para-otra-persona) · [Local](#arrancar-en-local)
+
 ## Arrancar en local
 
 ```bash
@@ -51,7 +58,7 @@ Desde el panel:
 
 **Ojo:** quien tenga `ADMIN_CLAVE` puede ver todas las puertas antes de tiempo. Para ella el bloqueo sigue igual: sin esa contraseña, nada se puede ver antes de su día.
 
-Mientras pruebas en local, el botón 🎨 de arriba a la derecha cambia de diseño al vuelo (solo en desarrollo).
+El diseño que elijas aquí es el de partida; ella puede cambiarlo en su móvil con el selector del final del calendario (ver [Qué ve ella](#qué-ve-ella)). Para comparar diseños mientras pruebas, usa ese mismo selector.
 
 ## Aperturas
 
@@ -77,6 +84,27 @@ La primera vez que abre cada puerta tiene que "destaparla". Hay catorce formas y
 
 Después sale una lluvia de estrellas (y confeti el día 24). Si se ha saltado alguna puerta anterior, se le pide que la abra primero.
 
+## Qué ve ella
+
+1. **PIN** (si has puesto `PIN`): una pantalla con lazo pide el código. Se recuerda 90 días en ese navegador.
+2. **Sobre de portada:** un sobre "Para `NOMBRE`" que se abre al tocarlo (una vez por sesión).
+3. **Calendario:** las 24 puertas desordenadas, con la guirnalda de luces y la nieve si están activadas.
+   - Las cerradas llevan candado y, al tocarlas, dicen cuánto falta.
+   - La de hoy lleva la etiqueta "hoy".
+   - **La que toca abrir** (la primera disponible que aún no ha abierto) brilla con un halo que late y un reflejo, y lleva "ábreme". Si se salta un día, brilla la que se dejó.
+   - Las que ya abrió se quedan entornadas.
+4. **Puerta:** la animación de apertura que toque, luego el contenido con lluvia de estrellas (y confeti el 24).
+5. **Selector de diseño:** al final del calendario hay una fila discreta con 4 circulitos (Clásico, Nórdico, Noche de regalos, Papel kraft). El que elija se guarda en su móvil y manda sobre el diseño del panel. En el panel `/config` siempre se ve el diseño guardado en los ajustes.
+
+### Precarga (sin tirones)
+
+- En cuanto el calendario sabe qué puerta toca, descarga por adelantado su página y sus fotos. El servidor solo da esa lista si la puerta ya se puede abrir (`/api/precarga/N`, con PIN); para las futuras responde 404.
+- Al abrir una puerta, las fotos se descargan mientras dura la animación y el contenido no aparece hasta que están listas. Si la red va muy lenta, sale "Un momento…" (como mucho 4 segundos).
+
+### Volver a ver las puertas cerradas
+
+Las puertas abiertas se recuerdan en el `localStorage` del navegador (`puertas-vistas`, y `puertas-vistas-demo` en la demo). El diseño elegido está en `tema` / `tema-demo`. Borrando los datos del sitio en el navegador se vuelve a empezar; el bloqueo por fecha no cambia.
+
 ## Versión de prueba (/demo)
 
 En `/demo` hay una copia para enseñar a quien quieras, por ejemplo `https://tu-web.vercel.app/demo`:
@@ -85,6 +113,7 @@ En `/demo` hay una copia para enseñar a quien quieras, por ejemplo `https://tu-
 - Todas las puertas están abiertas y se hace como si fuera Nochebuena.
 - Usa solo el contenido de ejemplo de `content-demo/`. Nunca lee la nube ni el contenido real.
 - Cuando se han abierto las 24, aparece un botón para cerrarlas todas y empezar de nuevo.
+- Tiene su propio selector de diseño y su propia lista de puertas vistas, separados de la web real.
 
 Para cambiar lo que se ve en la demo, edita `content-demo/` igual que `content/`.
 
@@ -94,6 +123,8 @@ Para cambiar lo que se ve en la demo, edita `content-demo/` igual que `content/`
 - La fecha se comprueba siempre en el servidor. La página de una puerta futura no lee su `puerta.json`, así que su contenido no llega nunca al navegador.
 - El contenido está en `content/`, que **no** es pública. Los medios se sirven por `/api/media/NN/archivo`, que devuelve 404 si la puerta aún no toca (o si falta el PIN).
 - Cambiar la hora del móvil no sirve de nada: las cuentas atrás usan la hora del servidor.
+- Si ella vive en otra zona, cámbiala con `ZONA_HORARIA`. Por ejemplo, con `Atlantic/Canary` cada puerta se abre a las 00:00 de Canarias (la 01:00 en la península). La cuenta atrás se ve bien esté donde esté el móvil.
+- `/config` solo existe con `ADMIN_CLAVE` y almacén Blob; sin la contraseña da 404 igual que una página que no existe.
 
 ## Añadir o cambiar una puerta
 
@@ -135,7 +166,17 @@ npm run comprobar   # revisa que todo esté bien y avisa si algo pesa demasiado
 
 y haz push: Vercel lo despliega solo.
 
-## Medios pesados (vídeos)
+## Límites de tamaño
+
+### Subiendo desde /config (lo normal)
+
+- Cada archivo puede pesar hasta **500 MB**. Los de más de 20 MB se suben por partes, directos del navegador al almacén, sin pasar por el servidor.
+- Las fotos se reducen solas en el navegador antes de subirlas (a .webp, o .jpg si el navegador no sabe hacer .webp).
+- Formatos: fotos (jpg, png, webp, gif, avif; las HEIC del iPhone se convierten solas al subirlas desde Safari), audio (mp3, m4a, aac, ogg) y vídeo (mp4, mov, webm). Para vídeo, mejor **mp4**: los .mov del iPhone a veces no se ven en Android.
+- El almacén Blob tiene un límite de espacio y de transferencia según tu plan de Vercel (míralo en Storage → tu almacén). Para 24 puertas con fotos y algún vídeo de 720p sobra con el plan gratuito, pero si subes vídeos de varios cientos de MB, mira el consumo.
+- Audio y vídeo se sirven por trozos de 4 MB como mucho (Vercel no deja respuestas de más de ~4,5 MB), así que se pueden adelantar y no se cortan.
+
+### Metiéndolos en el repo (`content/`)
 
 Los medios van dentro del despliegue y se sirven por trozos, así que funcionan con los límites de Vercel siempre que:
 
@@ -155,20 +196,56 @@ Si un vídeo es muy largo, súbelo a YouTube como **oculto** y usa `"youtube": "
 |-------------------|----------|
 | `NOMBRE`          | Nombre de la portada |
 | `CALENDARIO_ANIO` | Año del calendario (por defecto 2026) |
-| `ZONA_HORARIA`    | Zona en la que se abren las puertas (por defecto `Europe/Madrid`; para Canarias, `Atlantic/Canary`) |
+| `ZONA_HORARIA`    | Zona en la que se abren las puertas, en formato IANA. Por defecto `Europe/Madrid`; para Canarias, `Atlantic/Canary` |
 | `PIN`             | Código para entrar (opcional) |
 | `SECRETO_SESION`  | Cadena aleatoria larga para firmar las sesiones (PIN y admin) |
 | `ADMIN_CLAVE`     | Contraseña del panel online (mínimo 8 caracteres) |
 | `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | Las pone Vercel al conectar el almacén Blob privado |
-| `FECHA_SIMULADA`  | Solo desarrollo, ver arriba |
+| `FECHA_SIMULADA`  | Solo desarrollo, ver [Arrancar en local](#arrancar-en-local). En producción se ignora |
 
-## Desplegar en Vercel
+Todas son opcionales salvo `SECRETO_SESION` si usas `PIN` o `ADMIN_CLAVE`. Al cambiar cualquier variable en Vercel hay que hacer **Redeploy** para que se aplique.
+
+## Desplegar en Vercel (paso a paso)
 
 1. Sube el repo a GitHub (privado).
-2. En Vercel: Add New → Project → importa el repo. Framework: Next.js (lo detecta solo).
-3. En Settings → Environment Variables añade `NOMBRE`, y si quieres `PIN` y `SECRETO_SESION`. **No** pongas `FECHA_SIMULADA`.
-4. Deploy. Cada push a `main` vuelve a desplegar.
+2. En Vercel: Add New → Project → importa el repo. Framework: Next.js (lo detecta solo). Deploy.
+3. **Almacén:** en el proyecto, Storage → Create → **Blob** → acceso **Private** → conéctalo al proyecto (Production, y Preview/Development si quieres). Vercel añade sola `BLOB_STORE_ID`, que funciona por OIDC sin token. Si tu almacén es antiguo y te da `BLOB_READ_WRITE_TOKEN`, también vale.
+4. **Variables:** en Settings → Environment Variables añade:
+   - `NOMBRE`: el nombre de la portada.
+   - `PIN`: el código que le darás a ella.
+   - `SECRETO_SESION`: una cadena aleatoria larga (por ejemplo, el resultado de `openssl rand -hex 32`).
+   - `ADMIN_CLAVE`: tu contraseña del panel, de 8 caracteres o más, que ella no sepa.
+   - `ZONA_HORARIA` si ella no está en la península (por ejemplo `Atlantic/Canary`).
+   - **No** pongas `FECHA_SIMULADA`.
+5. Deployments → los tres puntos del último → **Redeploy**.
+6. Comprueba:
+   - `https://tu-web/` pide el PIN.
+   - `https://tu-web/config` pide tu contraseña; entra y rellena las puertas.
+   - `https://tu-web/demo` funciona con cualquier PIN.
+
+Cada push a `main` vuelve a desplegar solo. Lo que subes desde `/config` no necesita push.
+
+## Hacer una copia para otra persona
+
+Por ejemplo, para que otra pareja tenga su propio calendario. Cada proyecto de Vercel tiene su propio almacén y sus propias variables, así que la otra persona **no ve nunca tu contenido real**: lo tuyo vive en tu almacén Blob, no en el repo. En el repo solo hay contenido de ejemplo.
+
+- **Si la gestionas tú:** en Vercel, Add New → Project → importa **este mismo repo** otra vez con otro nombre de proyecto. Luego sigue los pasos 3 a 6 de [Desplegar](#desplegar-en-vercel-paso-a-paso) con un almacén Blob **nuevo** (no conectes el tuyo) y sus propias `NOMBRE`, `PIN`, `SECRETO_SESION` y `ADMIN_CLAVE`. Sin `ZONA_HORARIA`, se abre a las 00:00 peninsulares. Cada mejora que subas a `main` les llega también a ellos.
+- **Si la quiere gestionar esa persona:** que haga un fork o una copia del repo en su GitHub (o invítala al repo privado) y que lo despliegue en su propia cuenta de Vercel con los mismos pasos.
+
+Ella entra en su `/config` con su `ADMIN_CLAVE` y rellena sus puertas. Mientras no suba nada, verá el contenido de ejemplo del repo.
 
 ## PWA
 
 Tiene manifest e iconos: en Android, Chrome ofrece "Instalar aplicación"; en iPhone, Safari → Compartir → "Añadir a pantalla de inicio".
+
+## Estructura
+
+| Carpeta / archivo | Qué es |
+|-------------------|--------|
+| `app/` | Páginas: portada, `puerta/[dia]`, `config/`, `demo/` y las rutas `api/media` y `api/precarga` |
+| `components/` | Calendario, aperturas (`Revelado.tsx` y `AperturasNuevas.tsx`), vista de puerta, panel |
+| `lib/` | Fechas y bloqueo (`fechas.ts`), sesión y PIN, panel, almacén (repo + nube), demo |
+| `content/` | Contenido de ejemplo de cada puerta (lo de la nube manda sobre esto) |
+| `content-demo/` | Contenido de la versión de prueba |
+| `ajustes.json` | Diseño, orden obligatorio y efectos por defecto |
+| `scripts/` | `npm run optimizar` y `npm run comprobar` |
