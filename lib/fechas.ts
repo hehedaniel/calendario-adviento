@@ -1,0 +1,63 @@
+import "server-only";
+import { ANIO, ZONA } from "./config";
+
+/** Diferencia (ms) entre la hora local de `zona` y UTC en el instante `t`. */
+function desfase(zona: string, t: number): number {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: zona,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(t));
+  const v = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value);
+  const comoUtc = Date.UTC(v("year"), v("month") - 1, v("day"), v("hour"), v("minute"), v("second"));
+  return comoUtc - Math.floor(t / 1000) * 1000;
+}
+
+/** Instante (ms) en que son las hh:mm del día dado en la zona horaria dada. */
+export function instanteLocal(anio: number, mes: number, dia: number, hora = 0, minuto = 0, zona = ZONA): number {
+  const base = Date.UTC(anio, mes - 1, dia, hora, minuto);
+  let t = base - desfase(zona, base);
+  t = base - desfase(zona, t); // segunda pasada por si cae en cambio de hora
+  return t;
+}
+
+/** Cuándo se abre la puerta N: el N de diciembre a las 00:00. */
+export function aperturaPuerta(dia: number): number {
+  return instanteLocal(ANIO, 12, dia);
+}
+
+/** Desde cuándo ya no se puede abrir nada: 7 de enero a las 00:00. */
+export function finCalendario(): number {
+  return instanteLocal(ANIO + 1, 1, 7);
+}
+
+function fechaSimulada(): number | null {
+  // Solo existe en `next dev`. En producción NODE_ENV es "production" y esto no se ejecuta nunca.
+  if (process.env.NODE_ENV !== "development") return null;
+  const valor = process.env.FECHA_SIMULADA?.trim();
+  if (!valor) return null;
+  const m = valor.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$/);
+  if (!m) return null;
+  return instanteLocal(+m[1], +m[2], +m[3], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
+}
+
+/** La hora del servidor. Es la única fuente de verdad: la del móvil no cuenta. */
+export function ahora(): number {
+  return fechaSimulada() ?? Date.now();
+}
+
+export type Estado = "abierta" | "futura" | "terminado";
+
+export function estadoPuerta(dia: number, t = ahora()): Estado {
+  if (t >= finCalendario()) return "terminado";
+  return t >= aperturaPuerta(dia) ? "abierta" : "futura";
+}
+
+export function esDiaValido(dia: number): boolean {
+  return Number.isInteger(dia) && dia >= 1 && dia <= 24;
+}

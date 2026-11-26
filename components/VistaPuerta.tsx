@@ -1,0 +1,165 @@
+import Link from "next/link";
+import { aperturaDe } from "@/lib/ajustes";
+import type { Ajustes, Bloque, Puerta } from "@/lib/tipos";
+import { urlIncrustada } from "./incrustar";
+import { Revelado } from "./Revelado";
+
+function Parrafos({ texto }: { texto: string }) {
+  return (
+    <>
+      {texto.split(/\n\s*\n/).map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+    </>
+  );
+}
+
+function VistaBloque({ b }: { b: Bloque }) {
+  switch (b.tipo) {
+    case "foto":
+      return (
+        <figure className="bloque bloque-foto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={b.archivo} alt={b.pie ?? ""} loading="lazy" />
+          {b.pie && <figcaption>{b.pie}</figcaption>}
+        </figure>
+      );
+    case "fotos":
+      return (
+        <figure className="bloque bloque-fotos">
+          <div className="carrusel">
+            {b.archivos.map((a, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={a} src={a} alt={`Foto ${i + 1}`} loading="lazy" />
+            ))}
+          </div>
+          {b.pie && <figcaption>{b.pie}</figcaption>}
+        </figure>
+      );
+    case "carta":
+      return (
+        <article className="bloque bloque-carta">
+          <Parrafos texto={b.texto} />
+          {b.firma && <p className="carta-firma">{b.firma}</p>}
+        </article>
+      );
+    case "audio":
+      return (
+        <div className="bloque bloque-audio">
+          {b.titulo && <p className="bloque-titulo">🎧 {b.titulo}</p>}
+          <audio controls preload="metadata" src={b.archivo} />
+        </div>
+      );
+    case "video": {
+      const yt = b.youtube ? urlIncrustada(b.youtube) : null;
+      return (
+        <div className="bloque bloque-video">
+          {b.titulo && <p className="bloque-titulo">🎬 {b.titulo}</p>}
+          {yt ? (
+            <iframe
+              src={yt.src}
+              title={b.titulo ?? "Vídeo"}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="video-incrustado"
+            />
+          ) : (
+            <video controls playsInline preload="metadata" poster={b.poster} src={b.archivo} />
+          )}
+        </div>
+      );
+    }
+    case "vale":
+      return (
+        <div className="bloque bloque-vale">
+          <span className="vale-etq">Vale por</span>
+          <span className="vale-texto">{b.texto}</span>
+          {b.detalle && <span className="vale-detalle">{b.detalle}</span>}
+          <span className="vale-sello">Válido para siempre</span>
+        </div>
+      );
+    case "cancion": {
+      const inc = urlIncrustada(b.url);
+      return (
+        <div className="bloque bloque-cancion">
+          {inc ? (
+            <iframe
+              src={inc.src}
+              title="Canción"
+              className={inc.tipo === "spotify" ? "spotify" : "video-incrustado"}
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              loading="lazy"
+            />
+          ) : (
+            <a href={b.url} target="_blank" rel="noreferrer" className="boton">
+              Escuchar la canción
+            </a>
+          )}
+          {b.texto && (
+            <div className="cancion-texto">
+              <Parrafos texto={b.texto} />
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "texto":
+      return (
+        <div className="bloque bloque-texto">
+          <Parrafos texto={b.texto} />
+        </div>
+      );
+  }
+}
+
+export function VistaPuerta({
+  dia,
+  puerta,
+  ajustes,
+  volver = "/",
+  vistaPrevia = false,
+}: {
+  dia: number;
+  puerta: Puerta;
+  ajustes: Ajustes;
+  volver?: string;
+  vistaPrevia?: boolean;
+}) {
+  const especial = dia === 24;
+  const contenido = (
+    <main className={`vista-puerta ${especial ? "especial" : ""}`}>
+      <Link href={volver} className="boton-volver arriba">
+        ← {vistaPrevia ? "Configuración" : "Calendario"}
+      </Link>
+      <header className="vista-cabecera">
+        <span className="vista-dia">{especial ? "Nochebuena" : `${dia} de diciembre`}</span>
+        <h1>{puerta.titulo}</h1>
+        {puerta.subtitulo && <p className="vista-subtitulo">{puerta.subtitulo}</p>}
+      </header>
+      <div className="vista-bloques">
+        {puerta.bloques.map((b, i) => (
+          <VistaBloque key={i} b={b} />
+        ))}
+      </div>
+      <Link href={volver} className="boton-volver">
+        ← {vistaPrevia ? "Volver a la configuración" : "Volver al calendario"}
+      </Link>
+    </main>
+  );
+  return (
+    <Revelado
+      key={vistaPrevia ? `prev-${Date.now()}` : dia}
+      dia={dia}
+      modo={aperturaDe(dia, puerta.apertura)}
+      obligarOrden={ajustes.obligarOrden && !vistaPrevia}
+      conDestellos={ajustes.efectos.destellos}
+      especial={especial}
+      vistaPrevia={vistaPrevia}
+    >
+      {contenido}
+    </Revelado>
+  );
+}

@@ -1,0 +1,10 @@
+{
+  "titulo": "Otro vale",
+  "bloques": [
+    {
+      "tipo": "vale",
+      "texto": "una sesión de masaje",
+      "detalle": "Sin prisa"
+    }
+  ]
+}

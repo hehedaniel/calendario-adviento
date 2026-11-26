@@ -1,0 +1,112 @@
+import "server-only";
+import { soloAdmin, usaNube } from "./admin";
+import * as almacen from "./almacen";
+import { extension, nombreValido } from "./tipos-medio";
+import { nombreSeguro } from "./nombres";
+import { APERTURAS, type Ajustes, type Bloque, type Puerta } from "./tipos";
+
+export type { Archivo } from "./almacen";
+
+export async function leerAjustesPanel(): Promise<Ajustes> {
+  await soloAdmin();
+  return almacen.leerAjustes();
+}
+
+export async function escribirAjustes(a: Ajustes): Promise<void> {
+  await soloAdmin();
+  await almacen.guardarAjustes(a);
+}
+
+export async function leerPuertaCruda(dia: number): Promise<Puerta | null> {
+  await soloAdmin();
+  return almacen.leerPuertaSinComprobar(dia);
+}
+
+export async function listarArchivos(dia: number) {
+  await soloAdmin();
+  return almacen.listarArchivos(dia);
+}
+
+function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
+  const t = (s: unknown) => (typeof s === "string" ? s.trim() : "");
+  const archivo = (s: unknown) => (existentes.has(t(s)) ? t(s) : "");
+  switch (b.tipo) {
+    case "foto":
+      return archivo(b.archivo) ? { tipo: "foto", archivo: archivo(b.archivo), ...(t(b.pie) && { pie: t(b.pie) }) } : null;
+    case "fotos": {
+      const lista = (b.archivos ?? []).map(archivo).filter(Boolean);
+      return lista.length ? { tipo: "fotos", archivos: lista, ...(t(b.pie) && { pie: t(b.pie) }) } : null;
+    }
+    case "carta":
+      return t(b.texto) ? { tipo: "carta", texto: t(b.texto), ...(t(b.firma) && { firma: t(b.firma) }) } : null;
+    case "audio":
+      return archivo(b.archivo) ? { tipo: "audio", archivo: archivo(b.archivo), ...(t(b.titulo) && { titulo: t(b.titulo) }) } : null;
+    case "video":
+      if (!archivo(b.archivo) && !t(b.youtube)) return null;
+      return {
+        tipo: "video",
+        ...(archivo(b.archivo) ? { archivo: archivo(b.archivo) } : { youtube: t(b.youtube) }),
+        ...(archivo(b.poster) && { poster: archivo(b.poster) }),
+        ...(t(b.titulo) && { titulo: t(b.titulo) }),
+      };
+    case "vale":
+      return t(b.texto) ? { tipo: "vale", texto: t(b.texto), ...(t(b.detalle) && { detalle: t(b.detalle) }) } : null;
+    case "cancion":
+      return t(b.url) ? { tipo: "cancion", url: t(b.url), ...(t(b.texto) && { texto: t(b.texto) }) } : null;
+    case "texto":
+      return t(b.texto) ? { tipo: "texto", texto: t(b.texto) } : null;
+    default:
+      return null;
+  }
+}
+
+export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
+  await soloAdmin();
+  const existentes = new Set((await almacen.listarArchivos(dia)).map((a) => a.nombre));
+  const limpia: Puerta = {
+    titulo: p.titulo?.trim() || `Puerta ${dia}`,
+    ...(p.subtitulo?.trim() && { subtitulo: p.subtitulo.trim() }),
+    ...(p.apertura && p.apertura !== "auto" && APERTURAS.includes(p.apertura) && { apertura: p.apertura }),
+    bloques: (p.bloques ?? []).map((b) => limpiarBloque(b, existentes)).filter((b): b is Bloque => !!b),
+  };
+  await almacen.guardarPuerta(dia, limpia);
+  return limpia;
+}
+
+/** Subida en local sin nube (npm run dev sin Blob). Las fotos que no vengan ya en .webp se convierten con sharp. */
+export async function guardarSubidaLocal(dia: number, archivo: File): Promise<almacen.Archivo | { error: string }> {
+  await soloAdmin();
+  if (usaNube()) return { error: "Con almacén en la nube las subidas van directas desde el navegador" };
+  let nombre = nombreSeguro(archivo.name);
+  let datos: Buffer = Buffer.from(await archivo.arrayBuffer());
+  const ext = extension(nombre);
+  if ([".jpg", ".jpeg", ".png", ".heic", ".heif", ".avif"].includes(ext)) {
+    try {
+      const sharp = (await import("sharp")).default;
+      datos = await sharp(datos).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+      nombre = nombre.slice(0, -ext.length) + ".webp";
+    } catch {
+      if (ext === ".heic" || ext === ".heif") return { error: `${archivo.name}: no he podido convertir la foto HEIC. Expórtala como JPG.` };
+    }
+  }
+  if (!nombreValido(nombre)) return { error: `${archivo.name}: tipo de archivo no admitido` };
+  const punto = nombre.lastIndexOf(".");
+  for (let i = 2; await almacen.existeArchivoLocal(dia, nombre); i++) nombre = `${nombre.slice(0, punto).replace(/-\d+$/, "")}-${i}${nombre.slice(punto)}`;
+  await almacen.guardarArchivoLocal(dia, nombre, datos);
+  const tipo = extension(nombre);
+  return {
+    nombre,
+    bytes: datos.length,
+    origen: "repo",
+    tipo: [".mp3", ".m4a", ".aac", ".ogg"].includes(tipo) ? "audio" : [".mp4", ".webm", ".mov"].includes(tipo) ? "video" : "imagen",
+  };
+}
+
+export async function borrarArchivo(dia: number, nombre: string): Promise<{ ok: boolean; error?: string }> {
+  await soloAdmin();
+  const a = (await almacen.listarArchivos(dia)).find((x) => x.nombre === nombre);
+  if (!a) return { ok: false, error: "No existe" };
+  if (a.origen === "repo" && process.env.NODE_ENV !== "development") return { ok: false, error: "Ese archivo está en el repositorio: bórralo desde tu ordenador" };
+  await almacen.borrarArchivo(dia, a);
+  return { ok: true };
+}

@@ -1,0 +1,151 @@
+import "server-only";
+import { readdir, readFile, rename, stat, unlink, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { cache } from "react";
+import { del, get, list, put } from "@vercel/blob";
+import repoAjustes from "@/ajustes.json";
+import { usaNube } from "./admin";
+import { CARPETA_CONTENIDO, dosCifras } from "./contenido-rutas";
+import { rutaNube } from "./nombres";
+import { TIPOS_MEDIO, nombreValido } from "./tipos-medio";
+import { TEMAS, type Ajustes, type Puerta } from "./tipos";
+
+/*
+ * Dónde vive el contenido:
+ *  - "repo": la carpeta content/ y ajustes.json del repositorio (lo que subes con git).
+ *  - "nube": un almacén privado de Vercel Blob, para lo que se edita desde el panel online.
+ * Si algo existe en la nube, manda sobre lo del repo.
+ */
+
+export interface Archivo {
+  nombre: string;
+  tipo: "imagen" | "audio" | "video";
+  bytes: number;
+  origen: "repo" | "nube";
+}
+
+const carpeta = (dia: number) => path.join(/*turbopackIgnore: true*/ CARPETA_CONTENIDO, dosCifras(dia));
+const tipoDe = (nombre: string): Archivo["tipo"] | null => {
+  const t = TIPOS_MEDIO[path.extname(nombre).toLowerCase()];
+  return !t ? null : t.startsWith("image/") ? "imagen" : t.startsWith("audio/") ? "audio" : "video";
+};
+
+async function leerTextoNube(pathname: string): Promise<string | null> {
+  if (!usaNube()) return null;
+  try {
+    const r = await get(pathname, { access: "private", useCache: false });
+    if (!r || r.statusCode !== 200) return null;
+    return await new Response(r.stream).text();
+  } catch {
+    return null;
+  }
+}
+
+async function escribirTextoNube(pathname: string, texto: string) {
+  await put(pathname, texto, {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    cacheControlMaxAge: 60,
+  });
+}
+
+/* ---------------- Ajustes ---------------- */
+
+function normalizarAjustes(a: Partial<Ajustes> | undefined): Ajustes {
+  return {
+    tema: a?.tema && TEMAS.includes(a.tema) ? a.tema : "clasico",
+    obligarOrden: a?.obligarOrden !== false,
+    efectos: { nieve: true, luces: true, destellos: true, ...(a?.efectos ?? {}) },
+  };
+}
+
+export const leerAjustes = cache(async function leerAjustes(): Promise<Ajustes> {
+  const nube = await leerTextoNube("ajustes.json");
+  if (nube) {
+    try {
+      return normalizarAjustes(JSON.parse(nube));
+    } catch {}
+  }
+  return normalizarAjustes(repoAjustes as Partial<Ajustes>);
+});
+
+export async function guardarAjustes(a: Ajustes): Promise<void> {
+  const texto = JSON.stringify(normalizarAjustes(a), null, 2) + "\n";
+  if (usaNube()) await escribirTextoNube("ajustes.json", texto);
+  else await writeFile(path.join(/*turbopackIgnore: true*/ process.cwd(), "ajustes.json"), texto);
+}
+
+/* ---------------- Puertas ---------------- */
+
+/** Lee el puerta.json sin mirar la fecha. Quien llame tiene que haber comprobado antes si puede. */
+export async function leerPuertaSinComprobar(dia: number): Promise<Puerta | null> {
+  const nube = await leerTextoNube(rutaNube(dia, "puerta.json"));
+  if (nube) {
+    try {
+      return JSON.parse(nube);
+    } catch {}
+  }
+  try {
+    return JSON.parse(await readFile(path.join(/*turbopackIgnore: true*/ carpeta(dia), "puerta.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+export async function guardarPuerta(dia: number, p: Puerta): Promise<void> {
+  const texto = JSON.stringify(p, null, 2) + "\n";
+  if (usaNube()) return escribirTextoNube(rutaNube(dia, "puerta.json"), texto);
+  await mkdir(carpeta(dia), { recursive: true });
+  await writeFile(path.join(/*turbopackIgnore: true*/ carpeta(dia), "puerta.json"), texto);
+}
+
+/* ---------------- Archivos ---------------- */
+
+export async function listarArchivos(dia: number): Promise<Archivo[]> {
+  const res = new Map<string, Archivo>();
+  try {
+    for (const nombre of (await readdir(carpeta(dia))).sort()) {
+      const tipo = tipoDe(nombre);
+      if (!tipo || !nombreValido(nombre)) continue;
+      const { size } = await stat(path.join(/*turbopackIgnore: true*/ carpeta(dia), nombre));
+      res.set(nombre, { nombre, tipo, bytes: size, origen: "repo" });
+    }
+  } catch {}
+  if (usaNube()) {
+    try {
+      const { blobs } = await list({ prefix: rutaNube(dia) });
+      for (const b of blobs) {
+        const nombre = b.pathname.slice(rutaNube(dia).length);
+        const tipo = tipoDe(nombre);
+        if (!tipo || nombre.includes("/")) continue;
+        res.set(nombre, { nombre, tipo, bytes: b.size, origen: "nube" });
+      }
+    } catch {}
+  }
+  return [...res.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
+}
+
+/** Solo en local sin nube: guarda un archivo en content/NN/. */
+export async function guardarArchivoLocal(dia: number, nombre: string, datos: Buffer): Promise<void> {
+  await mkdir(carpeta(dia), { recursive: true });
+  const tmp = path.join(/*turbopackIgnore: true*/ carpeta(dia), `.subiendo-${nombre}`);
+  await writeFile(tmp, datos);
+  await rename(tmp, path.join(/*turbopackIgnore: true*/ carpeta(dia), nombre));
+}
+
+export async function existeArchivoLocal(dia: number, nombre: string): Promise<boolean> {
+  try {
+    await stat(path.join(/*turbopackIgnore: true*/ carpeta(dia), nombre));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function borrarArchivo(dia: number, a: Archivo): Promise<void> {
+  if (!nombreValido(a.nombre)) return;
+  if (a.origen === "nube") await del(rutaNube(dia, a.nombre));
+  else if (process.env.NODE_ENV === "development") await unlink(path.join(/*turbopackIgnore: true*/ carpeta(dia), a.nombre));
+}

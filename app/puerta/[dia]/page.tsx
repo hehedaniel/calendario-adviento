@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { CuentaAtras } from "@/components/CuentaAtras";
+import { VistaPuerta } from "@/components/VistaPuerta";
+import { leerAjustes } from "@/lib/almacen";
+import { leerPuertaSiAbierta } from "@/lib/contenido";
+import { aperturaPuerta, ahora, esDiaValido, estadoPuerta } from "@/lib/fechas";
+import { haySesion } from "@/lib/sesion";
+
+export const dynamic = "force-dynamic";
+
+export default async function PaginaPuerta({ params }: { params: Promise<{ dia: string }> }) {
+  if (!(await haySesion())) redirect("/");
+  const { dia: diaTxt } = await params;
+  const dia = Number(diaTxt);
+  if (!/^\d{1,2}$/.test(diaTxt) || !esDiaValido(dia)) notFound();
+
+  const puerta = await leerPuertaSiAbierta(dia);
+
+  if (!puerta) {
+    const terminado = estadoPuerta(dia) === "terminado";
+    return (
+      <main className="pagina-cerrada">
+        <div className="candado" aria-hidden>🔒</div>
+        <h1>Puerta {dia}</h1>
+        {terminado ? (
+          <p>El calendario ya terminó. ¡Feliz año!</p>
+        ) : (
+          <>
+            <p>Todavía no toca… se abre en</p>
+            <CuentaAtras objetivo={aperturaPuerta(dia)} ahoraServidor={ahora()} recargar />
+          </>
+        )}
+        <Link href="/" className="boton-volver">
+          ← Volver al calendario
+        </Link>
+      </main>
+    );
+  }
+
+  return <VistaPuerta dia={dia} puerta={puerta} ajustes={await leerAjustes()} />;
+}

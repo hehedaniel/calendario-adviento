@@ -1,0 +1,9 @@
+{
+  "tema": "clasico",
+  "obligarOrden": true,
+  "efectos": {
+    "nieve": true,
+    "luces": true,
+    "destellos": true
+  }
+}

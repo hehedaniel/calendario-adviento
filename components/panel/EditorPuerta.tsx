@@ -1,0 +1,373 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { upload } from "@vercel/blob/client";
+import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones";
+import { nombreSeguro, rutaNube } from "@/lib/nombres";
+import { nombreValido } from "@/lib/tipos-medio";
+import { APERTURAS, type Apertura, type Bloque, type Puerta } from "@/lib/tipos";
+
+interface Archivo {
+  nombre: string;
+  tipo: "imagen" | "audio" | "video";
+  bytes: number;
+  origen: "repo" | "nube";
+}
+
+/** Reduce la foto en el propio móvil (máx. 1600 px) antes de subirla. */
+async function reducirFoto(f: File): Promise<{ datos: Blob; ext: string }> {
+  const img = await createImageBitmap(f, { imageOrientation: "from-image" });
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = Math.round(img.width * escala);
+  lienzo.height = Math.round(img.height * escala);
+  lienzo.getContext("2d")!.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  const aBlob = (tipo: string) => new Promise<Blob | null>((ok) => lienzo.toBlob(ok, tipo, 0.82));
+  const webp = await aBlob("image/webp");
+  if (webp && webp.type === "image/webp") return { datos: webp, ext: ".webp" };
+  const jpg = await aBlob("image/jpeg"); // Safari no sabe generar webp
+  if (!jpg) throw new Error("No se pudo procesar la foto");
+  return { datos: jpg, ext: ".jpg" };
+}
+
+const NOMBRES_APERTURA: Record<Apertura, string> = {
+  auto: "Automática (va rotando)",
+  regalo: "🎁 Regalo con lazo",
+  rasca: "🪙 Rasca y gana",
+  sobre: "✉️ Sobre con lacre",
+  hielo: "🧊 Romper el hielo",
+  telon: "🎭 Telón de teatro",
+  nada: "Sin animación",
+};
+
+const NUEVOS: { tipo: Bloque["tipo"]; etq: string; crear: () => Bloque }[] = [
+  { tipo: "foto", etq: "📷 Foto", crear: () => ({ tipo: "foto", archivo: "" }) },
+  { tipo: "fotos", etq: "🖼️ Varias fotos", crear: () => ({ tipo: "fotos", archivos: [] }) },
+  { tipo: "carta", etq: "💌 Carta", crear: () => ({ tipo: "carta", texto: "" }) },
+  { tipo: "audio", etq: "🎧 Audio", crear: () => ({ tipo: "audio", archivo: "" }) },
+  { tipo: "video", etq: "🎬 Vídeo", crear: () => ({ tipo: "video", archivo: "" }) },
+  { tipo: "vale", etq: "🎟️ Vale", crear: () => ({ tipo: "vale", texto: "" }) },
+  { tipo: "cancion", etq: "🎵 Canción", crear: () => ({ tipo: "cancion", url: "" }) },
+  { tipo: "texto", etq: "📝 Texto", crear: () => ({ tipo: "texto", texto: "" }) },
+];
+
+const mb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
+const urlArchivo = (dia: number, n: string) => `/config/media/${String(dia).padStart(2, "0")}/${encodeURIComponent(n)}`;
+
+export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; inicial: Puerta; archivos: Archivo[]; nube: boolean }) {
+  const router = useRouter();
+  const [p, setP] = useState<Puerta>(inicial);
+  const [cambios, setCambios] = useState(false);
+  const [guardando, empezar] = useTransition();
+  const [subiendo, setSubiendoEstado] = useState<string | false>(false);
+  const activo = useRef(false);
+  const setSubiendo = (v: string | false) => {
+    if (v === false || activo.current) setSubiendoEstado(v);
+  };
+  const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
+
+  const cambiar = (nuevo: Puerta) => {
+    setP(nuevo);
+    setCambios(true);
+  };
+  const cambiarBloque = (i: number, b: Bloque) => cambiar({ ...p, bloques: p.bloques.map((x, j) => (j === i ? b : x)) });
+  const mover = (i: number, d: -1 | 1) => {
+    const bl = [...p.bloques];
+    const j = i + d;
+    if (j < 0 || j >= bl.length) return;
+    [bl[i], bl[j]] = [bl[j], bl[i]];
+    cambiar({ ...p, bloques: bl });
+  };
+  const quitar = (i: number) => cambiar({ ...p, bloques: p.bloques.filter((_, j) => j !== i) });
+
+  const avisar = (ok: boolean, texto: string) => {
+    setMsg({ ok, texto });
+    setTimeout(() => setMsg(null), 3500);
+  };
+
+  const guardar = (abrirVista = false) =>
+    empezar(async () => {
+      const r = await guardarPuertaAccion(dia, p);
+      if (r.ok && r.puerta) {
+        setP(r.puerta);
+        setCambios(false);
+        const descartados = p.bloques.length - r.puerta.bloques.length;
+        avisar(true, descartados > 0 ? `Guardado ✓ (${descartados} bloque(s) vacío(s) descartado(s))` : "Guardado ✓");
+        if (abrirVista) router.push(`/config/${dia}/vista`);
+      } else avisar(false, "No se ha podido guardar");
+    });
+
+  async function subirANube(lista: File[]): Promise<(Archivo | { error: string })[]> {
+    const res: (Archivo | { error: string })[] = [];
+    for (const [i, f] of lista.entries()) {
+      try {
+        let datos: Blob = f;
+        let nombre = nombreSeguro(f.name);
+        if (f.type.startsWith("image/") && f.type !== "image/gif") {
+          try {
+            const r = await reducirFoto(f);
+            datos = r.datos;
+            nombre = nombre.replace(/\.[^.]+$/, "") + r.ext;
+          } catch {
+            if (/\.(heic|heif)$/i.test(nombre)) throw new Error("no puedo leer fotos HEIC en este navegador; expórtala como JPG");
+          }
+        }
+        if (!nombreValido(nombre)) throw new Error("tipo de archivo no admitido");
+        const r = await upload(rutaNube(dia, nombre), datos, {
+          access: "private",
+          handleUploadUrl: "/config/subir-token",
+          multipart: datos.size > 20 * 1024 * 1024,
+          onUploadProgress: ({ percentage }) => setSubiendo(`Subiendo ${i + 1}/${lista.length}… ${Math.round(percentage)}%`),
+        });
+        const final = r.pathname.split("/").pop()!;
+        const tipo = datos.type.startsWith("image/") ? "imagen" : datos.type.startsWith("audio/") ? "audio" : "video";
+        res.push({ nombre: final, tipo, bytes: datos.size, origen: "nube" });
+      } catch (e) {
+        res.push({ error: `${f.name}: ${(e as Error).message}` });
+      }
+    }
+    return res;
+  }
+
+  async function subir(files: FileList | null) {
+    if (!files?.length) return;
+    activo.current = true;
+    setSubiendo("Subiendo…");
+    const fd = new FormData();
+    for (const f of Array.from(files)) fd.append("archivos", f);
+    try {
+      const res: (Archivo | { error: string })[] = nube
+        ? await subirANube(Array.from(files))
+        : await (await fetch(`/config/subir/${dia}`, { method: "POST", body: fd })).json();
+      const ok = res.filter((r): r is Archivo => "nombre" in r);
+      const errores = res.filter((r): r is { error: string } => "error" in r);
+      // Cada archivo subido se añade como bloque, para no tener que hacerlo a mano.
+      const nuevos: Bloque[] = ok.map((a) =>
+        a.tipo === "imagen" ? { tipo: "foto", archivo: a.nombre } : a.tipo === "audio" ? { tipo: "audio", archivo: a.nombre } : { tipo: "video", archivo: a.nombre },
+      );
+      if (nuevos.length) cambiar({ ...p, bloques: [...p.bloques, ...nuevos] });
+      avisar(!errores.length, errores.length ? errores.map((e) => e.error).join(" · ") : `${ok.length} archivo(s) subido(s) y añadido(s) abajo. Recuerda guardar.`);
+      router.refresh();
+    } catch {
+      avisar(false, "Error al subir");
+    } finally {
+      activo.current = false;
+      setSubiendo(false);
+    }
+  }
+
+  async function borrar(nombre: string) {
+    if (p.bloques.some((b) => JSON.stringify(b).includes(`"${nombre}"`))) {
+      avisar(false, `${nombre} se usa en un bloque: quítalo del bloque primero`);
+      return;
+    }
+    const r = await borrarArchivoAccion(dia, nombre);
+    if (!r.ok && "error" in r && r.error) avisar(false, r.error);
+    router.refresh();
+  }
+
+  const de = (t: Archivo["tipo"]) => archivos.filter((a) => a.tipo === t);
+
+  return (
+    <main className="panel-main">
+      <nav className="panel-nav">
+        <Link href="/config">← Todas las puertas</Link>
+        <span>
+          {dia > 1 && <Link href={`/config/${dia - 1}`}>‹ {dia - 1}</Link>}
+          {dia < 24 && <Link href={`/config/${dia + 1}`}>{dia + 1} ›</Link>}
+        </span>
+      </nav>
+
+      <h1 className="panel-titulo-dia">Puerta {dia}</h1>
+
+      <section className="panel-caja">
+        <label className="panel-campo">
+          <span>Título</span>
+          <input value={p.titulo} onChange={(e) => cambiar({ ...p, titulo: e.target.value })} />
+        </label>
+        <label className="panel-campo">
+          <span>Subtítulo (opcional)</span>
+          <input value={p.subtitulo ?? ""} onChange={(e) => cambiar({ ...p, subtitulo: e.target.value })} />
+        </label>
+        <label className="panel-campo">
+          <span>Cómo se abre</span>
+          <select value={p.apertura ?? "auto"} onChange={(e) => cambiar({ ...p, apertura: e.target.value as Apertura })}>
+            {APERTURAS.map((a) => (
+              <option key={a} value={a}>{NOMBRES_APERTURA[a]}</option>
+            ))}
+          </select>
+        </label>
+      </section>
+
+      <section className="panel-caja">
+        <h2>Archivos de esta puerta</h2>
+        <label className={`panel-subir ${subiendo ? "subiendo" : ""}`}>
+          <input type="file" multiple accept="image/*,audio/*,video/*,.heic,.m4a" onChange={(e) => { subir(e.target.files); e.target.value = ""; }} disabled={!!subiendo} />
+          {subiendo || "＋ Subir fotos, audios o vídeos"}
+          <small>
+            Las fotos se reducen solas.{" "}
+            {nube ? "Los vídeos pueden ser grandes: van directos al almacén privado." : "Vídeos: mejor .mp4 de menos de 25 MB."}
+          </small>
+        </label>
+        {archivos.length > 0 && (
+          <ul className="panel-archivos">
+            {archivos.map((a) => (
+              <li key={a.nombre}>
+                {a.tipo === "imagen" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={urlArchivo(dia, a.nombre)} alt="" />
+                ) : (
+                  <span className="panel-icono">{a.tipo === "audio" ? "🎧" : "🎬"}</span>
+                )}
+                <span className="panel-archivo-nombre">{a.nombre}</span>
+                <span className={`panel-origen ${a.origen}`}>{a.origen === "nube" ? "nube" : "repo"}</span>
+                <span className={`panel-archivo-tam ${a.origen === "repo" && a.bytes > 25 * 1024 * 1024 ? "pesado" : ""}`}>{mb(a.bytes)}</span>
+                <button onClick={() => borrar(a.nombre)} title="Borrar archivo">🗑</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="panel-caja">
+        <h2>Lo que hay dentro</h2>
+        {p.bloques.length === 0 && <p className="panel-nota">Todavía nada. Sube archivos o añade un bloque.</p>}
+        {p.bloques.map((b, i) => (
+          <div key={i} className="panel-bloque">
+            <div className="panel-bloque-cab">
+              <strong>{NUEVOS.find((n) => n.tipo === b.tipo)?.etq}</strong>
+              <span>
+                <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir">↑</button>
+                <button onClick={() => mover(i, 1)} disabled={i === p.bloques.length - 1} title="Bajar">↓</button>
+                <button onClick={() => quitar(i)} title="Quitar">✕</button>
+              </span>
+            </div>
+            <CamposBloque b={b} onChange={(nb) => cambiarBloque(i, nb)} imagenes={de("imagen")} audios={de("audio")} videos={de("video")} dia={dia} />
+          </div>
+        ))}
+        <div className="panel-anadir">
+          {NUEVOS.map((n) => (
+            <button key={n.tipo} onClick={() => cambiar({ ...p, bloques: [...p.bloques, n.crear()] })}>{n.etq}</button>
+          ))}
+        </div>
+      </section>
+
+      <div className="panel-acciones">
+        <button className="panel-boton" onClick={() => guardar()} disabled={guardando}>
+          {guardando ? "Guardando…" : cambios ? "Guardar cambios" : "Guardado"}
+        </button>
+        <button className="panel-boton secundario" onClick={() => guardar(true)} disabled={guardando}>
+          Guardar y ver cómo queda
+        </button>
+      </div>
+      {msg && <div className={`panel-toast ${msg.ok ? "" : "error"}`}>{msg.texto}</div>}
+    </main>
+  );
+}
+
+function SelectorArchivo({ valor, opciones, onChange, vacio = "— elige un archivo —" }: { valor?: string; opciones: Archivo[]; onChange: (v: string) => void; vacio?: string }) {
+  return (
+    <select value={valor ?? ""} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{vacio}</option>
+      {opciones.map((a) => (
+        <option key={a.nombre} value={a.nombre}>{a.nombre}</option>
+      ))}
+    </select>
+  );
+}
+
+function CamposBloque({
+  b,
+  onChange,
+  imagenes,
+  audios,
+  videos,
+  dia,
+}: {
+  b: Bloque;
+  onChange: (b: Bloque) => void;
+  imagenes: Archivo[];
+  audios: Archivo[];
+  videos: Archivo[];
+  dia: number;
+}) {
+  switch (b.tipo) {
+    case "foto":
+      return (
+        <>
+          <div className="panel-foto-fila">
+            {b.archivo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={urlArchivo(dia, b.archivo)} alt="" className="panel-mini" />
+            )}
+            <SelectorArchivo valor={b.archivo} opciones={imagenes} onChange={(v) => onChange({ ...b, archivo: v })} />
+          </div>
+          <input placeholder="Pie de foto (opcional)" value={b.pie ?? ""} onChange={(e) => onChange({ ...b, pie: e.target.value })} />
+        </>
+      );
+    case "fotos":
+      return (
+        <>
+          <div className="panel-multi">
+            {imagenes.length === 0 && <span className="panel-nota">Sube fotos primero.</span>}
+            {imagenes.map((a) => {
+              const marcada = b.archivos.includes(a.nombre);
+              return (
+                <button
+                  key={a.nombre}
+                  className={marcada ? "marcada" : ""}
+                  onClick={() => onChange({ ...b, archivos: marcada ? b.archivos.filter((x) => x !== a.nombre) : [...b.archivos, a.nombre] })}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={urlArchivo(dia, a.nombre)} alt={a.nombre} />
+                  {marcada && <span>{b.archivos.indexOf(a.nombre) + 1}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <input placeholder="Pie (opcional)" value={b.pie ?? ""} onChange={(e) => onChange({ ...b, pie: e.target.value })} />
+        </>
+      );
+    case "carta":
+      return (
+        <>
+          <textarea rows={8} placeholder="Escribe la carta. Deja una línea en blanco entre párrafos." value={b.texto} onChange={(e) => onChange({ ...b, texto: e.target.value })} />
+          <input placeholder="Firma (opcional)" value={b.firma ?? ""} onChange={(e) => onChange({ ...b, firma: e.target.value })} />
+        </>
+      );
+    case "audio":
+      return (
+        <>
+          <SelectorArchivo valor={b.archivo} opciones={audios} onChange={(v) => onChange({ ...b, archivo: v })} />
+          <input placeholder="Título (opcional)" value={b.titulo ?? ""} onChange={(e) => onChange({ ...b, titulo: e.target.value })} />
+        </>
+      );
+    case "video":
+      return (
+        <>
+          <SelectorArchivo valor={b.archivo} opciones={videos} onChange={(v) => onChange({ ...b, archivo: v, youtube: v ? undefined : b.youtube })} vacio="— archivo de vídeo, o usa YouTube abajo —" />
+          {!b.archivo && <input placeholder="Enlace de YouTube (puede ser vídeo oculto)" value={b.youtube ?? ""} onChange={(e) => onChange({ ...b, youtube: e.target.value })} />}
+          {b.archivo && <SelectorArchivo valor={b.poster} opciones={imagenes} onChange={(v) => onChange({ ...b, poster: v })} vacio="— imagen de portada (opcional) —" />}
+          <input placeholder="Título (opcional)" value={b.titulo ?? ""} onChange={(e) => onChange({ ...b, titulo: e.target.value })} />
+        </>
+      );
+    case "vale":
+      return (
+        <>
+          <input placeholder="Vale por… (p. ej. una cena sorpresa)" value={b.texto} onChange={(e) => onChange({ ...b, texto: e.target.value })} />
+          <input placeholder="Detalle (opcional)" value={b.detalle ?? ""} onChange={(e) => onChange({ ...b, detalle: e.target.value })} />
+        </>
+      );
+    case "cancion":
+      return (
+        <>
+          <input placeholder="Enlace de Spotify o YouTube" value={b.url} onChange={(e) => onChange({ ...b, url: e.target.value })} />
+          <textarea rows={3} placeholder="Por qué esta canción (opcional)" value={b.texto ?? ""} onChange={(e) => onChange({ ...b, texto: e.target.value })} />
+        </>
+      );
+    case "texto":
+      return <textarea rows={3} value={b.texto} onChange={(e) => onChange({ ...b, texto: e.target.value })} />;
+  }
+}

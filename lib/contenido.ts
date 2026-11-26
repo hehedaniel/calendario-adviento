@@ -1,0 +1,45 @@
+import "server-only";
+import { leerPuertaSinComprobar } from "./almacen";
+import { dosCifras } from "./contenido-rutas";
+import { esDiaValido, estadoPuerta } from "./fechas";
+import type { Bloque, Puerta } from "./tipos";
+
+export { CARPETA_CONTENIDO, dosCifras } from "./contenido-rutas";
+
+const urlMedio = (dia: number, archivo: string, base: string) =>
+  `${base}/${dosCifras(dia)}/${encodeURIComponent(archivo)}`;
+
+function resolverMedios(dia: number, b: Bloque, base: string): Bloque {
+  const u = (a: string) => urlMedio(dia, a, base);
+  switch (b.tipo) {
+    case "foto":
+    case "audio":
+      return { ...b, archivo: u(b.archivo) };
+    case "fotos":
+      return { ...b, archivos: b.archivos.map(u) };
+    case "video":
+      return { ...b, archivo: b.archivo ? u(b.archivo) : undefined, poster: b.poster ? u(b.poster) : undefined };
+    default:
+      return b;
+  }
+}
+
+async function leerYResolver(dia: number, base: string): Promise<Puerta> {
+  const puerta = await leerPuertaSinComprobar(dia);
+  if (!puerta) return { titulo: `Puerta ${dia}`, bloques: [{ tipo: "texto", texto: "Esta puerta todavía está vacía." }] };
+  return { ...puerta, bloques: (puerta.bloques ?? []).map((b) => resolverMedios(dia, b, base)) };
+}
+
+/**
+ * Devuelve el contenido de la puerta SOLO si ya se puede abrir (según la hora del servidor).
+ * Si no, devuelve null y el contenido ni siquiera se lee.
+ */
+export async function leerPuertaSiAbierta(dia: number): Promise<Puerta | null> {
+  if (!esDiaValido(dia) || estadoPuerta(dia) !== "abierta") return null;
+  return leerYResolver(dia, "/api/media");
+}
+
+/** Para la vista previa del panel. Quien llama tiene que haber comprobado que es admin. */
+export async function leerPuertaParaVistaPrevia(dia: number): Promise<Puerta> {
+  return leerYResolver(dia, "/config/media");
+}

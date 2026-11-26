@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { PanelAjustes } from "@/components/panel/PanelAjustes";
+import { soloAdmin, usaNube } from "@/lib/admin";
+import { aperturaDe } from "@/lib/ajustes";
+import { leerAjustesPanel, leerPuertaCruda, listarArchivos } from "@/lib/panel";
+
+const ICONOS: Record<string, string> = {
+  foto: "📷", fotos: "🖼️", carta: "💌", audio: "🎧", video: "🎬", vale: "🎟️", cancion: "🎵", texto: "📝",
+};
+
+export default async function PaginaConfig() {
+  await soloAdmin();
+  const ajustes = await leerAjustesPanel();
+  const nube = usaNube();
+  const puertas = await Promise.all(
+    Array.from({ length: 24 }, async (_, i) => {
+      const dia = i + 1;
+      const [p, archivos] = await Promise.all([leerPuertaCruda(dia), listarArchivos(dia)]);
+      return { dia, p, archivos: archivos.length };
+    }),
+  );
+
+  return (
+    <main className="panel-main">
+      <header className="panel-cabecera">
+        <h1>Configuración</h1>
+        {nube ? (
+          <p>Lo que cambies aquí se guarda en el almacén privado y se ve al momento, sin hacer push.</p>
+        ) : (
+          <p>
+            Estás en local sin almacén en la nube: lo que cambies se guarda en <code>content/</code> y <code>ajustes.json</code>. Cuando
+            esté listo, haz commit y push.
+          </p>
+        )}
+        <Link href="/" className="panel-enlace">Ver el calendario →</Link>
+      </header>
+
+      <PanelAjustes inicial={ajustes} />
+
+      <h2 className="panel-h2">Las 24 puertas</h2>
+      <ul className="panel-lista">
+        {puertas.map(({ dia, p, archivos }) => (
+          <li key={dia}>
+            <Link href={`/config/${dia}`} className={`panel-tarjeta ${p ? "" : "vacia"}`}>
+              <span className="panel-dia">{dia}</span>
+              <span className="panel-info">
+                <strong>{p?.titulo ?? "Sin contenido"}</strong>
+                <span className="panel-tipos">
+                  {p?.bloques?.map((b, i) => <span key={i} title={b.tipo}>{ICONOS[b.tipo] ?? "•"}</span>)}
+                  <span className="panel-meta">
+                    {archivos} archivo{archivos === 1 ? "" : "s"} · apertura: {aperturaDe(dia, p?.apertura)}
+                    {!p?.apertura || p.apertura === "auto" ? " (auto)" : ""}
+                  </span>
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

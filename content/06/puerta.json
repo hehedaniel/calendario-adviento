@@ -1,0 +1,10 @@
+{
+  "titulo": "Aquel viaje",
+  "bloques": [
+    {
+      "tipo": "foto",
+      "archivo": "foto.webp",
+      "pie": "Pie de foto de ejemplo"
+    }
+  ]
+}

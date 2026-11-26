@@ -1,0 +1,10 @@
+{
+  "titulo": "Escucha esto",
+  "bloques": [
+    {
+      "tipo": "audio",
+      "archivo": "audio.mp3",
+      "titulo": "Un mensaje de voz (ejemplo)"
+    }
+  ]
+}
