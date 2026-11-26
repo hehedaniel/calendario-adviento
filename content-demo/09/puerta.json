@@ -1,0 +1,11 @@
+{
+  "titulo": "Un vídeo",
+  "bloques": [
+    {
+      "tipo": "video",
+      "archivo": "video.mp4",
+      "poster": "poster.webp",
+      "titulo": "Vídeo de ejemplo"
+    }
+  ]
+}

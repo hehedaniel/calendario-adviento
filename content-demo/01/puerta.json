@@ -1,0 +1,10 @@
+{
+  "titulo": "Empieza la cuenta atrás",
+  "bloques": [
+    {
+      "tipo": "foto",
+      "archivo": "foto.webp",
+      "pie": "Nuestra primera foto juntos (ejemplo)"
+    }
+  ]
+}

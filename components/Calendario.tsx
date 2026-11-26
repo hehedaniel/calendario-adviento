@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { PuertaResumen } from "@/lib/tipos";
 import { textoQueda, useRelojServidor } from "./useRelojServidor";
 import { Luces } from "./Luces";
-import { leerVistas } from "./vistas";
+import { borrarVistas, leerVistas } from "./vistas";
 
 const ANCHAS = new Set([7, 13, 19]);
 const ALTAS = new Set([2, 16]);
@@ -18,6 +18,9 @@ export function Calendario({
   terminado,
   obligarOrden,
   luces,
+  base = "",
+  etiqueta,
+  reiniciable = false,
 }: {
   nombre: string;
   puertas: PuertaResumen[];
@@ -25,6 +28,11 @@ export function Calendario({
   terminado: boolean;
   obligarOrden: boolean;
   luces: boolean;
+  /** Prefijo de las rutas: "" para el calendario real, "/demo" para la versión de prueba. */
+  base?: string;
+  etiqueta?: string;
+  /** Solo la demo: botón para cerrar otra vez todas las puertas cuando ya se han abierto. */
+  reiniciable?: boolean;
 }) {
   const router = useRouter();
   const t = useRelojServidor(ahoraServidor);
@@ -37,11 +45,11 @@ export function Calendario({
   const refrescado = useRef(false);
 
   useEffect(() => {
-    setVistas(leerVistas());
+    setVistas(leerVistas(base));
     try {
-      if (sessionStorage.getItem("sobre-abierto")) setSobre("fuera");
+      if (sessionStorage.getItem(`sobre-abierto${base}`)) setSobre("fuera");
     } catch {}
-  }, []);
+  }, [base]);
 
   const hoy = useMemo(
     () => puertas.find((p) => p.abierta && t - p.apertura < DIA && t >= p.apertura)?.dia ?? null,
@@ -69,7 +77,7 @@ export function Calendario({
   function abrirSobre() {
     setSobre("abriendo");
     try {
-      sessionStorage.setItem("sobre-abierto", "1");
+      sessionStorage.setItem(`sobre-abierto${base}`, "1");
     } catch {}
     setTimeout(() => setSobre("fuera"), 1600);
   }
@@ -95,12 +103,24 @@ export function Calendario({
         return;
       }
       setAbriendo(p.dia);
-      router.prefetch(`/puerta/${p.dia}`);
-      setTimeout(() => router.push(`/puerta/${p.dia}`), 750);
+      router.prefetch(`${base}/puerta/${p.dia}`);
+      setTimeout(() => router.push(`${base}/puerta/${p.dia}`), 750);
       return;
     }
     avisar(p.dia, terminado ? "El calendario ya terminó 🎄" : `Paciencia… se abre en ${textoQueda(p.apertura - t)}`);
   }
+
+  function reiniciar() {
+    borrarVistas(base);
+    try {
+      sessionStorage.removeItem(`sobre-abierto${base}`);
+    } catch {}
+    setVistas([]);
+    setSobre("cerrado");
+    window.scrollTo({ top: 0 });
+  }
+
+  const todasVistas = puertas.every((p) => vistas.includes(p.dia));
 
   let cabecera: string;
   if (terminado) cabecera = "Gracias por abrir las 24 puertas conmigo ❤";
@@ -128,6 +148,7 @@ export function Calendario({
 
       <main className="calendario">
         <header className="cabecera">
+          {etiqueta && <p className="cabecera-etiqueta">{etiqueta}</p>}
           <p className="cabecera-para">Para {nombre}</p>
           <h1>Calendario de adviento</h1>
           <p className="cabecera-estado" aria-live="polite">{cabecera}</p>
@@ -163,6 +184,15 @@ export function Calendario({
             );
           })}
         </div>
+
+        {reiniciable && todasVistas && (
+          <div className="reiniciar">
+            <p>¡Las 24 abiertas! 🎉</p>
+            <button className="boton" onClick={reiniciar}>
+              Cerrar todas y empezar de nuevo
+            </button>
+          </div>
+        )}
       </main>
 
       {aviso && (

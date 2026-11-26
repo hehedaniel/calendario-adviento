@@ -1,0 +1,9 @@
+{
+  "titulo": "Mañana es el día",
+  "bloques": [
+    {
+      "tipo": "carta",
+      "texto": "Carta de ejemplo para la víspera."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "titulo": "Foto del día 21",
+  "bloques": [
+    {
+      "tipo": "foto",
+      "archivo": "foto.webp"
+    }
+  ]
+}

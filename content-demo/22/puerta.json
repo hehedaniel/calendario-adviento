@@ -1,0 +1,10 @@
+{
+  "titulo": "Último vale",
+  "bloques": [
+    {
+      "tipo": "vale",
+      "texto": "un día entero sin móviles",
+      "detalle": "Solo tú y yo"
+    }
+  ]
+}

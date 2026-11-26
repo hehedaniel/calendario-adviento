@@ -1,0 +1,13 @@
+{
+  "titulo": "Escucha y lee",
+  "bloques": [
+    {
+      "tipo": "audio",
+      "archivo": "audio.mp3"
+    },
+    {
+      "tipo": "texto",
+      "texto": "Un texto corto acompañando al audio."
+    }
+  ]
+}

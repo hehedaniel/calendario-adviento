@@ -11,6 +11,8 @@ const config: NextConfig = {
     "/config/[dia]": ["./content/**/*"],
     "/config/[dia]/vista": ["./content/**/puerta.json"],
     "/config": ["./content/**/*"],
+    "/demo/media/[dia]/[archivo]": ["./content-demo/**/*"],
+    "/demo/puerta/[dia]": ["./content-demo/**/puerta.json"],
   },
   async headers() {
     return [

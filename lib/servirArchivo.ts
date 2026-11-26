@@ -38,7 +38,14 @@ function rangoAcotado(rango: string | null, tam: number | null, forzar: boolean)
 }
 
 /** Sirve un medio de la puerta (nube primero, luego repo) con soporte de Range. Quien llama ya ha comprobado si se puede. */
-export async function servirArchivo(req: Request, dia: number, nombre: string, cache: string): Promise<Response> {
+export async function servirArchivo(
+  req: Request,
+  dia: number,
+  nombre: string,
+  cache: string,
+  /** Si se indica, se sirve SOLO desde esta carpeta y nunca se mira la nube (la demo). */
+  soloCarpeta?: string,
+): Promise<Response> {
   if (!nombreValido(nombre)) return noEncontrado();
   const tipo = TIPOS_MEDIO[extension(nombre)];
   const esMultimedia = tipo.startsWith("audio/") || tipo.startsWith("video/");
@@ -49,7 +56,7 @@ export async function servirArchivo(req: Request, dia: number, nombre: string, c
     "X-Content-Type-Options": "nosniff",
   };
 
-  if (usaNube()) {
+  if (!soloCarpeta && usaNube()) {
     const r = rangoAcotado(req.headers.get("range"), null, esMultimedia);
     const cabeceraRango = r ? (r.inicio < 0 ? `bytes=${r.inicio}` : `bytes=${r.inicio}-${r.fin}`) : undefined;
     try {
@@ -65,7 +72,7 @@ export async function servirArchivo(req: Request, dia: number, nombre: string, c
     } catch {}
   }
 
-  const ruta = path.join(/*turbopackIgnore: true*/ CARPETA_CONTENIDO, dosCifras(dia), nombre);
+  const ruta = path.join(/*turbopackIgnore: true*/ soloCarpeta ?? CARPETA_CONTENIDO, dosCifras(dia), nombre);
   let tam: number;
   try {
     const s = await stat(ruta);

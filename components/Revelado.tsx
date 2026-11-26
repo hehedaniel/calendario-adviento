@@ -35,9 +35,11 @@ export function Revelado({
   conDestellos,
   especial,
   vistaPrevia = false,
+  base = "",
   children,
 }: {
   vistaPrevia?: boolean;
+  base?: string;
   dia: number;
   modo: Modo;
   obligarOrden: boolean;
@@ -50,7 +52,7 @@ export function Revelado({
 
   useEffect(() => {
     if (vistaPrevia) return setFase(modo === "nada" ? "contenido" : "revelando");
-    const vistas = leerVistas();
+    const vistas = leerVistas(base);
     if (vistas.includes(dia)) return setFase("contenido");
     if (obligarOrden) {
       for (let d = 1; d < dia; d++) {
@@ -61,14 +63,14 @@ export function Revelado({
       }
     }
     setFase(modo === "nada" ? "contenido" : "revelando");
-    if (modo === "nada") marcarVista(dia);
-  }, [dia, modo, obligarOrden, vistaPrevia]);
+    if (modo === "nada") marcarVista(dia, base);
+  }, [dia, modo, obligarOrden, vistaPrevia, base]);
 
   const terminar = useCallback(() => {
-    if (!vistaPrevia) marcarVista(dia);
+    if (!vistaPrevia) marcarVista(dia, base);
     setFase("contenido");
     if (conDestellos || especial) setTimeout(() => destellos(especial), 50);
-  }, [dia, conDestellos, especial, vistaPrevia]);
+  }, [dia, conDestellos, especial, vistaPrevia, base]);
 
   if (fase === "orden" && pendiente) {
     return (
@@ -76,10 +78,10 @@ export function Revelado({
         <div className="candado" aria-hidden>🙈</div>
         <h1>¡Sin hacer trampas!</h1>
         <p>Antes tienes que abrir la puerta {pendiente}.</p>
-        <Link href={`/puerta/${pendiente}`} className="boton">
+        <Link href={`${base}/puerta/${pendiente}`} className="boton">
           Ir a la puerta {pendiente}
         </Link>
-        <Link href="/" className="boton-volver">
+        <Link href={base || "/"} className="boton-volver">
           ← Volver al calendario
         </Link>
       </main>

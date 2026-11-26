@@ -68,6 +68,17 @@ La primera vez que abre cada puerta tiene que "destaparla". Hay cinco formas y, 
 
 Después sale una lluvia de estrellas (y confeti el día 24). Si se ha saltado alguna puerta anterior, se le pide que la abra primero.
 
+## Versión de prueba (/demo)
+
+En `/demo` hay una copia para enseñar a quien quieras, por ejemplo `https://tu-web.vercel.app/demo`:
+
+- Pide PIN igual que la de verdad, pero vale cualquier número. Ese PIN no da acceso a la web real.
+- Todas las puertas están abiertas y se hace como si fuera Nochebuena.
+- Usa solo el contenido de ejemplo de `content-demo/`. Nunca lee la nube ni el contenido real.
+- Cuando se han abierto las 24, aparece un botón para cerrarlas todas y empezar de nuevo.
+
+Para cambiar lo que se ve en la demo, edita `content-demo/` igual que `content/`.
+
 ## Cómo funciona el bloqueo
 
 - La puerta N se abre el N de diciembre a las 00:00 en `ZONA_HORARIA` (por defecto `Europe/Madrid`) y se puede volver a abrir hasta el 6 de enero.

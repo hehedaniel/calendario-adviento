@@ -1,0 +1,10 @@
+{
+  "titulo": "Otro audio",
+  "bloques": [
+    {
+      "tipo": "audio",
+      "archivo": "audio.mp3",
+      "titulo": "Ejemplo"
+    }
+  ]
+}

@@ -577,3 +577,8 @@ html[data-tema="kraft"] { background: #b08d63; }
 .panel-origen.nube { background: #e3eefc; color: #2456a6; }
 .panel-login { max-width: 420px; padding-top: 4rem; }
 .panel-error { color: #b3263a; font-weight: 700; margin: .8rem 0 0; }
+
+/* Versión de prueba (/demo) */
+.cabecera-etiqueta { display: inline-block; margin: 0 0 0.5rem; padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(232, 207, 138, 0.18); color: var(--oro-claro); border: 1px solid rgba(232, 207, 138, 0.4); }
+.reiniciar { display: grid; justify-items: center; gap: 0.6rem; margin: 2rem auto 1rem; text-align: center; }
+.reiniciar p { margin: 0; }

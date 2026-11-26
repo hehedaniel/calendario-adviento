@@ -1,0 +1,10 @@
+{
+  "titulo": "Nuestra canción",
+  "bloques": [
+    {
+      "tipo": "cancion",
+      "url": "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
+      "texto": "Aquí explicas por qué esta canción es especial."
+    }
+  ]
+}

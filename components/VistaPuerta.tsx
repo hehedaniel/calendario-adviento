@@ -121,12 +121,14 @@ export function VistaPuerta({
   ajustes,
   volver = "/",
   vistaPrevia = false,
+  base = "",
 }: {
   dia: number;
   puerta: Puerta;
   ajustes: Ajustes;
   volver?: string;
   vistaPrevia?: boolean;
+  base?: string;
 }) {
   const especial = dia === 24;
   const contenido = (
@@ -158,6 +160,7 @@ export function VistaPuerta({
       conDestellos={ajustes.efectos.destellos}
       especial={especial}
       vistaPrevia={vistaPrevia}
+      base={base}
     >
       {contenido}
     </Revelado>
