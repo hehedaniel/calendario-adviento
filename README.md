@@ -155,7 +155,7 @@ Si un vídeo es muy largo, súbelo a YouTube como **oculto** y usa `"youtube": "
 |-------------------|----------|
 | `NOMBRE`          | Nombre de la portada |
 | `CALENDARIO_ANIO` | Año del calendario (por defecto 2026) |
-| `ZONA_HORARIA`    | Zona en la que se abren las puertas (por defecto `Europe/Madrid`) |
+| `ZONA_HORARIA`    | Zona en la que se abren las puertas (por defecto `Europe/Madrid`; para Canarias, `Atlantic/Canary`) |
 | `PIN`             | Código para entrar (opcional) |
 | `SECRETO_SESION`  | Cadena aleatoria larga para firmar las sesiones (PIN y admin) |
 | `ADMIN_CLAVE`     | Contraseña del panel online (mínimo 8 caracteres) |
