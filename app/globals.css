@@ -89,7 +89,7 @@ main { position: relative; z-index: 1; }
 .sobre > span { position: absolute; inset: 0; border-radius: 10px; }
 .sobre-fondo { background: #e9d9bb; z-index: 1; }
 .sobre-carta {
-  inset: 8% 7% 8% 7% !important; z-index: 2; background: var(--papel); color: var(--tinta);
+  inset: 22% 7% 6% 7% !important; z-index: 2; background: var(--papel); color: var(--tinta);
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10%;
   border-radius: 6px !important; transition: transform 0.7s cubic-bezier(.2,.8,.2,1) 0.45s;
 }
@@ -97,7 +97,7 @@ main { position: relative; z-index: 1; }
 .sobre-nombre { font-family: var(--fuente-titulos), serif; font-size: clamp(1.6rem, 8vw, 2.4rem); font-style: italic; color: var(--rojo); }
 .sobre-frente {
   z-index: 3; background: linear-gradient(160deg, #f3e6cc, #e4d1ad);
-  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 50% 18%, 100% 0, 100% 100%, 0 100%);
 }
 .sobre-solapa {
   z-index: 4; background: linear-gradient(180deg, #ecdcbd, #dcc59c); transform-origin: top center;
@@ -111,15 +111,10 @@ main { position: relative; z-index: 1; }
 }
 .portada-abriendo .sobre-solapa { transform: rotateX(180deg); z-index: 1; }
 .portada-abriendo .sobre-sello { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-.portada-abriendo .sobre-carta { transform: translateY(-80%); }
-/* El texto de la carta no se ve hasta que la carta empieza a salir del sobre */
-.sobre-carta > span { opacity: 0; transition: opacity 0.3s ease 0.55s; }
-.portada-abriendo .sobre-carta > span,
-.sobre-revelado.abierto .sobre-carta > span { opacity: 1; }
+.portada-abriendo .sobre-carta { transform: translateY(-95%); }
 /* En la portada, la apertura va más despacio */
 .portada .sobre-solapa { transition: transform 0.8s ease, z-index 0s linear 0.4s; }
 .portada .sobre-carta { transition: transform 1.2s cubic-bezier(.2,.8,.2,1) 0.65s; }
-.portada .sobre-carta > span { transition: opacity 0.4s ease 1s; }
 
 @keyframes flotar { 50% { transform: translateY(-8px) rotate(-1deg); } }
 @keyframes latir { 50% { opacity: 0.35; } }
@@ -355,7 +350,7 @@ main { position: relative; z-index: 1; }
 .sobre-revelado.abierto { animation: none; }
 .sobre-revelado.abierto .sobre-solapa { transform: rotateX(180deg); z-index: 1; }
 .sobre-revelado.abierto .sobre-sello { opacity: 0; transform: translate(-50%, -50%) scale(1.6) rotate(20deg); }
-.sobre-revelado.abierto .sobre-carta { transform: translateY(-60%); }
+.sobre-revelado.abierto .sobre-carta { transform: translateY(-85%); }
 .sobre-revelado .sobre-nombre { font-size: 3rem; }
 
 /* --- Hielo --- */
