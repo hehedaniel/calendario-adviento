@@ -84,7 +84,7 @@ export function Calendario({
     try {
       sessionStorage.setItem(`sobre-abierto${base}`, "1");
     } catch {}
-    setTimeout(() => setSobre("fuera"), 1600);
+    setTimeout(() => setSobre("fuera"), 3000);
   }
 
   function avisar(dia: number, texto: string) {
