@@ -30,7 +30,7 @@ export const APERTURAS = [
 ] as const;
 export type Apertura = (typeof APERTURAS)[number];
 
-export const TEMAS = ["clasico", "nordico", "noche", "kraft"] as const;
+export const TEMAS = ["clasico", "noche", "bosque"] as const;
 export type Tema = (typeof TEMAS)[number];
 
 export interface Ajustes {

@@ -16,13 +16,36 @@ interface Archivo {
   origen: "repo" | "nube";
 }
 
-/** Reduce la foto en el propio móvil (máx. 1600 px) antes de subirla. */
+/** Carga la foto como <img>: así el navegador ya la gira según la orientación de la cámara (EXIF). */
+function cargarImagen(f: File): Promise<HTMLImageElement> {
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      ok(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      mal(new Error("No se pudo leer la foto"));
+    };
+    img.src = url;
+  });
+}
+
+/**
+ * Reduce la foto en el propio móvil (máx. 1600 px) antes de subirla, sin deformarla.
+ * Antes se usaba createImageBitmap, pero en algunos móviles (sobre todo iPhone) giraba la foto
+ * y no el tamaño, y salía estirada (caras ovaladas). naturalWidth/naturalHeight ya vienen girados.
+ */
 async function reducirFoto(f: File): Promise<{ datos: Blob; ext: string }> {
-  const img = await createImageBitmap(f, { imageOrientation: "from-image" });
-  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const img = await cargarImagen(f);
+  const ancho = img.naturalWidth;
+  const alto = img.naturalHeight;
+  const escala = Math.min(1, 1600 / Math.max(ancho, alto));
   const lienzo = document.createElement("canvas");
-  lienzo.width = Math.round(img.width * escala);
-  lienzo.height = Math.round(img.height * escala);
+  lienzo.width = Math.round(ancho * escala);
+  lienzo.height = Math.round(alto * escala);
   lienzo.getContext("2d")!.drawImage(img, 0, 0, lienzo.width, lienzo.height);
   const aBlob = (tipo: string) => new Promise<Blob | null>((ok) => lienzo.toBlob(ok, tipo, 0.82));
   const webp = await aBlob("image/webp");
@@ -311,7 +334,7 @@ function CamposBloque({
           <div className="panel-foto-fila">
             {b.archivo && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={urlArchivo(dia, b.archivo)} alt="" className="panel-mini" />
+              <img src={urlArchivo(dia, b.archivo)} alt="" className="panel-foto-mini" />
             )}
             <SelectorArchivo valor={b.archivo} opciones={imagenes} onChange={(v) => onChange({ ...b, archivo: v })} />
           </div>

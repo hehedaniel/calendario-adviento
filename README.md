@@ -52,7 +52,7 @@ Para trabajar en local contra el mismo almacén: `npx vercel env pull .env.local
 
 Desde el panel:
 
-- Eliges el diseño (Clásico, Nórdico, Noche de regalos o Papel kraft), si hay que abrir las puertas en orden y qué efectos se ven (nieve, guirnalda de luces, lluvia de estrellas).
+- Eliges el diseño (Clásico, Noche de regalos o Bosque nevado), si hay que abrir las puertas en orden y qué efectos se ven (nieve, guirnalda de luces, lluvia de estrellas).
 - Entras en cada puerta, subes fotos/audios/vídeos (las fotos se pasan solas a .webp), escribes la carta, el vale, la canción… y eliges cómo se abre.
 - "Guardar y ver cómo queda" te enseña la puerta tal cual la verá ella, aunque todavía no toque.
 
@@ -122,7 +122,7 @@ En `puerta.json` se escribe así:
    - Las que ya abrió se quedan entornadas.
 4. **Puerta:** la animación de apertura que toque, luego el contenido con lluvia de estrellas (y confeti el 24).
 5. **Nieve viva:** si la nieve está activada, cae en un canvas ligero. Al inclinar el móvil, el viento la lleva hacia ese lado, y también se puede empujar arrastrando el dedo. Al final del calendario hay dos botones discretos: "❄ Nieve: sí/no", para apagarla en ese móvil, y en iPhone "📱 Moverla inclinando el móvil", porque iOS pide permiso para usar el sensor. Si no da permiso, se sigue moviendo con el dedo. Con "reducir movimiento" activado en el móvil, la nieve se queda quieta. Se para sola cuando la pestaña no se ve.
-6. **Selector de diseño:** al final del calendario hay una fila discreta con 4 circulitos (Clásico, Nórdico, Noche de regalos, Papel kraft). El que elija se guarda en su móvil y manda sobre el diseño del panel. En el panel `/config` siempre se ve el diseño guardado en los ajustes.
+6. **Selector de diseño:** al final del calendario hay una fila discreta con 3 circulitos (Clásico, Noche de regalos, Bosque nevado). El que elija se guarda en su móvil y manda sobre el diseño del panel. El panel `/config` se pinta con el diseño guardado en los ajustes, y cambia al momento al elegir otro.
 
 ### Precarga (sin tirones)
 
@@ -256,12 +256,12 @@ Cada push a `main` vuelve a desplegar solo. Lo que subes desde `/config` no nece
 
 ## Hacer una copia para otra persona
 
-Por ejemplo, para que otra pareja tenga su propio calendario. Cada proyecto de Vercel tiene su propio almacén y sus propias variables, así que la otra persona **no ve nunca tu contenido real**: lo tuyo vive en tu almacén Blob, no en el repo. En el repo solo hay contenido de ejemplo.
+Por ejemplo, para que otra pareja tenga su propio calendario. Cada proyecto de Vercel tiene su propio almacén y sus propias variables, así que la otra persona **no ve nunca tu contenido real**: lo tuyo vive en tu almacén Blob, no en el repo. En el repo no hay contenido (el de ejemplo está solo en `content-demo/`, para `/demo`).
 
 - **Si la gestionas tú:** en Vercel, Add New → Project → importa **este mismo repo** otra vez con otro nombre de proyecto. Luego sigue los pasos 3 a 6 de [Desplegar](#desplegar-en-vercel-paso-a-paso) con un almacén Blob **nuevo** (no conectes el tuyo) y sus propias `NOMBRE`, `PIN`, `SECRETO_SESION` y `ADMIN_CLAVE`. Sin `ZONA_HORARIA`, se abre a las 00:00 peninsulares. Cada mejora que subas a `main` les llega también a ellos.
 - **Si la quiere gestionar esa persona:** que haga un fork o una copia del repo en su GitHub (o invítala al repo privado) y que lo despliegue en su propia cuenta de Vercel con los mismos pasos.
 
-Ella entra en su `/config` con su `ADMIN_CLAVE` y rellena sus puertas. Mientras no suba nada, verá el contenido de ejemplo del repo.
+Ella entra en su `/config` con su `ADMIN_CLAVE` y rellena sus puertas. Mientras no suba nada, las puertas salen vacías.
 
 ## PWA
 
@@ -274,7 +274,7 @@ Tiene manifest e iconos: en Android, Chrome ofrece "Instalar aplicación"; en iP
 | `app/` | Páginas: portada, `puerta/[dia]`, `config/`, `demo/` y las rutas `api/media` y `api/precarga` |
 | `components/` | Calendario, aperturas (`Revelado.tsx` y `AperturasNuevas.tsx`), puertas sorpresa (`RetoPuerta.tsx`), nieve (`Nieve.tsx`), vista de puerta, panel |
 | `lib/` | Fechas y bloqueo (`fechas.ts`), sesión y PIN, retos (`reto.ts`), panel, almacén (repo + nube), demo |
-| `content/` | Contenido de ejemplo de cada puerta (lo de la nube manda sobre esto) |
+| `content/` | Contenido real de cada puerta, vacío de serie (lo de la nube manda sobre esto) |
 | `content-demo/` | Contenido de la versión de prueba |
 | `ajustes.json` | Diseño, orden obligatorio y efectos por defecto |
 | `scripts/` | `npm run optimizar` y `npm run comprobar` |

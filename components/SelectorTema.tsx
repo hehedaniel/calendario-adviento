@@ -6,9 +6,8 @@ import { TEMAS, type Tema } from "@/lib/tipos";
 
 const NOMBRES: Record<Tema, string> = {
   clasico: "Clásico",
-  nordico: "Nórdico",
   noche: "Noche de regalos",
-  kraft: "Papel kraft",
+  bosque: "Bosque nevado",
 };
 
 /** Selector discreto al final del calendario: cambia el diseño y lo recuerda en este móvil. */

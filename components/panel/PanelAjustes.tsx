@@ -12,6 +12,8 @@ export function PanelAjustes({ inicial }: { inicial: Ajustes }) {
 
   const guardar = (nuevo: Ajustes) => {
     setA(nuevo);
+    // El panel se pinta al momento con el diseño elegido, para ver cómo queda.
+    document.documentElement.dataset.tema = nuevo.tema;
     empezar(async () => {
       await guardarAjustesAccion(nuevo);
       setMsg("Guardado ✓");

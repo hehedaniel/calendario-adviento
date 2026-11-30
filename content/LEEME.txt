@@ -1,0 +1,3 @@
+# Aquí va el contenido real de cada puerta (content/01 … content/24).
+# Si una puerta no tiene nada (ni aquí ni en la nube), sale como vacía.
+# El contenido de ejemplo está en content-demo/ (lo usa /demo).

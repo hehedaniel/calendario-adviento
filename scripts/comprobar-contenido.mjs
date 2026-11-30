@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-const RAIZ = path.join(process.cwd(), "content");
+const RAIZ = path.join(process.cwd(), process.argv[2] || "content");
 const TIPOS = ["foto", "fotos", "carta", "audio", "video", "vale", "cancion", "texto"];
 const MB = 1024 * 1024;
 let errores = 0;
@@ -18,7 +18,7 @@ for (let dia = 1; dia <= 24; dia++) {
   const dir = path.join(RAIZ, nn);
   console.log(`Puerta ${nn}`);
   const json = path.join(dir, "puerta.json");
-  if (!existsSync(json)) { error("falta puerta.json"); continue; }
+  if (!existsSync(json)) { aviso("vacía (sin puerta.json): saldrá «Esta puerta todavía está vacía» si tampoco hay nada en la nube"); continue; }
   let p;
   try { p = JSON.parse(readFileSync(json, "utf8")); } catch (e) { error(`puerta.json no es JSON válido: ${e.message}`); continue; }
   if (!p.titulo) error("falta el título");
