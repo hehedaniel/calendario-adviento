@@ -8,7 +8,7 @@ import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones"
 import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
-import { APERTURAS, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
+import { APERTURAS, PEGATINAS, pegatinaDe, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
 
 interface Archivo {
   nombre: string;
@@ -237,7 +237,9 @@ export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; in
         </label>
       </section>
 
-      <EditorReto reto={p.reto} cambiar={(reto) => cambiar({ ...p, reto })} />
+      <EditorReto reto={p.reto} cambiar={(reto) => cambiar({ ...p, reto })} imagenes={de("imagen")} dia={dia} />
+
+      {dia !== DIA_SECRETO && <EditorExtras p={p} dia={dia} cambiar={cambiar} />}
 
       <section className="panel-caja">
         <h2>Archivos de esta puerta</h2>
@@ -411,15 +413,18 @@ function CamposBloque({
 }
 
 /* ---------- Puerta sorpresa ---------- */
-function EditorReto({ reto, cambiar }: { reto?: Reto; cambiar: (r: Reto | undefined) => void }) {
+function EditorReto({ reto, cambiar, imagenes, dia }: { reto?: Reto; cambiar: (r: Reto | undefined) => void; imagenes: Archivo[]; dia: number }) {
   const tipo = reto?.tipo ?? "ninguno";
   const lineas = (s: string) => s.split("\n");
-  const pista = reto && reto.tipo !== "memoria" ? (reto.pista ?? "") : "";
-  const intentos = reto && reto.tipo !== "memoria" ? (reto.intentos ?? 3) : 3;
+  const conPregunta = reto && (reto.tipo === "pregunta" || reto.tipo === "opciones") ? reto : null;
+  const pista = conPregunta?.pista ?? "";
+  const intentos = conPregunta?.intentos ?? 3;
 
   const elegirTipo = (t: string) => {
     if (t === "ninguno") return cambiar(undefined);
-    const pregunta = reto && reto.tipo !== "memoria" ? reto.pregunta : "";
+    const pregunta = conPregunta?.pregunta ?? "";
+    if (t === "puzle") return cambiar({ tipo: "puzle", foto: imagenes[0]?.nombre ?? "" });
+    if (t === "sopa") return cambiar({ tipo: "sopa", palabras: [] });
     if (t === "pregunta") cambiar({ tipo: "pregunta", pregunta, respuestas: [""], intentos, ...(pista && { pista }) });
     if (t === "opciones") cambiar({ tipo: "opciones", pregunta, opciones: ["", "", ""], correcta: 0, intentos, ...(pista && { pista }) });
     if (t === "memoria") cambiar({ tipo: "memoria" });
@@ -436,10 +441,40 @@ function EditorReto({ reto, cambiar }: { reto?: Reto; cambiar: (r: Reto | undefi
           <option value="pregunta">❓ Pregunta con respuesta escrita</option>
           <option value="opciones">🔘 Pregunta con opciones</option>
           <option value="memoria">🃏 Minijuego de parejas</option>
+          <option value="puzle">🧩 Puzle con una foto</option>
+          <option value="sopa">🔠 Sopa de letras</option>
         </select>
       </label>
 
-      {reto && reto.tipo !== "memoria" && (
+      {reto?.tipo === "puzle" && (
+        <>
+          <div className="panel-foto-fila">
+            {reto.foto && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={urlArchivo(dia, reto.foto)} alt="" className="panel-foto-mini" />
+            )}
+            <SelectorArchivo valor={reto.foto} opciones={imagenes} onChange={(v) => cambiar({ ...reto, foto: v })} vacio="— elige la foto del puzle —" />
+          </div>
+          {imagenes.length === 0 && <p className="panel-nota">Sube antes una foto en «Archivos de esta puerta».</p>}
+          <label className="panel-campo">
+            <span>Dificultad</span>
+            <select value={reto.piezas === 4 ? 4 : 3} onChange={(e) => cambiar({ ...reto, piezas: Number(e.target.value) })}>
+              <option value={3}>Fácil: 9 piezas</option>
+              <option value={4}>Difícil: 16 piezas</option>
+            </select>
+          </label>
+          <p className="panel-nota">La foto se ve troceada mientras juega, así que mejor una que no destripe la sorpresa. Puede ser la misma que pongas dentro.</p>
+        </>
+      )}
+
+      {reto?.tipo === "sopa" && (
+        <label className="panel-campo">
+          <span>Palabras que tiene que encontrar (una por línea, hasta 10, de 2 a 12 letras; los espacios y tildes se quitan)</span>
+          <textarea rows={5} value={reto.palabras.join("\n")} onChange={(e) => cambiar({ ...reto, palabras: lineas(e.target.value) })} placeholder={"retiro\npizza\nluna\ncoco"} />
+        </label>
+      )}
+
+      {reto && (reto.tipo === "pregunta" || reto.tipo === "opciones") && (
         <>
           <label className="panel-campo">
             <span>Pregunta</span>
@@ -496,6 +531,73 @@ function EditorReto({ reto, cambiar }: { reto?: Reto; cambiar: (r: Reto | undefi
       )}
 
       {reto?.tipo === "memoria" && <p className="panel-nota">Tendrá que encontrar 6 parejas de cartas navideñas para abrirla.</p>}
+    </section>
+  );
+}
+
+/* ---------- Pegatina, mapa y pista de mañana ---------- */
+/** "40.4153, -3.6845" (lo que copia Google Maps al tocar un sitio) → { lat, lon }. */
+function leerCoordenadas(s: string): { lat: number; lon: number } | null {
+  const m = s.match(/(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)/);
+  if (!m) return null;
+  const lat = Number(m[1].replace(",", "."));
+  const lon = Number(m[2].replace(",", "."));
+  return Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+
+function EditorExtras({ p, dia, cambiar }: { p: Puerta; dia: number; cambiar: (p: Puerta) => void }) {
+  const [coords, setCoords] = useState(p.lugar ? `${p.lugar.lat}, ${p.lugar.lon}` : "");
+  const lugar = p.lugar ?? { nombre: "", lat: NaN, lon: NaN };
+  const ponerLugar = (l: Partial<NonNullable<Puerta["lugar"]>>) => {
+    const n = { ...lugar, ...l };
+    cambiar({ ...p, lugar: n.nombre || Number.isFinite(n.lat) ? n : undefined });
+  };
+  const cambiarCoords = (s: string) => {
+    setCoords(s);
+    const c = leerCoordenadas(s);
+    ponerLugar(c ?? { lat: NaN, lon: NaN });
+  };
+  const coordsMal = coords.trim() !== "" && !leerCoordenadas(coords);
+  const faltaAlgo = !!p.lugar && (!p.lugar.nombre.trim() || !Number.isFinite(p.lugar.lat));
+
+  return (
+    <section className="panel-caja">
+      <h2>⭐ Pegatina, mapa y pista</h2>
+
+      <div className="panel-campo">
+        <span>Pegatina para su álbum (si no eliges, sale {pegatinaDe(dia)})</span>
+        <div className="panel-pegatinas">
+          {PEGATINAS.map((e) => (
+            <button key={e} className={pegatinaDe(dia, p.pegatina) === e ? "marcada" : ""} onClick={() => cambiar({ ...p, pegatina: e })}>
+              {e}
+            </button>
+          ))}
+          <input
+            value={p.pegatina && !(PEGATINAS as readonly string[]).includes(p.pegatina) ? p.pegatina : ""}
+            onChange={(e) => cambiar({ ...p, pegatina: e.target.value })}
+            placeholder="u otro emoji"
+            aria-label="Otro emoji"
+          />
+        </div>
+      </div>
+
+      <div className="panel-campo">
+        <span>📍 Sitio vuestro para el mapa de recuerdos (opcional)</span>
+        <input value={lugar.nombre} onChange={(e) => ponerLugar({ nombre: e.target.value })} placeholder="Nombre del sitio: El Retiro" />
+        <input value={coords} onChange={(e) => cambiarCoords(e.target.value)} placeholder="Coordenadas: 40.4153, -3.6845" inputMode="decimal" />
+        <textarea rows={2} value={lugar.nota ?? ""} onChange={(e) => ponerLugar({ nota: e.target.value })} placeholder="Qué pasó allí (opcional)" />
+        <small className="panel-nota">
+          En Google Maps mantén pulsado el sitio y copia los números que salen arriba. {coordsMal && "⚠️ No entiendo esas coordenadas."}
+          {faltaAlgo && !coordsMal && " ⚠️ Faltan el nombre o las coordenadas: sin los dos no sale en el mapa."}
+        </small>
+      </div>
+
+      {dia < 24 && (
+        <label className="panel-campo">
+          <span>🔮 Pista de lo que trae la puerta {dia + 1} (sale al final de esta, opcional)</span>
+          <input value={p.pistaManana ?? ""} onChange={(e) => cambiar({ ...p, pistaManana: e.target.value })} placeholder="Mañana toca algo que suena…" />
+        </label>
+      )}
     </section>
   );
 }

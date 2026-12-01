@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { rendirseReto, responderReto, solucionReto, superarMinijuego, type DondeReto } from "@/app/reto-acciones";
 import type { RetoPublico } from "@/lib/tipos";
+import { Puzle, SopaLetras } from "./Minijuegos";
 
 /**
  * Puerta sorpresa. La respuesta la comprueba el servidor; cuando se acierta (o se rinde),
@@ -61,6 +62,10 @@ export function RetoPuerta({
   };
 
   if (reto.tipo === "memoria") return <Memoria dia={dia} donde={donde} nombre={nombre} onSuperado={onSuperado} />;
+  if (reto.tipo === "puzle")
+    return <Puzle dia={dia} donde={donde} nombre={nombre} foto={reto.foto} piezas={reto.piezas} onSuperado={onSuperado} onRendirse={rendirse} />;
+  if (reto.tipo === "sopa")
+    return <SopaLetras dia={dia} donde={donde} nombre={nombre} palabras={reto.palabras} onSuperado={onSuperado} onRendirse={rendirse} />;
   return <Pregunta dia={dia} reto={reto} donde={donde} onRendirse={rendirse} nombre={nombre} onSuperado={onSuperado} />;
 }
 

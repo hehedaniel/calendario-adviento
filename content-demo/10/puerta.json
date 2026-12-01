@@ -5,5 +5,16 @@
       "tipo": "carta",
       "texto": "Texto de ejemplo para la carta del día 10."
     }
-  ]
+  ],
+  "reto": {
+    "tipo": "sopa",
+    "palabras": [
+      "retiro",
+      "churros",
+      "luna",
+      "abrazo",
+      "navidad",
+      "besos"
+    ]
+  }
 }

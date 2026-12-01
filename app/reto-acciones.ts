@@ -73,7 +73,7 @@ export async function rendirseReto(dia: number, donde: DondeReto): Promise<{ ok:
 
 export async function superarMinijuego(dia: number, donde: DondeReto): Promise<{ ok: boolean }> {
   const reto = await leerReto(dia, donde);
-  if (reto === undefined || (reto && reto.tipo !== "memoria")) return { ok: false };
+  if (reto === undefined || (reto && !["memoria", "puzle", "sopa"].includes(reto.tipo))) return { ok: false };
   await marcar(dia, donde);
   return { ok: true };
 }

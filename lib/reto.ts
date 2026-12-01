@@ -28,7 +28,27 @@ export function retoPublico(r: Reto): RetoPublico {
       return { tipo: "opciones", pregunta: r.pregunta, opciones: r.opciones, ...(r.pista && { pista: r.pista }), intentos };
     case "memoria":
       return { tipo: "memoria" };
+    case "puzle":
+      return { tipo: "puzle", foto: r.foto, piezas: r.piezas === 4 ? 4 : 3 };
+    case "sopa":
+      return { tipo: "sopa", palabras: palabrasSopa(r.palabras) };
   }
+}
+
+/** Las palabras tal y como salen en la sopa: en mayúsculas, sin tildes ni espacios (la Ñ se queda). */
+export function palabrasSopa(lista: string[]): string[] {
+  const vistas = new Set<string>();
+  for (const p of lista ?? []) {
+    const w = p
+      .toUpperCase()
+      .replace(/Ñ/g, "\u0001")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/\u0001/g, "Ñ")
+      .replace(/[^A-ZÑ]/g, "");
+    if (w.length >= 2 && w.length <= 12) vistas.add(w);
+  }
+  return [...vistas].slice(0, 10);
 }
 
 export function respuestaCorrecta(r: Reto, respuesta: string): boolean {
@@ -40,7 +60,9 @@ export function respuestaCorrecta(r: Reto, respuesta: string): boolean {
     case "opciones":
       return respuesta === String(r.correcta);
     case "memoria":
-      return false; // el minijuego se marca aparte
+    case "puzle":
+    case "sopa":
+      return false; // los minijuegos se marcan aparte
   }
 }
 

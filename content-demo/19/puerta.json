@@ -14,5 +14,11 @@
       "tipo": "texto",
       "texto": "Varias fotos en una misma puerta."
     }
-  ]
+  ],
+  "lugar": {
+    "nombre": "Mercado de San Miguel",
+    "lat": 40.415443,
+    "lon": -3.709037,
+    "nota": "Probamos de todo y acabamos llenísimos."
+  }
 }

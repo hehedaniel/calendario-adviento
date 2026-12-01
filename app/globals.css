@@ -969,3 +969,74 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .hoy::after, .puerta.toca, .puerta-reflejo::after { animation: none; }
 }
+
+/* ============ Puzle y sopa de letras ============ */
+.reto-ayuda { margin: 0; font-size: .85rem; opacity: .75; }
+.reto-puzle, .reto-sopa { width: min(94vw, 420px); }
+.puzle-tablero { position: relative; width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; padding: 3px; border-radius: 12px; background: var(--oro); transition: gap .5s ease, padding .5s ease; }
+.puzle-tablero.completo { gap: 0; padding: 0; }
+.puzle-pieza { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 4px; background: #e8e1d3; transition: transform .15s ease, box-shadow .15s ease; touch-action: manipulation; }
+.puzle-tablero.completo .puzle-pieza { border-radius: 0; }
+.puzle-pieza img { position: absolute; width: calc(var(--n) * 100%); height: calc(var(--n) * 100%); max-width: none; object-fit: cover; pointer-events: none; user-select: none; }
+.puzle-pieza.elegida { transform: scale(.9); box-shadow: 0 0 0 3px #fff, 0 0 14px 4px var(--glow-suave); z-index: 1; }
+.puzle-modelo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; z-index: 2; pointer-events: none; }
+.sopa-rejilla { width: 100%; display: grid; grid-template-columns: repeat(var(--lado), 1fr); gap: 2px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #e0d4bd; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sopa-celda { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 800; font-size: clamp(.72rem, 3.6vw, 1.05rem); color: #2b1a12; transition: background .15s ease, transform .15s ease; }
+.sopa-celda.elegida { background: var(--oro-claro); transform: scale(1.08); }
+.sopa-celda.hallada, .sopa-palabras li.hallada { color: #fff; }
+.sopa-celda.c0, .sopa-palabras .c0 { background: #c2414f; } .sopa-celda.c1, .sopa-palabras .c1 { background: #2f7a4f; }
+.sopa-celda.c2, .sopa-palabras .c2 { background: #c08a1e; } .sopa-celda.c3, .sopa-palabras .c3 { background: #3b6fb6; }
+.sopa-celda.c4, .sopa-palabras .c4 { background: #8a4fb0; } .sopa-celda.c5, .sopa-palabras .c5 { background: #d0612b; }
+.sopa-palabras { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.sopa-palabras li { padding: .2rem .65rem; border-radius: 999px; border: 1.5px solid #e0d4bd; font-weight: 700; font-size: .85rem; letter-spacing: .05em; }
+.sopa-palabras li.hallada { border-color: transparent; text-decoration: line-through; }
+
+/* ============ Pegatina, mapa y pista al final de la puerta ============ */
+.extras-puerta { display: grid; gap: .7rem; margin: 1.4rem 0 0; }
+.extra { display: flex; align-items: center; gap: .9rem; text-align: left; padding: .85rem 1rem; border-radius: 14px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); }
+.extra > span:last-child { display: grid; gap: .15rem; }
+.extra-icono { font-size: 1.7rem; }
+.extra-enlace { font-size: .88rem; color: var(--oro-claro); font-weight: 700; text-decoration: none; }
+.extra-pegatina-dibujo { flex: none; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; font-size: 2.1rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--oro), 0 6px 14px rgba(0, 0, 0, .3); animation: pegar .7s cubic-bezier(.2, 1.6, .4, 1) .4s both; }
+@keyframes pegar { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+.extra-pista { border-style: dashed; }
+.vale-cartera { font-size: .75rem; opacity: .7; }
+
+/* ============ Cartera, pegatinas y mapa ============ */
+.extras-enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.6rem auto .4rem; }
+.extras-enlaces a { padding: .5rem 1rem; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); color: inherit; text-decoration: none; font-weight: 700; font-size: .9rem; }
+.extras .album-cabecera { margin-bottom: 1.4rem; }
+.cartera { display: grid; gap: 1.1rem; max-width: 420px; margin: 0 auto; }
+.cartera-vale { animation: aparecer .5s ease both; }
+.cartera-vale .boton { margin-top: .5rem; padding: .6rem 1.4rem; }
+.cartera-dia { font-size: .75rem; opacity: .6; }
+.cartera-vale.usado { filter: grayscale(.7); opacity: .75; }
+.cartera-sello { margin-top: .5rem; padding: .3rem .9rem; border: 3px solid #b3263a; border-radius: 8px; color: #b3263a; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; max-width: 92%; transform: rotate(-4deg); }
+.cartera-confirmar { display: grid; gap: .3rem; justify-items: center; font-size: .9rem; }
+.pegatinas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem .6rem; max-width: 460px; margin: 0 auto; padding: 1.1rem .9rem; border-radius: 18px; background: var(--papel); box-shadow: var(--sombra); }
+.pegatina { position: relative; aspect-ratio: 1; display: grid; place-items: center; border: 0; padding: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--oro), 0 5px 10px rgba(0, 0, 0, .22); animation: pegar .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.pegatina-dibujo { font-size: clamp(1.6rem, 8vw, 2.3rem); line-height: 1; }
+.pegatina-num { position: absolute; bottom: -4px; right: -4px; min-width: 1.35rem; padding: 0 .25rem; border-radius: 999px; background: var(--rojo); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1.35rem; }
+.pegatina.hueco { background: none; box-shadow: none; border: 2px dashed rgba(91, 21, 32, .3); color: rgba(91, 21, 32, .45); font-weight: 800; animation: none; }
+.pegatina-info { margin: 1.1rem auto 0; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.pegatina-info span { font-size: 1.6rem; }
+.mapa { position: relative; overflow: hidden; border-radius: 16px; background: #e9e4da; box-shadow: var(--sombra); touch-action: none; cursor: grab; }
+.mapa-tesela { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; pointer-events: none; }
+.mapa-capa { position: absolute; inset: 0; pointer-events: none; }
+.mapa-camino { fill: none; stroke: #b3263a; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .015 .02; }
+.mapa.completo .mapa-camino { stroke: #c9a14a; stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar 3s ease forwards .4s; filter: drop-shadow(0 0 4px rgba(255, 220, 130, .9)); }
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+.mapa-chincheta { position: absolute; transform: translate(-50%, -50%); width: 2rem; height: 2rem; border: 2px solid #fff; border-radius: 50%; background: var(--rojo); color: #fff; font-weight: 800; font-size: .8rem; box-shadow: 0 3px 8px rgba(0, 0, 0, .35); display: grid; place-items: center; }
+.mapa-chincheta.elegida { background: var(--oro); color: var(--tinta); z-index: 2; transform: translate(-50%, -50%) scale(1.2); }
+.mapa-zoom { position: absolute; top: .6rem; right: .6rem; display: grid; gap: .3rem; }
+.mapa-zoom button { width: 2.3rem; height: 2.3rem; border-radius: 10px; border: 0; background: #fff; color: #2b1a14; font-size: 1.2rem; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.mapa-credito { position: absolute; bottom: 2px; right: 6px; font-size: .6rem; color: #555; background: rgba(255, 255, 255, .7); padding: 0 .3rem; border-radius: 4px; }
+.mapa-ficha { margin: 1rem auto 0; max-width: 420px; padding: .9rem 1.1rem; border-radius: 14px; background: var(--papel); color: var(--tinta); text-align: left; }
+.mapa-ficha p { margin: .35rem 0 0; }
+.mapa-lista { list-style: none; padding: 0; margin: 1rem auto 0; max-width: 420px; display: grid; gap: .35rem; text-align: left; }
+.mapa-lista button { width: 100%; text-align: left; border: 0; background: rgba(255, 255, 255, .1); color: inherit; padding: .55rem .8rem; border-radius: 10px; font: inherit; }
+.mapa-lista strong { display: inline-block; min-width: 1.6rem; color: var(--oro-claro); }
+.panel-pegatinas { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.panel-pegatinas button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid transparent; background: var(--p-campo); font-size: 1.25rem; padding: 0; }
+.panel-pegatinas button.marcada { border-color: var(--p-acento); }
+.panel-pegatinas input { width: 7rem; }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { aperturaDe } from "@/lib/ajustes";
 import { imagenesDe } from "@/lib/imagenes";
-import type { Ajustes, Bloque, Puerta, RetoPublico } from "@/lib/tipos";
+import { pegatinaDe, type Ajustes, type Bloque, type Puerta, type RetoPublico } from "@/lib/tipos";
 import { urlIncrustada } from "./incrustar";
 import { Revelado } from "./Revelado";
 
@@ -13,6 +13,55 @@ function Parrafos({ texto }: { texto: string }) {
         <p key={i}>{p}</p>
       ))}
     </>
+  );
+}
+
+/** Lo que la puerta añade a sus colecciones: pegatina, sitio del mapa y pista de mañana. */
+function ExtrasPuerta({ dia, puerta, base, enlaces }: { dia: number; puerta: Puerta; base: string; enlaces: boolean }) {
+  const enlace = (ruta: string, texto: string) =>
+    enlaces ? (
+      <Link href={`${base}${ruta}`} className="extra-enlace">
+        {texto}
+      </Link>
+    ) : (
+      <span className="extra-enlace">{texto}</span>
+    );
+  return (
+    <div className="extras-puerta">
+      {dia >= 1 && dia <= 24 && (
+        <div className="extra extra-pegatina">
+          <span className="extra-pegatina-dibujo" aria-hidden>
+            {pegatinaDe(dia, puerta.pegatina)}
+          </span>
+          <span>
+            <strong>¡Pegatina nueva!</strong>
+            {enlace("/pegatinas", "Ver tu álbum →")}
+          </span>
+        </div>
+      )}
+      {puerta.lugar && (
+        <div className="extra extra-lugar">
+          <span className="extra-icono" aria-hidden>
+            📍
+          </span>
+          <span>
+            <strong>Nuevo sitio en el mapa: {puerta.lugar.nombre}</strong>
+            {enlace("/mapa", "Ver el mapa →")}
+          </span>
+        </div>
+      )}
+      {puerta.pistaManana && dia < 24 && (
+        <div className="extra extra-pista">
+          <span className="extra-icono" aria-hidden>
+            🔮
+          </span>
+          <span>
+            <strong>Pista de mañana</strong>
+            <span>{puerta.pistaManana}</span>
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -79,6 +128,7 @@ function VistaBloque({ b }: { b: Bloque }) {
           <span className="vale-texto">{b.texto}</span>
           {b.detalle && <span className="vale-detalle">{b.detalle}</span>}
           <span className="vale-sello">Válido para siempre</span>
+          <span className="vale-cartera">👛 Guardado en tu cartera</span>
         </div>
       );
     case "cancion": {
@@ -160,6 +210,7 @@ export function VistaPuerta({
           <VistaBloque key={i} b={b} />
         ))}
       </div>
+      {!secreta && <ExtrasPuerta dia={dia} puerta={puerta} base={base} enlaces={!vistaPrevia} />}
       {pie}
       <Link href={volver} className="boton-volver">
         ← {vistaPrevia ? "Volver a la configuración" : "Volver al calendario"}

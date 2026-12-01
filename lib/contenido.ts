@@ -27,13 +27,12 @@ function resolverMedios(dia: number, b: Bloque, base: string): Bloque {
 
 export function resolverPuerta(dia: number, puerta: Puerta | null, base: string): Puerta {
   if (!puerta) return { titulo: `Puerta ${dia}`, bloques: [{ tipo: "texto", texto: "Esta puerta todavía está vacía." }] };
-  return { ...puerta, bloques: (puerta.bloques ?? []).map((b) => resolverMedios(dia, b, base)) };
+  const reto = puerta.reto?.tipo === "puzle" ? { ...puerta.reto, foto: urlMedio(dia, puerta.reto.foto, base) } : puerta.reto;
+  return { ...puerta, ...(reto && { reto }), bloques: (puerta.bloques ?? []).map((b) => resolverMedios(dia, b, base)) };
 }
 
 async function leerYResolver(dia: number, base: string): Promise<Puerta> {
-  const puerta = await leerPuertaSinComprobar(dia);
-  if (!puerta) return { titulo: `Puerta ${dia}`, bloques: [{ tipo: "texto", texto: "Esta puerta todavía está vacía." }] };
-  return { ...puerta, bloques: (puerta.bloques ?? []).map((b) => resolverMedios(dia, b, base)) };
+  return resolverPuerta(dia, await leerPuertaSinComprobar(dia), base);
 }
 
 /**

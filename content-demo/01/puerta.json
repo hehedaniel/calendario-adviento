@@ -6,5 +6,12 @@
       "archivo": "foto.webp",
       "pie": "Nuestra primera foto juntos (ejemplo)"
     }
-  ]
+  ],
+  "lugar": {
+    "nombre": "Plaza Mayor",
+    "lat": 40.415363,
+    "lon": -3.707398,
+    "nota": "Aquí empezó todo: un chocolate con churros y muchas risas."
+  },
+  "pistaManana": "Mañana toca algo que se lee despacito…"
 }

@@ -5,5 +5,15 @@
       "tipo": "foto",
       "archivo": "foto.webp"
     }
-  ]
+  ],
+  "lugar": {
+    "nombre": "Parque del Retiro",
+    "lat": 40.41526,
+    "lon": -3.684416,
+    "nota": "La barca, el lago y casi nos caemos al agua."
+  },
+  "reto": {
+    "tipo": "puzle",
+    "foto": "foto.webp"
+  }
 }

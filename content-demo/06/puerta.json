@@ -6,5 +6,11 @@
       "archivo": "foto.webp",
       "pie": "Pie de foto de ejemplo"
     }
-  ]
+  ],
+  "lugar": {
+    "nombre": "Templo de Debod",
+    "lat": 40.424038,
+    "lon": -3.71775,
+    "nota": "El atardecer más bonito que hemos visto juntos."
+  }
 }

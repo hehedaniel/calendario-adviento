@@ -71,7 +71,7 @@ function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
   }
 }
 
-function limpiarReto(r: Reto | undefined): Reto | null {
+function limpiarReto(r: Reto | undefined, existentes: Set<string>): Reto | null {
   if (!r) return null;
   const t = (x: unknown) => (typeof x === "string" ? x.trim().slice(0, 500) : "");
   const intentos = Math.min(10, Math.max(1, Math.round(Number((r as { intentos?: number }).intentos) || 3)));
@@ -90,9 +90,28 @@ function limpiarReto(r: Reto | undefined): Reto | null {
     }
     case "memoria":
       return { tipo: "memoria" };
+    case "puzle": {
+      const foto = t(r.foto);
+      if (!existentes.has(foto)) return null;
+      return { tipo: "puzle", foto, ...(Number(r.piezas) === 4 && { piezas: 4 }) };
+    }
+    case "sopa": {
+      const palabras = (Array.isArray(r.palabras) ? r.palabras : []).map(t).filter(Boolean).slice(0, 10);
+      return palabras.length ? { tipo: "sopa", palabras } : null;
+    }
     default:
       return null;
   }
+}
+
+function limpiarLugar(l: Puerta["lugar"]): Puerta["lugar"] | null {
+  if (!l) return null;
+  const nombre = typeof l.nombre === "string" ? l.nombre.trim().slice(0, 80) : "";
+  const lat = typeof l.lat === "number" ? l.lat : NaN;
+  const lon = typeof l.lon === "number" ? l.lon : NaN;
+  if (!nombre || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return null;
+  const nota = typeof l.nota === "string" ? l.nota.trim().slice(0, 300) : "";
+  return { nombre, lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, ...(nota && { nota }) };
 }
 
 export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
@@ -104,8 +123,14 @@ export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
     ...(p.apertura && p.apertura !== "auto" && APERTURAS.includes(p.apertura) && { apertura: p.apertura }),
     bloques: (p.bloques ?? []).map((b) => limpiarBloque(b, existentes)).filter((b): b is Bloque => !!b),
   };
-  const reto = limpiarReto(p.reto);
+  const reto = limpiarReto(p.reto, existentes);
   if (reto) limpia.reto = reto;
+  const pista = typeof p.pistaManana === "string" ? p.pistaManana.trim().slice(0, 300) : "";
+  if (pista && dia < 24) limpia.pistaManana = pista;
+  const pegatina = typeof p.pegatina === "string" ? [...p.pegatina.trim()].slice(0, 8).join("") : "";
+  if (pegatina) limpia.pegatina = pegatina;
+  const lugar = limpiarLugar(p.lugar);
+  if (lugar) limpia.lugar = lugar;
   await almacen.guardarPuerta(dia, limpia);
   return limpia;
 }

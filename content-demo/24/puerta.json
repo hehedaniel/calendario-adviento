@@ -21,5 +21,11 @@
       "texto": "Esta es la carta larga de la última puerta.\n\nAquí cabe todo lo que quieras escribir, con tantos párrafos como necesites.\n\nEl confeti sale solo al abrirla.",
       "firma": "Con todo mi amor, D."
     }
-  ]
+  ],
+  "lugar": {
+    "nombre": "Casa",
+    "lat": 40.43,
+    "lon": -3.7,
+    "nota": "Y el sitio favorito de todos: donde estamos tú y yo."
+  }
 }

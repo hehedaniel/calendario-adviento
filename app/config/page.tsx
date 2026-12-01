@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PanelAjustes } from "@/components/panel/PanelAjustes";
 import { PanelAvisos, PanelSecreta } from "@/components/panel/PanelExtras";
 import { PanelIntentos } from "@/components/panel/PanelIntentos";
+import { PanelCanjes } from "@/components/panel/PanelCanjes";
 import { PanelRegistro } from "@/components/panel/PanelRegistro";
 import { avisosConfigurados, contarSuscripciones } from "@/lib/avisos";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
@@ -47,6 +48,7 @@ export default async function PaginaConfig() {
 
       <PanelAjustes inicial={ajustes} />
       <PanelRegistro />
+      <PanelCanjes />
       <PanelIntentos />
       <PanelSecreta inicial={secreta} titulo={puertaSecreta?.titulo ?? null} />
       <PanelAvisos configurados={avisosConfigurados()} suscritos={suscritos} />
@@ -61,6 +63,9 @@ export default async function PaginaConfig() {
                 <strong>{p?.titulo ?? "Sin contenido"}</strong>
                 <span className="panel-tipos">
                   {p?.bloques?.map((b, i) => <span key={i} title={b.tipo}>{ICONOS[b.tipo] ?? "•"}</span>)}
+                  {p?.reto && <span title="Puerta sorpresa">🎁</span>}
+                  {p?.lugar && <span title={`Mapa: ${p.lugar.nombre}`}>📍</span>}
+                  {p?.pistaManana && <span title="Pista de mañana">🔮</span>}
                   <span className="panel-meta">
                     {archivos} archivo{archivos === 1 ? "" : "s"} · apertura: {aperturaDe(dia, p?.apertura)}
                     {!p?.apertura || p.apertura === "auto" ? " (auto)" : ""}

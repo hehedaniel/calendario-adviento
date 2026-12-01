@@ -7,7 +7,7 @@
 - El contenido se edita desde el móvil en `/config` y se guarda en un almacén privado de Vercel Blob.
 - Hay una versión de prueba en `/demo` para enseñarla sin destripar nada.
 
-**Índice:** [Desplegar en Vercel](#desplegar-en-vercel-paso-a-paso) · [Variables](#variables-de-entorno) · [Panel /config](#panel-de-configuración) · [Aperturas](#aperturas) · [Puertas sorpresa](#puertas-sorpresa) · [Qué ve ella](#qué-ve-ella) · [Demo](#versión-de-prueba-demo) · [Bloqueo](#cómo-funciona-el-bloqueo) · [Contenido](#añadir-o-cambiar-una-puerta) · [Límites](#límites-de-tamaño) · [Copia para otra persona](#hacer-una-copia-para-otra-persona) · [Local](#arrancar-en-local)
+**Índice:** [Desplegar en Vercel](#desplegar-en-vercel-paso-a-paso) · [Variables](#variables-de-entorno) · [Panel /config](#panel-de-configuración) · [Aperturas](#aperturas) · [Puertas sorpresa](#puertas-sorpresa) · [Pegatinas, cartera y mapa](#pegatinas-cartera-mapa-y-pista-de-mañana) · [Qué ve ella](#qué-ve-ella) · [Demo](#versión-de-prueba-demo) · [Bloqueo](#cómo-funciona-el-bloqueo) · [Contenido](#añadir-o-cambiar-una-puerta) · [Límites](#límites-de-tamaño) · [Copia para otra persona](#hacer-una-copia-para-otra-persona) · [Local](#arrancar-en-local)
 
 ## Arrancar en local
 
@@ -93,9 +93,11 @@ En cualquier puerta puedes poner un reto en lugar de la animación. Se configura
 | ❓ Pregunta | escribe la respuesta. Pones una o varias que valgan (una por línea); da igual mayúsculas, tildes y signos (`¡París!` = `paris`) |
 | 🔘 Opciones | elige entre 2 y 6 opciones; marcas cuál es la buena |
 | 🃏 Parejas | minijuego de memoria con 6 parejas de cartas navideñas |
+| 🧩 Puzle | una foto de la puerta troceada en 9 o 16 piezas; toca dos para cambiarlas. Puede mantener pulsado para ver la foto entera |
+| 🔠 Sopa de letras | hasta 10 palabras vuestras escondidas en horizontal, vertical o diagonal. Se marcan deslizando el dedo o tocando la primera y la última letra |
 
 - **Pista:** opcional, sale después del primer fallo.
-- **Me rindo:** aparece tras los fallos que digas (3 por defecto). Le enseña la respuesta y abre la puerta.
+- **Me rindo:** aparece tras los fallos que digas (3 por defecto). Le enseña la respuesta y abre la puerta. En el puzle y la sopa sale pasados unos 2 minutos.
 - **Seguridad:**
   - La respuesta se comprueba en el servidor y nunca llega al navegador.
   - Mientras no lo supere, de esa puerta solo viaja la pregunta. No viaja ni el contenido, ni las fotos (tampoco se precargan), ni la respuesta.
@@ -109,6 +111,27 @@ En `puerta.json` se escribe así:
 "reto": { "tipo": "pregunta", "pregunta": "¿Dónde nos conocimos?", "respuestas": ["retiro", "el retiro"], "pista": "Hay un lago", "intentos": 3 }
 "reto": { "tipo": "opciones", "pregunta": "¿Cuál fue nuestra primera peli?", "opciones": ["Up", "Coco", "Frozen"], "correcta": 1 }
 "reto": { "tipo": "memoria" }
+"reto": { "tipo": "puzle", "foto": "foto.webp", "piezas": 4 }
+"reto": { "tipo": "sopa", "palabras": ["retiro", "churros", "luna"] }
+```
+
+Todos los minijuegos funcionan sin sonido.
+
+## Pegatinas, cartera, mapa y pista de mañana
+
+En `/config` → la puerta → **⭐ Pegatina, mapa y pista**. Debajo del calendario tiene tres botones: ⭐ Pegatinas, 👛 Cartera y 🗺️ Mapa. Solo ve lo de las puertas que ya ha abierto (y, si son sorpresa, que ha superado).
+
+- **Pegatinas:** cada puerta le da una pegatina para un álbum de 24 huecos. Si no eliges ninguna, cada día trae una distinta. Puedes elegir otra o escribir cualquier emoji.
+- **Cartera:** los bloques 🎟️ Vale se le guardan solos en la cartera. Cuando quiera usar uno, toca «Canjear» y se queda sellado con la fecha. Te llega por Telegram y lo ves en `/config` → 👛 Vales canjeados, donde puedes devolvérselo si se equivocó.
+- **Mapa de recuerdos:** pon el nombre de un sitio vuestro y sus coordenadas (en Google Maps, mantén pulsado el sitio y copia los números, tipo `40.4153, -3.6845`) y una nota si quieres. Cada puerta con sitio pone una chincheta. Los sitios se unen por orden de puerta con una línea discontinua y, cuando abre la 24, el camino entero se dibuja en dorado. El mapa es de OpenStreetMap/CARTO.
+- **Pista de mañana:** un texto que sale al final de la puerta, con lo que trae la siguiente. No hay en la 24.
+
+En `puerta.json`:
+
+```json
+"pegatina": "🐧",
+"lugar": { "nombre": "Parque del Retiro", "lat": 40.41526, "lon": -3.684416, "nota": "La barca" },
+"pistaManana": "Mañana toca algo que suena…"
 ```
 
 ## Qué ve ella

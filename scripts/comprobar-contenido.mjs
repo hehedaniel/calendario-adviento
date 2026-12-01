@@ -5,6 +5,7 @@ import path from "node:path";
 
 const RAIZ = path.join(process.cwd(), process.argv[2] || "content");
 const TIPOS = ["foto", "fotos", "carta", "audio", "video", "vale", "cancion", "texto"];
+const RETOS = ["pregunta", "opciones", "memoria", "puzle", "sopa"];
 const MB = 1024 * 1024;
 let errores = 0;
 let avisos = 0;
@@ -34,6 +35,12 @@ for (let dia = 1; dia <= 24; dia++) {
     if (b.tipo === "video" && !b.archivo && !b.youtube) error("el vídeo necesita archivo o youtube");
     if (b.tipo === "cancion" && !b.url) error("la canción necesita url");
   }
+  if (p.reto) {
+    if (!RETOS.includes(p.reto.tipo)) error(`tipo de reto desconocido: ${p.reto.tipo}`);
+    if (p.reto.tipo === "puzle") { if (p.reto.foto) archivos.push(p.reto.foto); else error("el puzle necesita foto"); }
+    if (p.reto.tipo === "sopa" && !(p.reto.palabras ?? []).length) error("la sopa de letras necesita palabras");
+  }
+  if (p.lugar && (!p.lugar.nombre || !Number.isFinite(p.lugar.lat) || !Number.isFinite(p.lugar.lon))) error("al sitio del mapa le falta nombre, lat o lon");
   for (const a of archivos) {
     const ruta = path.join(dir, a);
     if (!existsSync(ruta)) { error(`no existe el archivo ${a}`); continue; }

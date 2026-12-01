@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PuertaResumen } from "@/lib/tipos";
@@ -267,6 +268,12 @@ export function Calendario({
             </button>
           </div>
         )}
+
+        <nav className="extras-enlaces" aria-label="Tus cosas">
+          <Link href={`${base}/pegatinas`}>⭐ Pegatinas</Link>
+          <Link href={`${base}/cartera`}>👛 Cartera</Link>
+          <Link href={`${base}/mapa`}>🗺️ Mapa</Link>
+        </nav>
 
         <SelectorTema base={base} />
         {nieve && <ControlesNieve />}

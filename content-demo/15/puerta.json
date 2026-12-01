@@ -6,5 +6,11 @@
       "archivo": "foto.webp",
       "pie": "Ejemplo"
     }
-  ]
+  ],
+  "lugar": {
+    "nombre": "Gran Vía",
+    "lat": 40.420177,
+    "lon": -3.705774,
+    "nota": "Nuestra primera peli juntos en el cine."
+  }
 }
