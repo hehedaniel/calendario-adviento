@@ -15,20 +15,46 @@ import { aperturaPuerta } from "./fechas";
  */
 
 export type Origen = "toque" | "enlace";
+export type Quien = "ella" | "tu";
+export const DISPOSITIVOS = ["iphone", "ipad", "android", "mac", "windows", "otro"] as const;
+export type Dispositivo = (typeof DISPOSITIVOS)[number];
 export interface Intento {
   t: number;
   dia: number;
   origen: Origen;
+  /** "tu" si el móvil tiene la sesión del panel /config abierta. */
+  quien: Quien;
+  dispositivo: Dispositivo;
+}
+
+/** Qué aparato es, a partir del user-agent. Solo sirve de pista para distinguir móviles. */
+export function dispositivoDe(ua: string | null): Dispositivo {
+  const u = ua ?? "";
+  if (/iPhone|iPod/.test(u)) return "iphone";
+  if (/iPad/.test(u)) return "ipad";
+  if (/Android/.test(u)) return "android";
+  if (/Macintosh/.test(u)) return "mac";
+  if (/Windows/.test(u)) return "windows";
+  return "otro";
 }
 
 const CARPETA_LOCAL = path.join(process.cwd(), ".intentos");
 const RAFAGA = 2 * 60_000; // intentos separados menos de esto cuentan como la misma racha
 const UMBRALES = [5, 10, 20, 50, 100];
 
-const nombre = (i: Intento) => `${i.t}_${String(i.dia).padStart(2, "0")}_${i.origen}_${randomBytes(3).toString("hex")}`;
+const nombre = (i: Intento) =>
+  `${i.t}_${String(i.dia).padStart(2, "0")}_${i.origen}_${i.quien}_${i.dispositivo}_${randomBytes(3).toString("hex")}`;
 function leerNombre(n: string): Intento | null {
-  const m = n.match(/^(\d{13})_(\d{2})_(toque|enlace)_[0-9a-f]+$/);
-  return m ? { t: Number(m[1]), dia: Number(m[2]), origen: m[3] as Origen } : null;
+  const m = n.match(/^(\d{13})_(\d{2})_(toque|enlace)_(?:(ella|tu)_([a-z]+)_)?[0-9a-f]+$/);
+  if (!m) return null;
+  const d = m[5] as Dispositivo;
+  return {
+    t: Number(m[1]),
+    dia: Number(m[2]),
+    origen: m[3] as Origen,
+    quien: (m[4] as Quien) ?? "ella",
+    dispositivo: DISPOSITIVOS.includes(d) ? d : "otro",
+  };
 }
 
 async function guardar(i: Intento) {
@@ -108,6 +134,15 @@ export function textoFalta(ms: number): string {
 export const horaBonita = (t: number) =>
   new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(t));
 
+export const NOMBRE_DISPOSITIVO: Record<Dispositivo, string> = {
+  iphone: "un iPhone",
+  ipad: "un iPad",
+  android: "un Android",
+  mac: "un Mac",
+  windows: "un PC con Windows",
+  otro: "otro aparato",
+};
+
 const listaPuertas = (dias: number[]) => {
   const u = [...new Set(dias)].sort((a, b) => a - b);
   return u.length === 1 ? `la ${u[0]}` : `${u.slice(0, -1).join(", ")} y ${u[u.length - 1]}`;
@@ -117,12 +152,19 @@ const listaPuertas = (dias: number[]) => {
  * Apunta el intento y, si hay Telegram, avisa: con el primero de cada racha,
  * y luego solo al llegar a 5, 10, 20… seguidos, para no llenar el móvil.
  */
-export async function registrarIntento(dia: number, origen: Origen, t = Date.now()): Promise<void> {
-  const nuevo: Intento = { t, dia, origen };
+export async function registrarIntento(
+  dia: number,
+  origen: Origen,
+  t: number,
+  quien: Quien,
+  dispositivo: Dispositivo,
+): Promise<void> {
+  const nuevo: Intento = { t, dia, origen, quien, dispositivo };
   await guardar(nuevo);
-  if (!telegramConfigurado()) return;
+  // Los tuyos se apuntan (marcados) pero no te avisan por Telegram.
+  if (!telegramConfigurado() || quien === "tu") return;
 
-  const todos = await listarIntentos().catch(() => [nuevo]);
+  const todos = (await listarIntentos().catch(() => [nuevo])).filter((i) => i.quien === "ella");
   const rafaga: Intento[] = [];
   let anterior = t;
   for (const i of todos) {
@@ -132,7 +174,7 @@ export async function registrarIntento(dia: number, origen: Origen, t = Date.now
     anterior = i.t;
   }
   const n = Math.max(1, rafaga.length);
-  const via = origen === "enlace" ? " (entrando por el enlace directo 🕵️)" : "";
+  const via = (origen === "enlace" ? " (entrando por el enlace directo 🕵️)" : "") + ` desde ${NOMBRE_DISPOSITIVO[dispositivo]}`;
   if (n === 1) {
     await telegram(`🔒 Ha intentado abrir la puerta ${dia}${via}. Faltan ${textoFalta(aperturaPuerta(dia) - t)}.`);
   } else if (UMBRALES.includes(n)) {

@@ -144,7 +144,9 @@ Una estrellita ✦ casi invisible en la esquina de la cabecera, que brilla de ve
 
 ### Intentos de abrir antes de tiempo (solo para ti)
 
-Cada vez que toca una puerta que aún no toca, o entra a mano en `/puerta/N` antes de tiempo, se apunta en el almacén privado (`intentos/`). Ella no ve nada distinto. En `/config` → **Intentos de abrir antes de tiempo** está la lista con fecha, hora y puerta, el total por puerta y un botón para borrar el registro.
+Cada vez que toca una puerta que aún no toca, o entra a mano en `/puerta/N` antes de tiempo, se apunta en el almacén privado (`intentos/`). Ella no ve nada distinto. En `/config` → **Intentos de abrir antes de tiempo** está la lista con fecha, hora y puerta, el total por puerta y un botón para borrar el registro. Junto a cada intento sale desde qué aparato fue (iPhone, Android, PC…).
+
+**Los tuyos no cuentan:** si el móvil u ordenador tiene abierta la sesión del panel `/config` (la cookie dura 30 días), sus intentos se marcan como tuyos, se apartan de la lista y no mandan Telegram. Entra una vez en `/config` desde cada aparato con el que vayas a trastear el calendario.
 
 **Aviso por Telegram (opcional):** pon en Vercel `TELEGRAM_TOKEN` (el token que te dio @BotFather) y `TELEGRAM_CHAT_ID` (tu id de chat) y haz Redeploy. Para saber tu id: escríbele cualquier cosa a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates`; es el número de `"chat":{"id": ...}`. Te llega un mensaje con el primer intento de cada racha ("🔒 Ha intentado abrir la puerta 7. Faltan 4 días.") y, si sigue insistiendo sin parar, otro al llegar a 5, 10, 20… intentos seguidos.
 
