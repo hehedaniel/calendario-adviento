@@ -40,8 +40,6 @@ export function dispositivoDe(ua: string | null): Dispositivo {
 }
 
 const CARPETA_LOCAL = path.join(process.cwd(), ".intentos");
-const RAFAGA = 2 * 60_000; // intentos separados menos de esto cuentan como la misma racha
-const UMBRALES = [5, 10, 20, 50, 100];
 
 const nombre = (i: Intento) =>
   `${i.t}_${String(i.dia).padStart(2, "0")}_${i.origen}_${i.quien}_${i.dispositivo}_${randomBytes(3).toString("hex")}`;
@@ -131,14 +129,9 @@ export const NOMBRE_DISPOSITIVO: Record<Dispositivo, string> = {
   otro: "otro aparato",
 };
 
-const listaPuertas = (dias: number[]) => {
-  const u = [...new Set(dias)].sort((a, b) => a - b);
-  return u.length === 1 ? `la ${u[0]}` : `${u.slice(0, -1).join(", ")} y ${u[u.length - 1]}`;
-};
 
 /**
- * Apunta el intento y, si hay Telegram, avisa: con el primero de cada racha,
- * y luego solo al llegar a 5, 10, 20… seguidos, para no llenar el móvil.
+ * Apunta el intento y, si hay Telegram, avisa de cada uno.
  */
 export async function registrarIntento(
   dia: number,
@@ -152,21 +145,6 @@ export async function registrarIntento(
   // Los tuyos se apuntan (marcados) pero no te avisan por Telegram.
   if (!telegramConfigurado() || quien === "tu") return;
 
-  const todos = (await listarIntentos().catch(() => [nuevo])).filter((i) => i.quien === "ella");
-  const rafaga: Intento[] = [];
-  let anterior = t;
-  for (const i of todos) {
-    if (i.t > t) continue;
-    if (anterior - i.t > RAFAGA) break;
-    rafaga.push(i);
-    anterior = i.t;
-  }
-  const n = Math.max(1, rafaga.length);
   const via = (origen === "enlace" ? " (entrando por el enlace directo 🕵️)" : "") + ` desde ${NOMBRE_DISPOSITIVO[dispositivo]}`;
-  if (n === 1) {
-    await telegram(`🔒 Ha intentado abrir la puerta ${dia}${via}. Faltan ${textoFalta(aperturaPuerta(dia) - t)}.`);
-  } else if (UMBRALES.includes(n)) {
-    const minutos = Math.max(1, Math.round((t - rafaga[rafaga.length - 1].t) / 60_000));
-    await telegram(`🚨 Sigue insistiendo: ${n} intentos en ${minutos} min (puertas ${listaPuertas(rafaga.map((i) => i.dia))}).`);
-  }
+  await telegram(`🔒 Ha intentado abrir la puerta ${dia}${via}. Faltan ${textoFalta(aperturaPuerta(dia) - t)}.`);
 }

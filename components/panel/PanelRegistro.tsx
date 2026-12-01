@@ -60,8 +60,7 @@ export async function PanelRegistro() {
       <section className="panel-caja">
         <h2>👋 Cuándo entra</h2>
         <p className="panel-nota">
-          Cada vez que entra al calendario y cada vez que vuelve a mirar una puerta ya abierta (si vuelve antes de media hora, cuenta
-          como la misma visita).
+          Cada vez que entra al calendario (al abrirlo o al volver a la app) y cada vez que vuelve a mirar una puerta ya abierta.
         </p>
         {visitas.length === 0 ? (
           <p>Todavía no ha entrado.</p>

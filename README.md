@@ -148,12 +148,12 @@ Cada vez que toca una puerta que aún no toca, o entra a mano en `/puerta/N` ant
 
 **Los tuyos no cuentan:** si el móvil u ordenador tiene abierta la sesión del panel `/config` (la cookie dura 30 días), sus intentos se marcan como tuyos, se apartan de la lista y no mandan Telegram. Entra una vez en `/config` desde cada aparato con el que vayas a trastear el calendario.
 
-**Aviso por Telegram (opcional):** pon en Vercel `TELEGRAM_TOKEN` (el token que te dio @BotFather) y `TELEGRAM_CHAT_ID` (tu id de chat) y haz Redeploy. Para saber tu id: escríbele cualquier cosa a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates`; es el número de `"chat":{"id": ...}`. Te llega un mensaje con el primer intento de cada racha ("🔒 Ha intentado abrir la puerta 7. Faltan 4 días.") y, si sigue insistiendo sin parar, otro al llegar a 5, 10, 20… intentos seguidos.
+**Aviso por Telegram (opcional):** pon en Vercel `TELEGRAM_TOKEN` (el token que te dio @BotFather) y `TELEGRAM_CHAT_ID` (tu id de chat) y haz Redeploy. Para saber tu id: escríbele cualquier cosa a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates`; es el número de `"chat":{"id": ...}`. Te llega un mensaje por cada intento ("🔒 Ha intentado abrir la puerta 7 desde un iPhone. Faltan 4 días."), sin límite.
 
 ### Lo que ves tú en /config (y por Telegram)
 
 - **🎁 Cuándo abre cada puerta:** la primera vez que abre cada una, con la hora, y a qué hora suele abrirlas. Telegram: "🎁 Ha abierto la puerta 5 (3 dic, 08:42, desde un iPhone)".
-- **👋 Cuándo entra:** cada vez que entra al calendario y cada vez que vuelve a mirar una puerta que ya había abierto. Si vuelve antes de media hora, cuenta como la misma visita.
+- **👋 Cuándo entra:** cada vez que entra al calendario y cada vez que vuelve a mirar una puerta que ya había abierto. Sin límite: cada vez, un Telegram.
 - **💌 Lo que te responde:** al final de cada puerta (y de la secreta) puede dejarte una reacción (❤️ 😂 🥹 😍 😭 🔥) y una notita. Te llega por Telegram al momento.
 
 Como con los intentos, lo que haga un aparato con tu sesión de `/config` abierta se marca como tuyo y no cuenta ni manda Telegram. Todo se guarda en el almacén privado (`aperturas/`, `visitas/`, `respuestas/`).

@@ -52,7 +52,7 @@ export default async function Inicio() {
       }
       pie={
         <>
-          <ApuntarVisita dia={0} />
+          <ApuntarVisita />
           <Avisos clavePublica={clavePublicaAvisos()} disponibles={puertas.filter((p) => p.abierta).map((p) => p.dia).sort((a, b) => a - b)} />
         </>
       }
