@@ -28,6 +28,8 @@ export function Calendario({
   base = "",
   etiqueta,
   reiniciable = false,
+  conVale = [],
+  conLugar = [],
   zona = "Europe/Madrid",
   rincon,
   pie,
@@ -47,6 +49,9 @@ export function Calendario({
   etiqueta?: string;
   /** Solo la demo: botón para cerrar otra vez todas las puertas cuando ya se han abierto. */
   reiniciable?: boolean;
+  /** Puertas ya disponibles que traen un vale o un sitio del mapa: los botones salen al abrir una. */
+  conVale?: number[];
+  conLugar?: number[];
   /** Zona horaria del calendario: a medianoche de aquí se perdonan los intentos de abrir antes de tiempo. */
   zona?: string;
 }) {
@@ -269,11 +274,13 @@ export function Calendario({
           </div>
         )}
 
-        <nav className="extras-enlaces" aria-label="Tus cosas">
-          <Link href={`${base}/pegatinas`}>⭐ Pegatinas</Link>
-          <Link href={`${base}/cartera`}>👛 Cartera</Link>
-          <Link href={`${base}/mapa`}>🗺️ Mapa</Link>
-        </nav>
+        {vistas.some((d) => d >= 1 && d <= 24) && (
+          <nav className="extras-enlaces" aria-label="Tus cosas">
+            <Link href={`${base}/pegatinas`}>⭐ Pegatinas</Link>
+            {vistas.some((d) => conVale.includes(d)) && <Link href={`${base}/cartera`}>👛 Cartera</Link>}
+            {vistas.some((d) => conLugar.includes(d)) && <Link href={`${base}/mapa`}>🗺️ Mapa</Link>}
+          </nav>
+        )}
 
         <SelectorTema base={base} />
         {nieve && <ControlesNieve />}

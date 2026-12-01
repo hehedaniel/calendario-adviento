@@ -6,13 +6,14 @@ const config: NextConfig = {
   // Aquí se le dice a Vercel que lo incluya en las funciones que lo necesitan.
   outputFileTracingIncludes: {
     "/api/media/[dia]/[archivo]": ["./content/**/*"],
-    "/": ["./content/secreta.json"],
+    "/": ["./content/secreta.json", "./content/**/puerta.json"],
     "/puerta/[dia]": ["./content/**/puerta.json"],
     "/album": ["./content/**/puerta.json"],
     "/cartera": ["./content/**/puerta.json"],
     "/mapa": ["./content/**/puerta.json"],
     "/pegatinas": ["./content/**/puerta.json"],
     "/demo/cartera": ["./content-demo/**/puerta.json"],
+    "/demo": ["./content-demo/**/puerta.json"],
     "/demo/mapa": ["./content-demo/**/puerta.json"],
     "/demo/pegatinas": ["./content-demo/**/puerta.json"],
     "/secreta": ["./content/25/puerta.json", "./content/secreta.json"],

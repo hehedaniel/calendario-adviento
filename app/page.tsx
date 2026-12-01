@@ -9,6 +9,7 @@ import { leerAjustes, secretaDesbloqueada } from "@/lib/almacen";
 import { ANIO, NOMBRE, ZONA } from "@/lib/config";
 import { albumDisponible, aperturaPuerta, ahora, estadoPuerta, finCalendario } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
+import { leerExtras } from "@/lib/extras";
 import type { PuertaResumen } from "@/lib/tipos";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ const ORDEN = [7, 15, 2, 21, 11, 4, 18, 9, 24, 13, 1, 20, 6, 16, 10, 23, 3, 12, 
 export default async function Inicio() {
   if (!(await haySesion())) return <PantallaPin />;
 
-  const [ajustes, secreta] = await Promise.all([leerAjustes(), secretaDesbloqueada()]);
+  const [ajustes, secreta, extras] = await Promise.all([leerAjustes(), secretaDesbloqueada(), leerExtras(false).catch(() => [])]);
   const t = ahora();
   const terminado = t >= finCalendario();
   const puertas: PuertaResumen[] = ORDEN.map((dia) => ({
@@ -38,6 +39,8 @@ export default async function Inicio() {
       luces={ajustes.efectos.luces}
       nieve={ajustes.efectos.nieve}
       zona={ZONA}
+      conVale={extras.filter((e) => e.vales.length).map((e) => e.dia)}
+      conLugar={extras.filter((e) => e.lugar).map((e) => e.dia)}
       rincon={
         <>
           <Racha ahora={t} anio={ANIO} />
