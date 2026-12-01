@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PanelAjustes } from "@/components/panel/PanelAjustes";
 import { PanelAvisos, PanelSecreta } from "@/components/panel/PanelExtras";
+import { PanelIntentos } from "@/components/panel/PanelIntentos";
 import { avisosConfigurados, contarSuscripciones } from "@/lib/avisos";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { soloAdmin, usaNube } from "@/lib/admin";
@@ -44,6 +45,7 @@ export default async function PaginaConfig() {
       </header>
 
       <PanelAjustes inicial={ajustes} />
+      <PanelIntentos />
       <PanelSecreta inicial={secreta} titulo={puertaSecreta?.titulo ?? null} />
       <PanelAvisos configurados={avisosConfigurados()} suscritos={suscritos} />
 

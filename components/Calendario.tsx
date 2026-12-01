@@ -9,6 +9,7 @@ import { ControlesNieve } from "./Nieve";
 import { SelectorTema } from "./SelectorTema";
 import { borrarVistas, leerVistas } from "./vistas";
 import { reiniciarRetosDemo } from "@/app/reto-acciones";
+import { apuntarIntento } from "@/app/intentos-acciones";
 import { diaDe, duracionBaneo, guardarExpediente, intentar, leerExpediente, puertaMasAcosada, type Expediente } from "./travesuras";
 
 const ANCHAS = new Set([7, 13, 19]);
@@ -138,6 +139,7 @@ export function Calendario({
       avisar(p.dia, "El calendario ya terminó 🎄");
       return;
     }
+    if (!base) apuntarIntento(p.dia).catch(() => {});
     const e = leerExpediente(base, t, zona);
     const r = intentar(e, p.dia, p.apertura - t, t);
     guardarExpediente(base, e);

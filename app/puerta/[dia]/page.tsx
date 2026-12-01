@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
+import { registrarIntento } from "@/lib/intentos";
 import { CuentaAtras } from "@/components/CuentaAtras";
 import { VistaPuerta } from "@/components/VistaPuerta";
 import { leerAjustes } from "@/lib/almacen";
@@ -20,6 +22,8 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
 
   if (!puerta) {
     const terminado = estadoPuerta(dia) === "terminado";
+    // Ha entrado por el enlace a una puerta que aún no toca: se apunta (y avisa por Telegram si está puesto).
+    if (!terminado) after(() => registrarIntento(dia, "enlace", ahora()).catch(() => {}));
     return (
       <main className="pagina-cerrada">
         <div className="candado" aria-hidden>🔒</div>

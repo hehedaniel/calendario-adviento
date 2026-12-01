@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { avisoPruebaAccion, cambiarSecretaAccion } from "@/app/config/acciones";
+import { avisoPruebaAccion, borrarIntentosAccion, cambiarSecretaAccion } from "@/app/config/acciones";
 
 export function PanelSecreta({ inicial, titulo }: { inicial: boolean; titulo: string | null }) {
   const [desbloqueada, setDesbloqueada] = useState(inicial);
@@ -71,5 +71,19 @@ export function PanelAvisos({ configurados, suscritos }: { configurados: boolean
         </p>
       )}
     </section>
+  );
+}
+
+export function BorrarIntentos() {
+  const [borrando, empezar] = useTransition();
+  const [seguro, setSeguro] = useState(false);
+  return (
+    <button
+      className="boton"
+      disabled={borrando}
+      onClick={() => (seguro ? empezar(async () => void (await borrarIntentosAccion())) : setSeguro(true))}
+    >
+      {seguro ? "¿Seguro? Toca otra vez para borrar el registro" : "Borrar el registro"}
+    </button>
   );
 }

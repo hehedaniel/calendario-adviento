@@ -57,3 +57,11 @@ export async function avisoPruebaAccion() {
   await soloAdmin();
   return enviarATodos({ titulo: "Prueba 🔔", cuerpo: "Si ves esto, los avisos de la mañana funcionan", disponibles: puertasDisponibles() });
 }
+
+export async function borrarIntentosAccion() {
+  await soloAdmin();
+  const { borrarIntentos } = await import("@/lib/intentos");
+  await borrarIntentos();
+  revalidatePath("/config");
+  return { ok: true };
+}

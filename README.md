@@ -142,6 +142,12 @@ Una estrellita ✦ casi invisible en la esquina de la cabecera, que brilla de ve
 - **Configurarlo (una vez):** ejecuta `npx web-push generate-vapid-keys` y pon en Vercel → Settings → Environment Variables `VAPID_PUBLICA` (Public Key), `VAPID_PRIVADA` (Private Key) y `CRON_SECRET` (una cadena aleatoria de 16 caracteres o más). Luego **Redeploy**. El envío lo hace un cron de Vercel (`vercel.json`) a las 08:00 UTC, que en diciembre son las 9:00 en España; en el plan gratuito Vercel puede lanzarlo en cualquier momento de esa hora.
 - En `/config` → **Aviso de cada mañana** se ve cuántos móviles están apuntados y hay un botón para mandar un aviso de prueba.
 
+### Intentos de abrir antes de tiempo (solo para ti)
+
+Cada vez que toca una puerta que aún no toca, o entra a mano en `/puerta/N` antes de tiempo, se apunta en el almacén privado (`intentos/`). Ella no ve nada distinto. En `/config` → **Intentos de abrir antes de tiempo** está la lista con fecha, hora y puerta, el total por puerta y un botón para borrar el registro.
+
+**Aviso por Telegram (opcional):** pon en Vercel `TELEGRAM_TOKEN` (el token que te dio @BotFather) y `TELEGRAM_CHAT_ID` (tu id de chat) y haz Redeploy. Para saber tu id: escríbele cualquier cosa a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates`; es el número de `"chat":{"id": ...}`. Te llega un mensaje con el primer intento de cada racha ("🔒 Ha intentado abrir la puerta 7. Faltan 4 días.") y, si sigue insistiendo sin parar, otro al llegar a 5, 10, 20… intentos seguidos.
+
 ### Precarga (sin tirones)
 
 - En cuanto el calendario sabe qué puerta toca, descarga por adelantado su página y sus fotos. El servidor solo da esa lista si la puerta ya se puede abrir (`/api/precarga/N`, con PIN); para las futuras responde 404.
@@ -250,6 +256,7 @@ Si un vídeo es muy largo, súbelo a YouTube como **oculto** y usa `"youtube": "
 | `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | Las pone Vercel al conectar el almacén Blob privado |
 | `VAPID_PUBLICA` / `VAPID_PRIVADA` | Claves de los avisos al móvil (`npx web-push generate-vapid-keys`) |
 | `CRON_SECRET`     | Cadena aleatoria (16+ caracteres) con la que Vercel llama cada mañana a `/api/avisos` |
+| `TELEGRAM_TOKEN` / `TELEGRAM_CHAT_ID` | Aviso por Telegram de los intentos de abrir antes de tiempo (opcional) |
 | `FECHA_SIMULADA`  | Solo desarrollo, ver [Arrancar en local](#arrancar-en-local). En producción se ignora |
 
 Todas son opcionales salvo `SECRETO_SESION` si usas `PIN` o `ADMIN_CLAVE`. Al cambiar cualquier variable en Vercel hay que hacer **Redeploy** para que se aplique.
