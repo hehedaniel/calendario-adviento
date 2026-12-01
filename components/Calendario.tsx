@@ -9,6 +9,7 @@ import { ControlesNieve } from "./Nieve";
 import { SelectorTema } from "./SelectorTema";
 import { borrarVistas, leerVistas } from "./vistas";
 import { reiniciarRetosDemo } from "@/app/reto-acciones";
+import { diaDe, duracionBaneo, guardarExpediente, intentar, leerExpediente, puertaMasAcosada, type Expediente } from "./travesuras";
 
 const ANCHAS = new Set([7, 13, 19]);
 const ALTAS = new Set([2, 16]);
@@ -25,6 +26,7 @@ export function Calendario({
   base = "",
   etiqueta,
   reiniciable = false,
+  zona = "Europe/Madrid",
 }: {
   nombre: string;
   puertas: PuertaResumen[];
@@ -38,23 +40,35 @@ export function Calendario({
   etiqueta?: string;
   /** Solo la demo: botón para cerrar otra vez todas las puertas cuando ya se han abierto. */
   reiniciable?: boolean;
+  /** Zona horaria del calendario: a medianoche de aquí se perdonan los intentos de abrir antes de tiempo. */
+  zona?: string;
 }) {
   const router = useRouter();
   const t = useRelojServidor(ahoraServidor);
   const [sobre, setSobre] = useState<"cerrado" | "abriendo" | "fuera">("cerrado");
   const [vistas, setVistas] = useState<number[]>([]);
   const [abriendo, setAbriendo] = useState<number | null>(null);
-  const [aviso, setAviso] = useState<{ dia: number; texto: string } | null>(null);
+  const [aviso, setAviso] = useState<{ dia: number; texto: string; nivel: number; favorita?: boolean; n: number } | null>(null);
+  const [expediente, setExpediente] = useState<Expediente | null>(null);
   const [resaltada, setResaltada] = useState<number | null>(null);
   const temporizadorAviso = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refrescado = useRef(false);
 
   useEffect(() => {
     setVistas(leerVistas(base));
+    setExpediente(leerExpediente(base, ahoraServidor, zona));
     try {
       if (sessionStorage.getItem(`sobre-abierto${base}`)) setSobre("fuera");
     } catch {}
   }, [base]);
+
+  // Si cambia el día con la página abierta, todo perdonado.
+  const diaHoy = diaDe(t, zona);
+  useEffect(() => {
+    if (expediente && expediente.dia !== diaHoy) setExpediente(leerExpediente(base, t, zona));
+  }, [diaHoy, expediente, base, t, zona]);
+
+  const baneada = !!expediente && expediente.dia === diaHoy && expediente.banHasta > t;
 
   const hoy = useMemo(
     () => puertas.find((p) => p.abierta && t - p.apertura < DIA && t >= p.apertura)?.dia ?? null,
@@ -87,17 +101,20 @@ export function Calendario({
     setTimeout(() => setSobre("fuera"), 3000);
   }
 
-  function avisar(dia: number, texto: string) {
-    setAviso({ dia, texto });
+  function avisar(dia: number, texto: string, nivel = 1, favorita = false) {
+    setAviso((a) => ({ dia, texto, nivel, favorita, n: (a?.n ?? 0) + 1 }));
     clearTimeout(temporizadorAviso.current);
-    temporizadorAviso.current = setTimeout(() => {
-      setAviso(null);
-      setResaltada(null);
-    }, 2800);
+    temporizadorAviso.current = setTimeout(
+      () => {
+        setAviso(null);
+        setResaltada(null);
+      },
+      Math.min(5500, Math.max(2800, 1500 + texto.length * 45)),
+    );
   }
 
   function tocar(p: PuertaResumen) {
-    if (abriendo) return;
+    if (abriendo || baneada) return;
     if (p.abierta) {
       const pendiente = obligarOrden
         ? puertas.filter((q) => q.abierta && q.dia < p.dia && !vistas.includes(q.dia)).sort((a, b) => a.dia - b.dia)[0]
@@ -112,7 +129,21 @@ export function Calendario({
       setTimeout(() => router.push(`${base}/puerta/${p.dia}`), 750);
       return;
     }
-    avisar(p.dia, terminado ? "El calendario ya terminó 🎄" : `Paciencia… se abre en ${textoQueda(p.apertura - t)}`);
+    if (terminado) {
+      avisar(p.dia, "El calendario ya terminó 🎄");
+      return;
+    }
+    const e = leerExpediente(base, t, zona);
+    const r = intentar(e, p.dia, p.apertura - t, t);
+    guardarExpediente(base, e);
+    setExpediente(e);
+    if (r.tipo === "baneo") {
+      clearTimeout(temporizadorAviso.current);
+      setAviso(null);
+      setResaltada(null);
+    } else {
+      avisar(p.dia, r.texto, r.nivel, r.favorita);
+    }
   }
 
   function reiniciar() {
@@ -198,7 +229,8 @@ export function Calendario({
               p.dia === toca ? "toca" : "",
               vistas.includes(p.dia) ? "vista" : "",
               abriendo === p.dia ? "abriendo" : "",
-              aviso?.dia === p.dia ? "sacudir" : "",
+              aviso?.dia === p.dia ? (aviso.n % 2 ? "sacudir" : "sacudir sacudir-otra") : "",
+              aviso?.dia === p.dia ? `fuerza-${aviso.nivel}` : "",
               resaltada === p.dia ? "resaltada" : "",
             ].join(" ");
             return (
@@ -229,13 +261,68 @@ export function Calendario({
 
         <SelectorTema base={base} />
         {nieve && <ControlesNieve />}
+
+        {expediente && expediente.dia === diaHoy && expediente.baneos >= 3 && !baneada && (
+          <p className="expediente-nota">📁 Expediente abierto: {expediente.intentos} intentos de apertura ilegal hoy</p>
+        )}
       </main>
 
-      {aviso && (
-        <div className="aviso" role="status">
+      {aviso && !baneada && (
+        <div key={aviso.n} className={`aviso aviso-nivel-${aviso.nivel} ${aviso.favorita ? "aviso-favorita" : ""}`} role="status">
+          {aviso.favorita && <span className="aviso-corazon" aria-hidden>❤</span>}
           {aviso.texto}
         </div>
       )}
+
+      {baneada && expediente && <Baneo expediente={expediente} t={t} />}
     </>
+  );
+}
+
+function Baneo({ expediente: e, t }: { expediente: Expediente; t: number }) {
+  const queda = Math.max(0, Math.ceil((e.banHasta - t) / 1000));
+  const total = duracionBaneo(e.baneos) / 1000;
+  const mm = Math.floor(queda / 60);
+  const ss = String(queda % 60).padStart(2, "0");
+  const castigo = total < 60 ? `${total} segundos` : total === 60 ? "1 minuto" : `${total / 60} minutos`;
+  const acosada = puertaMasAcosada(e);
+  return (
+    <div className="baneo" role="alertdialog" aria-modal="true" aria-labelledby="baneo-sello">
+      <div className="baneo-tarjeta">
+        <p className="baneo-sello" id="baneo-sello">
+          Baneada
+        </p>
+        <p className="baneo-texto">
+          Intento de apertura ilegal detectado.
+          <br />
+          Castigo: <strong>{castigo}</strong> sin poder tocar ninguna puerta.
+        </p>
+        <p className="baneo-cuenta" aria-live="off">
+          {mm}:{ss}
+        </p>
+        <div className="baneo-barra" aria-hidden>
+          <span style={{ width: `${(queda / total) * 100}%` }} />
+        </div>
+        {e.baneos > 1 && <p className="baneo-reincidente">Baneo nº {e.baneos} de hoy. Cada vez dura el doble 😇</p>}
+        {e.baneos >= 3 && (
+          <div className="expediente">
+            <p className="expediente-titulo">📁 Expediente de delitos navideños</p>
+            <dl>
+              <dt>Intentos de apertura ilegal</dt>
+              <dd>{e.intentos}</dd>
+              <dt>Baneos</dt>
+              <dd>{e.baneos}</dd>
+              {acosada !== null && (
+                <>
+                  <dt>Puerta más acosada</dt>
+                  <dd>la {acosada}</dd>
+                </>
+              )}
+            </dl>
+            <p className="expediente-pie">Mañana se archiva. Papá Noel es comprensivo… a veces.</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

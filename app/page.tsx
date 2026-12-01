@@ -1,7 +1,7 @@
 import { Calendario } from "@/components/Calendario";
 import { PantallaPin } from "@/components/PantallaPin";
 import { leerAjustes } from "@/lib/almacen";
-import { NOMBRE } from "@/lib/config";
+import { NOMBRE, ZONA } from "@/lib/config";
 import { aperturaPuerta, ahora, estadoPuerta, finCalendario } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
 import type { PuertaResumen } from "@/lib/tipos";
@@ -32,6 +32,7 @@ export default async function Inicio() {
       obligarOrden={ajustes.obligarOrden}
       luces={ajustes.efectos.luces}
       nieve={ajustes.efectos.nieve}
+      zona={ZONA}
     />
   );
 }

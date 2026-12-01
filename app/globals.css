@@ -183,17 +183,86 @@ main { position: relative; z-index: 1; }
   50% { box-shadow: 0 0 0 2px var(--oro-claro), 0 0 22px 6px rgba(232, 207, 138, 0.75); }
 }
 @keyframes sacudir {
-  20% { transform: translateX(-4px) rotate(-2deg); } 40% { transform: translateX(4px) rotate(2deg); }
-  60% { transform: translateX(-3px); } 80% { transform: translateX(2px); }
+  20% { transform: translateX(calc(-4px * var(--f, 1))) rotate(calc(-2deg * var(--f, 1))); }
+  40% { transform: translateX(calc(4px * var(--f, 1))) rotate(calc(2deg * var(--f, 1))); }
+  60% { transform: translateX(calc(-3px * var(--f, 1))); } 80% { transform: translateX(calc(2px * var(--f, 1))); }
 }
+/* Con otro nombre para que la animación vuelva a empezar en cada toque seguido sobre la misma puerta. */
+.sacudir.sacudir-otra { animation-name: sacudir-otra; }
+@keyframes sacudir-otra {
+  20% { transform: translateX(calc(4px * var(--f, 1))) rotate(calc(2deg * var(--f, 1))); }
+  40% { transform: translateX(calc(-4px * var(--f, 1))) rotate(calc(-2deg * var(--f, 1))); }
+  60% { transform: translateX(calc(3px * var(--f, 1))); } 80% { transform: translateX(calc(-2px * var(--f, 1))); }
+}
+.fuerza-2 { --f: 1.4; } .fuerza-3 { --f: 1.8; } .fuerza-4 { --f: 2.3; }
+.sacudir .puerta-candado { animation: candado 0.45s ease; }
+@keyframes candado { 30% { transform: rotate(-18deg) scale(1.3); opacity: 1; } 65% { transform: rotate(14deg) scale(1.3); opacity: 1; } }
 
 .aviso {
   position: fixed; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  z-index: 40; padding: 0.8rem 1.2rem; border-radius: 999px; max-width: 92vw; text-align: center;
+  z-index: 40; padding: 0.8rem 1.2rem; border-radius: 22px; max-width: 92vw; text-align: center;
   background: var(--papel); color: var(--tinta); font-weight: 700; box-shadow: var(--sombra);
-  animation: subir 0.3s ease;
+  animation: subir 0.3s ease; width: max-content; line-height: 1.35; text-wrap: balance;
 }
 @keyframes subir { from { opacity: 0; transform: translate(-50%, 12px); } }
+.aviso-nivel-3 { box-shadow: var(--sombra), 0 0 0 2px var(--oro); }
+.aviso-nivel-4 { box-shadow: var(--sombra), 0 0 0 2px var(--rojo); animation: subir 0.3s ease, aviso-temblor 0.4s ease 0.3s; }
+@keyframes aviso-temblor { 25% { transform: translate(calc(-50% - 4px), 0); } 75% { transform: translate(calc(-50% + 4px), 0); } }
+.aviso-favorita {
+  background: linear-gradient(135deg, #fff4f2, #ffe1e4); color: var(--vino);
+  box-shadow: var(--sombra), 0 0 0 2px #f3a3b0, 0 0 26px 4px rgba(255, 150, 170, 0.45);
+  font-family: var(--fuente-titulos), Georgia, serif; font-size: 1.08rem; padding: 0.95rem 1.3rem 0.95rem 1.2rem;
+  animation: subir 0.3s ease, favorita-latido 1.6s ease-in-out 0.3s infinite;
+}
+.aviso-corazon { display: inline-block; margin-right: 0.45em; color: #d6304d; animation: latido 0.8s ease-in-out infinite; }
+@keyframes favorita-latido { 50% { box-shadow: var(--sombra), 0 0 0 2px #f3a3b0, 0 0 34px 8px rgba(255, 150, 170, 0.6); } }
+
+/* ---------- Baneo por intentar abrir antes de tiempo ---------- */
+.baneo {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: rgba(10, 4, 6, 0.62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  animation: baneo-entra 0.35s ease; touch-action: none; overscroll-behavior: contain;
+}
+@keyframes baneo-entra { from { opacity: 0; } }
+.baneo-tarjeta {
+  width: min(360px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; text-align: center;
+  background: var(--papel); color: var(--tinta); border-radius: 18px; padding: 1.6rem 1.3rem 1.3rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 3px var(--oro);
+  animation: baneo-golpe 0.5s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes baneo-golpe { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } }
+.baneo-sello {
+  display: inline-block; margin: 0 0 1rem; padding: 0.2rem 0.9rem; transform: rotate(-7deg);
+  font-family: var(--fuente-titulos), Georgia, serif; font-size: 2.4rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #c8213a; border: 4px solid #c8213a; border-radius: 10px; box-shadow: inset 0 0 0 2px rgba(200, 33, 58, 0.25);
+  animation: sello 0.45s cubic-bezier(.3,1.6,.5,1) 0.2s both;
+}
+@keyframes sello { from { transform: rotate(-7deg) scale(2.2); opacity: 0; } }
+.baneo-texto { margin: 0 0 0.8rem; line-height: 1.45; }
+.baneo-cuenta { margin: 0.2rem 0 0.6rem; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--vino); }
+.baneo-barra { height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.1); overflow: hidden; }
+.baneo-barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--rojo), var(--oro)); transition: width 1s linear; }
+.baneo-reincidente { margin: 0.9rem 0 0; font-size: 0.9rem; opacity: 0.8; }
+.expediente {
+  margin-top: 1.1rem; padding: 0.9rem 1rem; text-align: left; border-radius: 10px;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(0, 0, 0, 0.06) 23px 24px), #f5e6c4;
+  color: #3a2a14; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); transform: rotate(0.6deg);
+}
+.expediente-titulo { margin: 0 0 0.5rem; font-weight: 800; }
+.expediente dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; font-size: 0.92rem; }
+.expediente dt { margin: 0; } .expediente dd { margin: 0; font-weight: 800; text-align: right; }
+.expediente-pie { margin: 0.6rem 0 0; font-size: 0.8rem; font-style: italic; opacity: 0.75; }
+.expediente-nota { margin: 1rem auto 0; text-align: center; font-size: 0.85rem; opacity: 0.8; }
+[data-tema="noche"] .baneo-tarjeta { background: #17224b; color: #e9edff; }
+[data-tema="noche"] .baneo-cuenta { color: #f3e3a8; }
+[data-tema="noche"] .baneo-sello { color: #ff6b81; border-color: #ff6b81; }
+[data-tema="noche"] .baneo-barra { background: rgba(255, 255, 255, 0.12); }
+[data-tema="bosque"] .baneo-tarjeta { background: #fbfaf5; color: #1d2b22; }
+[data-tema="bosque"] .baneo-cuenta { color: #1f4a31; }
+@media (prefers-reduced-motion: reduce) {
+  .aviso-favorita, .aviso-corazon, .baneo-tarjeta, .baneo-sello { animation: none; }
+}
 
 /* ---------- PIN ---------- */
 .pantalla-pin { min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; }
