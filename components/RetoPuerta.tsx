@@ -1,14 +1,27 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { rendirseReto, responderReto, solucionReto, superarMinijuego } from "@/app/reto-acciones";
+import { rendirseReto, responderReto, solucionReto, superarMinijuego, type DondeReto } from "@/app/reto-acciones";
 import type { RetoPublico } from "@/lib/tipos";
 
 /**
  * Puerta sorpresa. La respuesta la comprueba el servidor; cuando se acierta (o se rinde),
  * el servidor deja una cookie y la página se recarga ya con el contenido.
+ * En la vista previa (`donde="prueba"`) no hay cookie: al superarlo se llama a `onSuperado`.
  */
-export function RetoPuerta({ dia, reto, demo, rotulo }: { dia: number; reto: RetoPublico; demo: boolean; rotulo?: string }) {
+export function RetoPuerta({
+  dia,
+  reto,
+  donde,
+  rotulo,
+  onSuperado,
+}: {
+  dia: number;
+  reto: RetoPublico;
+  donde: DondeReto;
+  rotulo?: string;
+  onSuperado?: () => void;
+}) {
   const nombre = rotulo ?? dia;
   const [solucion, setSolucion] = useState<string | null>(null);
   const [rendida, setRendida] = useState(false);
@@ -17,7 +30,7 @@ export function RetoPuerta({ dia, reto, demo, rotulo }: { dia: number; reto: Ret
   // Al guardar la cookie de "superado", la página se recarga sola con el contenido.
   const abrir = () => {
     setAbriendo(true);
-    rendirseReto(dia, demo).then((r) => !r.ok && setAbriendo(false));
+    rendirseReto(dia, donde).then((r) => (r.ok ? onSuperado?.() : setAbriendo(false)));
   };
 
   if (rendida) {
@@ -40,29 +53,31 @@ export function RetoPuerta({ dia, reto, demo, rotulo }: { dia: number; reto: Ret
   }
 
   const rendirse = async () => {
-    const r = await solucionReto(dia, demo);
+    const r = await solucionReto(dia, donde);
     if (r.ok) {
       setSolucion(r.solucion ?? null);
       setRendida(true);
     }
   };
 
-  if (reto.tipo === "memoria") return <Memoria dia={dia} demo={demo} nombre={nombre} />;
-  return <Pregunta dia={dia} reto={reto} demo={demo} onRendirse={rendirse} nombre={nombre} />;
+  if (reto.tipo === "memoria") return <Memoria dia={dia} donde={donde} nombre={nombre} onSuperado={onSuperado} />;
+  return <Pregunta dia={dia} reto={reto} donde={donde} onRendirse={rendirse} nombre={nombre} onSuperado={onSuperado} />;
 }
 
 function Pregunta({
   dia,
   nombre,
   reto,
-  demo,
+  donde,
   onRendirse,
+  onSuperado,
 }: {
   dia: number;
   nombre: number | string;
   reto: Extract<RetoPublico, { tipo: "pregunta" | "opciones" }>;
-  demo: boolean;
+  donde: DondeReto;
   onRendirse: () => void;
+  onSuperado?: () => void;
 }) {
   const [texto, setTexto] = useState("");
   const [fallos, setFallos] = useState(0);
@@ -73,14 +88,14 @@ function Pregunta({
 
   const responder = (respuesta: string, opcion?: number) =>
     empezar(async () => {
-      const r = await responderReto(dia, respuesta, demo);
+      const r = await responderReto(dia, respuesta, donde);
       if (r.ok) {
         setAcierto(true);
         try {
           navigator.vibrate?.(60);
         } catch {}
         // Un momento para celebrarlo y luego se abre de verdad.
-        setTimeout(() => responderReto(dia, respuesta, demo, true), 900);
+        setTimeout(() => responderReto(dia, respuesta, donde, true).then((r) => r.ok && onSuperado?.()), 900);
         return;
       }
       setFallos((f) => f + 1);
@@ -121,7 +136,12 @@ function Pregunta({
       ) : (
         <div className="reto-opciones">
           {reto.opciones.map((o, i) => (
-            <button key={i} className={`reto-opcion ${mal.includes(i) ? "mal" : ""}`} disabled={enviando || acierto || mal.includes(i)} onClick={() => responder(String(i), i)}>
+            <button
+              key={i}
+              className={`reto-opcion ${mal.includes(i) ? "mal" : ""}`}
+              disabled={enviando || acierto || mal.includes(i)}
+              onClick={() => responder(String(i), i)}
+            >
               {o}
             </button>
           ))}
@@ -143,7 +163,7 @@ function Pregunta({
 
 const FIGURAS = ["🎄", "⭐", "🎁", "❄️", "🦌", "🔔"];
 
-function Memoria({ dia, demo, nombre }: { dia: number; demo: boolean; nombre: number | string }) {
+function Memoria({ dia, donde, nombre, onSuperado }: { dia: number; donde: DondeReto; nombre: number | string; onSuperado?: () => void }) {
   const cartas = useMemo(() => {
     const c = [...FIGURAS, ...FIGURAS].map((f, i) => ({ f, id: i }));
     for (let i = c.length - 1; i > 0; i--) {
@@ -169,7 +189,7 @@ function Memoria({ dia, demo, nombre }: { dia: number; demo: boolean; nombre: nu
       setVueltas([]);
       if (h.length === FIGURAS.length) {
         setFin(true);
-        setTimeout(() => superarMinijuego(dia, demo), 900);
+        setTimeout(() => superarMinijuego(dia, donde).then((r) => r.ok && onSuperado?.()), 900);
       }
     } else {
       setBloqueo(true);
@@ -188,14 +208,21 @@ function Memoria({ dia, demo, nombre }: { dia: number; demo: boolean; nombre: nu
         {cartas.map((c, i) => {
           const vista = vueltas.includes(i) || hechas.includes(c.f);
           return (
-            <button key={c.id} className={`memoria-carta ${vista ? "vuelta" : ""} ${hechas.includes(c.f) ? "hecha" : ""}`} onClick={() => tocar(i)} aria-label={vista ? c.f : "Carta"}>
+            <button
+              key={c.id}
+              className={`memoria-carta ${vista ? "vuelta" : ""} ${hechas.includes(c.f) ? "hecha" : ""}`}
+              onClick={() => tocar(i)}
+              aria-label={vista ? c.f : "Carta"}
+            >
               <span className="memoria-dorso">✦</span>
               <span className="memoria-cara">{c.f}</span>
             </button>
           );
         })}
       </div>
-      <p className="reto-estado">{hechas.length} de {FIGURAS.length} parejas</p>
+      <p className="reto-estado">
+        {hechas.length} de {FIGURAS.length} parejas
+      </p>
     </div>
   );
 }

@@ -101,7 +101,7 @@ En cualquier puerta puedes poner un reto en lugar de la animación. Se configura
   - Mientras no lo supere, de esa puerta solo viaja la pregunta. No viaja ni el contenido, ni las fotos (tampoco se precargan), ni la respuesta.
   - El reto no se salta el bloqueo por fecha: antes de su día ni siquiera se puede responder.
 - Al superarlo se guarda en su navegador (una cookie por puerta), así que si vuelve a entrar ya la ve abierta.
-- La vista previa del panel enseña directamente el contenido, sin el reto. Para probar el reto, mira la demo.
+- La vista previa del panel ("Guardar y ver cómo queda") también enseña el reto, para que lo pruebes. Ahí no se guarda nada: cada vez que entras sale otra vez, y a ella no se le marca como superado.
 
 En `puerta.json` se escribe así:
 

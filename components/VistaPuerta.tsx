@@ -138,7 +138,8 @@ export function VistaPuerta({
   volver?: string;
   vistaPrevia?: boolean;
   base?: string;
-  /** Reto pendiente. Entonces `puerta` llega vacía: el contenido no sale del servidor hasta superarlo. */
+  /** Reto pendiente. Entonces `puerta` llega vacía: el contenido no sale del servidor hasta superarlo.
+   *  En la vista previa sí llega (es el panel), y se enseña al superar el reto. */
   reto?: RetoPublico;
 }) {
   const especial = dia === 24;
@@ -170,7 +171,7 @@ export function VistaPuerta({
       key={vistaPrevia ? `prev-${Date.now()}` : `${dia}-${reto ? "reto" : "abierta"}`}
       dia={dia}
       modo={reto || puerta.reto ? "nada" : aperturaDe(dia, puerta.apertura)}
-      reto={vistaPrevia ? undefined : reto}
+      reto={reto}
       obligarOrden={ajustes.obligarOrden && !vistaPrevia && !secreta}
       rotulo={secreta ? "✦" : undefined}
       conDestellos={ajustes.efectos.destellos}

@@ -72,7 +72,7 @@ export function Revelado({
   const traselTelon = useRef(false);
 
   useEffect(() => {
-    if (vistaPrevia) return setFase(modo === "nada" ? "contenido" : "revelando");
+    if (vistaPrevia) return setFase(reto ? "reto" : modo === "nada" ? "contenido" : "revelando");
     const vistas = leerVistas(base);
     if (vistas.includes(dia)) {
       if (!base) avisarVisita(dia);
@@ -128,7 +128,9 @@ export function Revelado({
   if (fase === "orden" && pendiente) {
     return (
       <main className="pagina-cerrada">
-        <div className="candado" aria-hidden>🙈</div>
+        <div className="candado" aria-hidden>
+          🙈
+        </div>
         <h1>¡Sin hacer trampas!</h1>
         <p>Antes tienes que abrir la puerta {pendiente}.</p>
         <Link href={`${base}/puerta/${pendiente}`} className="boton">
@@ -144,7 +146,21 @@ export function Revelado({
   if (fase === "reto" && reto) {
     return (
       <div className="revelado revelado-reto">
-        <RetoPuerta dia={dia} reto={reto} demo={!!base} rotulo={rotulo} />
+        <RetoPuerta
+          dia={dia}
+          reto={reto}
+          donde={vistaPrevia ? "prueba" : base ? "demo" : "real"}
+          rotulo={rotulo}
+          // En la vista previa no se recarga la página: el contenido ya está aquí y se enseña al momento.
+          onSuperado={
+            vistaPrevia
+              ? () => {
+                  fiesta.current = conDestellos || especial;
+                  setFase("cargando");
+                }
+              : undefined
+          }
+        />
       </div>
     );
   }
@@ -329,18 +345,16 @@ function SobrePuerta({ dia, onFin }: { dia: number | string; onFin: () => void }
         </span>
         <span className="sobre-frente" />
         <span className="sobre-solapa" />
-        <span className="sobre-sello" aria-hidden>❤</span>
+        <span className="sobre-sello" aria-hidden>
+          ❤
+        </span>
       </button>
     </>
   );
 }
 
 /* ---------- Bloque de hielo: toques hasta que se rompe ---------- */
-const GRIETAS = [
-  "M50 50 L38 20 M50 50 L72 30",
-  "M50 50 L20 58 M50 50 L64 80 M38 20 L30 6",
-  "M50 50 L88 56 M50 50 L40 92 M72 30 L86 12 M20 58 L6 50",
-];
+const GRIETAS = ["M50 50 L38 20 M50 50 L72 30", "M50 50 L20 58 M50 50 L64 80 M38 20 L30 6", "M50 50 L88 56 M50 50 L40 92 M72 30 L86 12 M20 58 L6 50"];
 function Hielo({ dia, onFin }: { dia: number | string; onFin: () => void }) {
   const [golpes, setGolpes] = useState(0);
   const roto = golpes > GRIETAS.length;
