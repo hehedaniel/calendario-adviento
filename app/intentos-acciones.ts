@@ -14,5 +14,5 @@ export async function apuntarIntento(dia: number): Promise<void> {
   if (estadoPuerta(dia, t) !== "futura") return;
   const quien = (await esAdmin()) ? "tu" : "ella";
   const dispositivo = dispositivoDe((await headers()).get("user-agent"));
-  after(() => registrarIntento(dia, "toque", t, quien, dispositivo).catch(() => {}));
+  after(() => registrarIntento(dia, "toque", t, quien, dispositivo).catch((e) => console.error("No se pudo apuntar el intento", e)));
 }

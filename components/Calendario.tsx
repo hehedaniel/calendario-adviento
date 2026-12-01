@@ -120,6 +120,8 @@ export function Calendario({
   }
 
   function tocar(p: PuertaResumen) {
+    // Cada toque a una puerta que aún no toca se apunta, también estando baneada.
+    if (!base && !p.abierta && !terminado) apuntarIntento(p.dia).catch(() => {});
     if (abriendo || baneada) return;
     if (p.abierta) {
       const pendiente = obligarOrden
@@ -139,7 +141,6 @@ export function Calendario({
       avisar(p.dia, "El calendario ya terminó 🎄");
       return;
     }
-    if (!base) apuntarIntento(p.dia).catch(() => {});
     const e = leerExpediente(base, t, zona);
     const r = intentar(e, p.dia, p.apertura - t, t);
     guardarExpediente(base, e);

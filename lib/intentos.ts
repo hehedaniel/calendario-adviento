@@ -9,7 +9,7 @@ import { aperturaPuerta } from "./fechas";
 
 /*
  * Registro de cada vez que intenta abrir una puerta que aún no toca.
- * Cada intento es un archivo vacío cuyo nombre lleva todo: intentos/<instante>_<puerta>_<origen>_<azar>
+ * Cada intento es un archivo diminuto cuyo nombre lleva todo: intentos/<instante>_<puerta>_<origen>_<azar>
  * Así no hay que leer nada para listarlos y dos intentos a la vez no se pisan.
  * Opcional: aviso por Telegram con TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
  */
@@ -59,7 +59,8 @@ function leerNombre(n: string): Intento | null {
 
 async function guardar(i: Intento) {
   if (usaNube()) {
-    await put(`intentos/${nombre(i)}`, "", { access: "private", addRandomSuffix: false, contentType: "text/plain" });
+    // El contenido da igual (todo va en el nombre), pero Blob no acepta archivos vacíos.
+    await put(`intentos/${nombre(i)}`, "1", { access: "private", addRandomSuffix: false, contentType: "text/plain" });
     return;
   }
   await mkdir(CARPETA_LOCAL, { recursive: true });

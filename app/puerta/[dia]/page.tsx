@@ -28,7 +28,7 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
     if (!terminado) {
       const quien = (await esAdmin()) ? "tu" : "ella";
       const dispositivo = dispositivoDe((await headers()).get("user-agent"));
-      after(() => registrarIntento(dia, "enlace", ahora(), quien, dispositivo).catch(() => {}));
+      after(() => registrarIntento(dia, "enlace", ahora(), quien, dispositivo).catch((e) => console.error("No se pudo apuntar el intento", e)));
     }
     return (
       <main className="pagina-cerrada">
