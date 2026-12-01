@@ -6,7 +6,9 @@ import { esAdmin } from "@/lib/admin";
 import { dispositivoDe, registrarIntento } from "@/lib/intentos";
 import { CuentaAtras } from "@/components/CuentaAtras";
 import { VistaPuerta } from "@/components/VistaPuerta";
-import { leerAjustes } from "@/lib/almacen";
+import { leerAjustes, leerEstadoSecreta } from "@/lib/almacen";
+import { PistaSecreta } from "@/components/PistaSecreta";
+import { RespuestaPuerta } from "@/components/RespuestaPuerta";
 import { leerPuertaSiAbierta } from "@/lib/contenido";
 import { aperturaPuerta, ahora, esDiaValido, estadoPuerta } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
@@ -53,5 +55,12 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
   if (puerta.reto && !(await retoSuperado(dia, false))) {
     return <VistaPuerta dia={dia} puerta={{ titulo: "", bloques: [] }} reto={retoPublico(puerta.reto)} ajustes={await leerAjustes()} />;
   }
-  return <VistaPuerta dia={dia} puerta={puerta} ajustes={await leerAjustes()} />;
+  const secreta = await leerEstadoSecreta();
+  const pie = (
+    <>
+      {secreta.desbloqueada && secreta.pista?.dia === dia && <PistaSecreta texto={secreta.pista.texto} />}
+      <RespuestaPuerta dia={dia} />
+    </>
+  );
+  return <VistaPuerta dia={dia} puerta={puerta} ajustes={await leerAjustes()} pie={pie} />;
 }

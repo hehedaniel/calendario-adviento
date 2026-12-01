@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { RespuestaPuerta } from "@/components/RespuestaPuerta";
 import { VistaPuerta } from "@/components/VistaPuerta";
 import { leerAjustes } from "@/lib/almacen";
 import { leerPuertaSecreta } from "@/lib/contenido";
@@ -17,5 +18,5 @@ export default async function PuertaSecreta() {
   if (puerta.reto && !(await retoSuperado(DIA_SECRETO, false))) {
     return <VistaPuerta dia={DIA_SECRETO} puerta={{ titulo: "", bloques: [] }} reto={retoPublico(puerta.reto)} ajustes={ajustes} secreta />;
   }
-  return <VistaPuerta dia={DIA_SECRETO} puerta={puerta} ajustes={ajustes} secreta />;
+  return <VistaPuerta dia={DIA_SECRETO} puerta={puerta} ajustes={ajustes} secreta pie={<RespuestaPuerta dia={DIA_SECRETO} />} />;
 }

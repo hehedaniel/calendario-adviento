@@ -7,6 +7,7 @@ import { COOKIE_ADMIN, claveCorrecta, panelDisponible, soloAdmin, valorCookieAdm
 import { esDiaPanel } from "@/lib/fechas";
 import { enviarATodos, puertasDisponibles } from "@/lib/avisos";
 import { borrarArchivo, escribirAjustes, escribirPuerta, escribirSecreta } from "@/lib/panel";
+import type { EstadoSecreta } from "@/lib/almacen";
 import type { Ajustes, Puerta } from "@/lib/tipos";
 
 // Todas las acciones del panel comprueban por dentro que eres admin (lib/panel.ts → soloAdmin).
@@ -47,10 +48,10 @@ export async function borrarArchivoAccion(dia: number, nombre: string) {
   return r;
 }
 
-export async function cambiarSecretaAccion(desbloqueada: boolean) {
-  await escribirSecreta(desbloqueada);
+export async function cambiarSecretaAccion(e: EstadoSecreta) {
+  const guardado = await escribirSecreta(e);
   revalidatePath("/", "layout");
-  return { ok: true, desbloqueada };
+  return { ok: true, estado: guardado };
 }
 
 export async function avisoPruebaAccion() {

@@ -1,5 +1,5 @@
 import { secretaDesbloqueada } from "@/lib/almacen";
-import { esDiaValido, estadoPuerta } from "@/lib/fechas";
+import { albumDisponible, esDiaValido, estadoPuerta } from "@/lib/fechas";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { haySesion } from "@/lib/sesion";
 import { noEncontrado, servirArchivo } from "@/lib/servirArchivo";
@@ -16,7 +16,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ dia: string; ar
   if (!(await haySesion())) return noEncontrado();
   if (dia === DIA_SECRETO) {
     if (!(await secretaDesbloqueada())) return noEncontrado();
-  } else if (!esDiaValido(dia) || estadoPuerta(dia) !== "abierta") return noEncontrado();
+  } else if (!esDiaValido(dia) || (estadoPuerta(dia) !== "abierta" && !albumDisponible())) return noEncontrado();
 
   return servirArchivo(req, dia, decodeURIComponent(archivo), "private, max-age=3600");
 }

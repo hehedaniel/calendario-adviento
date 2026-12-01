@@ -8,6 +8,7 @@ const config: NextConfig = {
     "/api/media/[dia]/[archivo]": ["./content/**/*"],
     "/": ["./content/secreta.json"],
     "/puerta/[dia]": ["./content/**/puerta.json"],
+    "/album": ["./content/**/puerta.json"],
     "/secreta": ["./content/25/puerta.json", "./content/secreta.json"],
     "/config/media/[dia]/[archivo]": ["./content/**/*"],
     "/config/[dia]": ["./content/**/*"],

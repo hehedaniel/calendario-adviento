@@ -2,24 +2,34 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import type { EstadoSecreta } from "@/lib/almacen";
 import { avisoPruebaAccion, borrarIntentosAccion, cambiarSecretaAccion } from "@/app/config/acciones";
 
-export function PanelSecreta({ inicial, titulo }: { inicial: boolean; titulo: string | null }) {
-  const [desbloqueada, setDesbloqueada] = useState(inicial);
+export function PanelSecreta({ inicial, titulo }: { inicial: EstadoSecreta; titulo: string | null }) {
+  const [estado, setEstado] = useState(inicial);
+  const [pistaDia, setPistaDia] = useState(inicial.pista?.dia ?? 0);
+  const [pistaTexto, setPistaTexto] = useState(inicial.pista?.texto ?? "");
+  const [msg, setMsg] = useState("");
   const [guardando, empezar] = useTransition();
+  const desbloqueada = estado.desbloqueada;
 
-  const cambiar = (v: boolean) =>
+  const guardar = (e: EstadoSecreta, aviso: string) =>
     empezar(async () => {
-      const r = await cambiarSecretaAccion(v);
-      if (r.ok) setDesbloqueada(r.desbloqueada);
+      const r = await cambiarSecretaAccion(e);
+      if (r.ok) {
+        setEstado(r.estado);
+        setMsg(aviso);
+        setTimeout(() => setMsg(""), 2000);
+      }
     });
+  const pistaActual = (): EstadoSecreta["pista"] => (pistaDia && pistaTexto.trim() ? { dia: pistaDia, texto: pistaTexto } : undefined);
 
   return (
     <section className="panel-caja">
-      <h2>✦ Puerta secreta {guardando && "…"}</h2>
+      <h2>✦ Puerta secreta {guardando ? "…" : msg && <span className="panel-ok">{msg}</span>}</h2>
       <p className="panel-nota">
         Una estrellita escondida en la esquina del calendario que lleva a una puerta extra. Mientras esté bloqueada no existe:
-        ni la estrella, ni la página, ni sus fotos.
+        ni la estrella, ni la página, ni sus fotos, ni la pista.
       </p>
       <p>
         Estado: <strong>{desbloqueada ? "🔓 Desbloqueada: ya la puede encontrar" : "🔒 Bloqueada: invisible"}</strong>
@@ -28,10 +38,40 @@ export function PanelSecreta({ inicial, titulo }: { inicial: boolean; titulo: st
         <Link href="/config/25" className="boton">
           Editar contenido{titulo ? ` («${titulo}»)` : ""}
         </Link>
-        <button className="boton" onClick={() => cambiar(!desbloqueada)} disabled={guardando}>
+        <button
+          className="boton"
+          onClick={() => guardar({ desbloqueada: !desbloqueada, pista: pistaActual() }, desbloqueada ? "Bloqueada ✓" : "Desbloqueada ✓")}
+          disabled={guardando}
+        >
           {desbloqueada ? "Volver a bloquearla" : "Desbloquearla"}
         </button>
       </div>
+
+      <p className="panel-etq">Pista para encontrarla (opcional)</p>
+      <p className="panel-nota">Sale al final de la puerta que elijas, solo mientras la secreta esté desbloqueada.</p>
+      <label className="panel-campo">
+        En la puerta
+        <select value={pistaDia} onChange={(e) => setPistaDia(Number(e.target.value))}>
+          <option value={0}>Sin pista</option>
+          {Array.from({ length: 24 }, (_, i) => (
+            <option key={i + 1} value={i + 1}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="panel-campo">
+        Texto de la pista
+        <input
+          value={pistaTexto}
+          maxLength={300}
+          onChange={(e) => setPistaTexto(e.target.value)}
+          placeholder="Algo brilla en una esquina del calendario… ✦"
+        />
+      </label>
+      <button className="boton" disabled={guardando} onClick={() => guardar({ desbloqueada, pista: pistaActual() }, "Pista guardada ✓")}>
+        Guardar pista
+      </button>
     </section>
   );
 }

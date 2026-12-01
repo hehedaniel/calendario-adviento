@@ -18,14 +18,14 @@ export async function escribirAjustes(a: Ajustes): Promise<void> {
   await almacen.guardarAjustes(a);
 }
 
-export async function leerSecretaPanel(): Promise<boolean> {
+export async function leerSecretaPanel(): Promise<almacen.EstadoSecreta> {
   await soloAdmin();
-  return almacen.secretaDesbloqueada();
+  return almacen.leerEstadoSecreta();
 }
 
-export async function escribirSecreta(desbloqueada: boolean): Promise<void> {
+export async function escribirSecreta(e: almacen.EstadoSecreta): Promise<almacen.EstadoSecreta> {
   await soloAdmin();
-  await almacen.guardarSecretaDesbloqueada(desbloqueada);
+  return almacen.guardarEstadoSecreta(e);
 }
 
 export async function leerPuertaCruda(dia: number): Promise<Puerta | null> {

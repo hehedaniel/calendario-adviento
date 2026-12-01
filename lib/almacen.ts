@@ -105,29 +105,49 @@ export async function guardarPuerta(dia: number, p: Puerta): Promise<void> {
 
 const RUTA_SECRETA_LOCAL = () => path.join(/*turbopackIgnore: true*/ CARPETA_CONTENIDO, "secreta.json");
 
-/** Si la puerta secreta está desbloqueada. Mientras no lo esté, la web hace como si no existiera. */
-export const secretaDesbloqueada = cache(async function secretaDesbloqueada(): Promise<boolean> {
-  const nube = await leerTextoNube("secreta.json");
-  let texto = nube;
+export interface EstadoSecreta {
+  desbloqueada: boolean;
+  /** Pista escondida al final de una puerta normal. Solo se ve con la secreta desbloqueada. */
+  pista?: { dia: number; texto: string };
+}
+
+function normalizarSecreta(x: Partial<EstadoSecreta> | null): EstadoSecreta {
+  const dia = Number(x?.pista?.dia);
+  const texto = typeof x?.pista?.texto === "string" ? x.pista.texto.trim().slice(0, 300) : "";
+  return {
+    desbloqueada: x?.desbloqueada === true,
+    ...(dia >= 1 && dia <= 24 && Number.isInteger(dia) && texto && { pista: { dia, texto } }),
+  };
+}
+
+export const leerEstadoSecreta = cache(async function leerEstadoSecreta(): Promise<EstadoSecreta> {
+  let texto = await leerTextoNube("secreta.json");
   if (!texto) {
     try {
       texto = await readFile(RUTA_SECRETA_LOCAL(), "utf8");
     } catch {
-      return false;
+      return { desbloqueada: false };
     }
   }
   try {
-    return JSON.parse(texto).desbloqueada === true;
+    return normalizarSecreta(JSON.parse(texto));
   } catch {
-    return false;
+    return { desbloqueada: false };
   }
 });
 
-export async function guardarSecretaDesbloqueada(desbloqueada: boolean): Promise<void> {
-  const texto = JSON.stringify({ desbloqueada }, null, 2) + "\n";
-  if (usaNube()) return escribirTextoNube("secreta.json", texto);
-  await mkdir(CARPETA_CONTENIDO, { recursive: true });
-  await writeFile(RUTA_SECRETA_LOCAL(), texto);
+/** Si la puerta secreta está desbloqueada. Mientras no lo esté, la web hace como si no existiera. */
+export const secretaDesbloqueada = async () => (await leerEstadoSecreta()).desbloqueada;
+
+export async function guardarEstadoSecreta(e: EstadoSecreta): Promise<EstadoSecreta> {
+  const limpio = normalizarSecreta(e);
+  const texto = JSON.stringify(limpio, null, 2) + "\n";
+  if (usaNube()) await escribirTextoNube("secreta.json", texto);
+  else {
+    await mkdir(CARPETA_CONTENIDO, { recursive: true });
+    await writeFile(RUTA_SECRETA_LOCAL(), texto);
+  }
+  return limpio;
 }
 
 /* ---------------- Archivos ---------------- */

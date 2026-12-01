@@ -150,6 +150,22 @@ Cada vez que toca una puerta que aún no toca, o entra a mano en `/puerta/N` ant
 
 **Aviso por Telegram (opcional):** pon en Vercel `TELEGRAM_TOKEN` (el token que te dio @BotFather) y `TELEGRAM_CHAT_ID` (tu id de chat) y haz Redeploy. Para saber tu id: escríbele cualquier cosa a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates`; es el número de `"chat":{"id": ...}`. Te llega un mensaje con el primer intento de cada racha ("🔒 Ha intentado abrir la puerta 7. Faltan 4 días.") y, si sigue insistiendo sin parar, otro al llegar a 5, 10, 20… intentos seguidos.
 
+### Lo que ves tú en /config (y por Telegram)
+
+- **🎁 Cuándo abre cada puerta:** la primera vez que abre cada una, con la hora, y a qué hora suele abrirlas. Telegram: "🎁 Ha abierto la puerta 5 (3 dic, 08:42, desde un iPhone)".
+- **👋 Cuándo entra:** cada vez que entra al calendario y cada vez que vuelve a mirar una puerta que ya había abierto. Si vuelve antes de media hora, cuenta como la misma visita.
+- **💌 Lo que te responde:** al final de cada puerta (y de la secreta) puede dejarte una reacción (❤️ 😂 🥹 😍 😭 🔥) y una notita. Te llega por Telegram al momento.
+
+Como con los intentos, lo que haga un aparato con tu sesión de `/config` abierta se marca como tuyo y no cuenta ni manda Telegram. Todo se guarda en el almacén privado (`aperturas/`, `visitas/`, `respuestas/`).
+
+### Pista de la puerta secreta
+
+En `/config` → **Puerta secreta** puedes escribir una pista y elegir en qué puerta sale. Aparece al final de esa puerta solo mientras la secreta esté desbloqueada.
+
+### Álbum final
+
+Desde el 25 de diciembre sale un botón "📸 Ver nuestro álbum" en el calendario. Lleva a `/album`: todas las fotos de las 24 puertas en polaroids, y al tocar una se ve en grande y se puede pasar a la siguiente. Se queda para siempre, también después del 7 de enero.
+
 ### Precarga (sin tirones)
 
 - En cuanto el calendario sabe qué puerta toca, descarga por adelantado su página y sus fotos. El servidor solo da esa lista si la puerta ya se puede abrir (`/api/precarga/N`, con PIN); para las futuras responde 404.

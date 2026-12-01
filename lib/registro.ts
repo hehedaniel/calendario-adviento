@@ -1,0 +1,146 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { get, list, put } from "@vercel/blob";
+import { usaNube } from "./admin";
+import { DISPOSITIVOS, NOMBRE_DISPOSITIVO, horaBonita, type Dispositivo, type Quien } from "./intentos";
+import { telegram } from "./telegram";
+
+/*
+ * Lo que ella hace y te interesa saber (solo lo ves tú, en /config y por Telegram):
+ *  - aperturas/<instante>_<puerta>_<quien>_<aparato>_<azar>     cuándo abre cada puerta por primera vez
+ *  - respuestas/<instante>_<puerta>_<quien>_<azar>.json         reacción y notita que te deja al final de una puerta
+ * La puerta secreta se apunta como puerta 25.
+ */
+
+const LOCAL = (carpeta: string) => path.join(process.cwd(), ".registro", carpeta);
+const azar = () => randomBytes(3).toString("hex");
+const dd = (n: number) => String(n).padStart(2, "0");
+const nombrePuerta = (dia: number) => (dia === 25 ? "la puerta secreta ✦" : `la puerta ${dia}`);
+
+async function guardar(carpeta: string, nombre: string, contenido: string) {
+  if (usaNube()) {
+    await put(`${carpeta}/${nombre}`, contenido, { access: "private", addRandomSuffix: false, contentType: "text/plain" });
+    return;
+  }
+  await mkdir(LOCAL(carpeta), { recursive: true });
+  await writeFile(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre), contenido);
+}
+
+async function listar(carpeta: string): Promise<string[]> {
+  const res: string[] = [];
+  if (usaNube()) {
+    let cursor: string | undefined;
+    do {
+      const r = await list({ prefix: `${carpeta}/`, cursor, limit: 1000 });
+      res.push(...r.blobs.map((b) => b.pathname.slice(carpeta.length + 1)));
+      cursor = r.hasMore ? r.cursor : undefined;
+    } while (cursor);
+    return res;
+  }
+  try {
+    res.push(...(await readdir(LOCAL(carpeta))));
+  } catch {}
+  return res;
+}
+
+async function leer(carpeta: string, nombre: string): Promise<string | null> {
+  try {
+    if (usaNube()) {
+      const r = await get(`${carpeta}/${nombre}`, { access: "private", useCache: false });
+      return r && r.statusCode === 200 ? await new Response(r.stream).text() : null;
+    }
+    return await readFile(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/* ---------------- Aperturas ---------------- */
+
+export interface Apertura {
+  t: number;
+  dia: number;
+  quien: Quien;
+  dispositivo: Dispositivo;
+}
+
+export async function registrarApertura(a: Apertura): Promise<void> {
+  await guardar("aperturas", `${a.t}_${dd(a.dia)}_${a.quien}_${a.dispositivo}_${azar()}`, "1");
+  if (a.quien === "tu") return;
+  await telegram(`🎁 Ha abierto ${nombrePuerta(a.dia)} (${horaBonita(a.t)}, desde ${NOMBRE_DISPOSITIVO[a.dispositivo]}).`);
+}
+
+export async function listarAperturas(): Promise<Apertura[]> {
+  const res: Apertura[] = [];
+  for (const n of await listar("aperturas")) {
+    const m = n.match(/^(\d{13})_(\d{2})_(ella|tu)_([a-z]+)_[0-9a-f]+$/);
+    if (!m) continue;
+    const d = m[4] as Dispositivo;
+    res.push({ t: Number(m[1]), dia: Number(m[2]), quien: m[3] as Quien, dispositivo: DISPOSITIVOS.includes(d) ? d : "otro" });
+  }
+  return res.sort((a, b) => a.t - b.t);
+}
+
+/* ---------------- Respuestas ---------------- */
+
+export const REACCIONES = ["❤️", "😂", "🥹", "😍", "😭", "🔥"] as const;
+
+export interface Respuesta {
+  t: number;
+  dia: number;
+  quien: Quien;
+  reaccion?: string;
+  nota?: string;
+}
+
+export async function registrarRespuesta(r: Respuesta): Promise<void> {
+  const contenido = JSON.stringify({ reaccion: r.reaccion, nota: r.nota });
+  await guardar("respuestas", `${r.t}_${dd(r.dia)}_${r.quien}_${azar()}.json`, contenido);
+  if (r.quien === "tu") return;
+  const partes = [r.reaccion, r.nota && `«${r.nota}»`].filter(Boolean).join(" ");
+  await telegram(`💌 Te ha respondido en ${nombrePuerta(r.dia)}: ${partes}`);
+}
+
+export async function listarRespuestas(): Promise<Respuesta[]> {
+  const res: Respuesta[] = [];
+  for (const n of await listar("respuestas")) {
+    const m = n.match(/^(\d{13})_(\d{2})_(ella|tu)_[0-9a-f]+\.json$/);
+    if (!m) continue;
+    let datos: { reaccion?: string; nota?: string } = {};
+    try {
+      datos = JSON.parse((await leer("respuestas", n)) ?? "{}");
+    } catch {}
+    res.push({ t: Number(m[1]), dia: Number(m[2]), quien: m[3] as Quien, reaccion: datos.reaccion, nota: datos.nota });
+  }
+  return res.sort((a, b) => b.t - a.t);
+}
+
+/* ---------------- Visitas ---------------- */
+// dia 0 = ha entrado al calendario; 1-25 = ha vuelto a mirar una puerta que ya había abierto.
+
+export interface Visita {
+  t: number;
+  dia: number;
+  quien: Quien;
+  dispositivo: Dispositivo;
+}
+
+export async function registrarVisita(v: Visita): Promise<void> {
+  await guardar("visitas", `${v.t}_${dd(v.dia)}_${v.quien}_${v.dispositivo}_${azar()}`, "1");
+  if (v.quien === "tu") return;
+  const desde = `${horaBonita(v.t)}, desde ${NOMBRE_DISPOSITIVO[v.dispositivo]}`;
+  await telegram(v.dia === 0 ? `👋 Ha entrado al calendario (${desde}).` : `👀 Ha vuelto a mirar ${nombrePuerta(v.dia)} (${desde}).`);
+}
+
+export async function listarVisitas(): Promise<Visita[]> {
+  const res: Visita[] = [];
+  for (const n of await listar("visitas")) {
+    const m = n.match(/^(\d{13})_(\d{2})_(ella|tu)_([a-z]+)_[0-9a-f]+$/);
+    if (!m) continue;
+    const d = m[4] as Dispositivo;
+    res.push({ t: Number(m[1]), dia: Number(m[2]), quien: m[3] as Quien, dispositivo: DISPOSITIVOS.includes(d) ? d : "otro" });
+  }
+  return res.sort((a, b) => b.t - a.t);
+}

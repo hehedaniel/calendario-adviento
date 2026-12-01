@@ -126,7 +126,10 @@ export function VistaPuerta({
   base = "",
   reto,
   secreta = false,
+  pie,
 }: {
+  /** Lo que va después del contenido (pista de la secreta, respuesta…). Solo en la web real. */
+  pie?: React.ReactNode;
   /** La puerta escondida: sin fecha, sin orden y con una estrella en vez del número. */
   secreta?: boolean;
   dia: number;
@@ -156,6 +159,7 @@ export function VistaPuerta({
           <VistaBloque key={i} b={b} />
         ))}
       </div>
+      {pie}
       <Link href={volver} className="boton-volver">
         ← {vistaPrevia ? "Volver a la configuración" : "Volver al calendario"}
       </Link>

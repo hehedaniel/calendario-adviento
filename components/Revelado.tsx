@@ -5,6 +5,8 @@ import Link from "next/link";
 import confetti from "canvas-confetti";
 import type { Apertura, RetoPublico } from "@/lib/tipos";
 import { RetoPuerta } from "./RetoPuerta";
+import { apuntarApertura } from "@/app/registro-acciones";
+import { avisarVisita } from "./ApuntarVisita";
 import { leerVistas, marcarVista } from "./vistas";
 import { BolaNieve, Calcetin, Cascanueces, Copo, Galleta, Llave, Pergamino, Puzle, Vaho } from "./AperturasNuevas";
 
@@ -72,7 +74,10 @@ export function Revelado({
   useEffect(() => {
     if (vistaPrevia) return setFase(modo === "nada" ? "contenido" : "revelando");
     const vistas = leerVistas(base);
-    if (vistas.includes(dia)) return setFase("cargando");
+    if (vistas.includes(dia)) {
+      if (!base) avisarVisita(dia);
+      return setFase("cargando");
+    }
     if (obligarOrden) {
       for (let d = 1; d < dia; d++) {
         if (!vistas.includes(d)) {
@@ -86,6 +91,7 @@ export function Revelado({
       // Primera vez sin animación (o justo después de superar el reto): también hay estrellas.
       fiesta.current = conDestellos || especial;
       marcarVista(dia, base);
+      if (!base) apuntarApertura(dia).catch(() => {});
       return setFase("cargando");
     }
     setFase("revelando");
@@ -110,7 +116,10 @@ export function Revelado({
   }, [fase, especial]);
 
   const terminar = useCallback(() => {
-    if (!vistaPrevia) marcarVista(dia, base);
+    if (!vistaPrevia) {
+      marcarVista(dia, base);
+      if (!base) apuntarApertura(dia).catch(() => {});
+    }
     fiesta.current = conDestellos || especial;
     traselTelon.current = modo === "telon";
     setFase("cargando");

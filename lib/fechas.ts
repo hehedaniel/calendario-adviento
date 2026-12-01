@@ -67,3 +67,8 @@ export function esDiaValido(dia: number): boolean {
 export function esDiaPanel(dia: number): boolean {
   return esDiaValido(dia) || dia === DIA_SECRETO;
 }
+
+/** Desde Navidad se puede ver el álbum con todas las fotos (y se queda para siempre). */
+export function albumDisponible(t = ahora()): boolean {
+  return t >= instanteLocal(ANIO, 12, 25);
+}

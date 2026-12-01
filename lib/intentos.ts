@@ -6,6 +6,7 @@ import { del, list, put } from "@vercel/blob";
 import { usaNube } from "./admin";
 import { ZONA } from "./config";
 import { aperturaPuerta } from "./fechas";
+import { telegram, telegramConfigurado } from "./telegram";
 
 /*
  * Registro de cada vez que intenta abrir una puerta que aún no toca.
@@ -105,23 +106,9 @@ export async function borrarIntentos(): Promise<void> {
   await rm(CARPETA_LOCAL, { recursive: true, force: true });
 }
 
-/* ---------------- Telegram ---------------- */
+/* ---------------- Textos ---------------- */
 
-const TOKEN = (process.env.TELEGRAM_TOKEN || "").trim();
-const CHAT = (process.env.TELEGRAM_CHAT_ID || "").trim();
-export const telegramConfigurado = () => !!(TOKEN && CHAT);
-
-async function telegram(texto: string) {
-  if (!telegramConfigurado()) return;
-  try {
-    await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: CHAT, text: texto, disable_web_page_preview: true }),
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {}
-}
+export { telegramConfigurado } from "./telegram";
 
 export function textoFalta(ms: number): string {
   const min = Math.max(1, Math.round(ms / 60_000));
