@@ -23,7 +23,9 @@ export function NieveToque() {
     let ancho = 0;
     let alto = 0;
 
+    // El lienzo solo ocupa memoria mientras hay copos; el resto del tiempo mide 0×0.
     const medir = () => {
+      if (!copos.length) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ancho = window.innerWidth;
       alto = window.innerHeight;
@@ -77,7 +79,11 @@ export function NieveToque() {
       }
       ctx.globalAlpha = 1;
       copos = copos.filter((k) => k.vida < k.dura && k.y < alto + 20);
-      marco = copos.length ? requestAnimationFrame(pintar) : 0;
+      if (copos.length) marco = requestAnimationFrame(pintar);
+      else {
+        marco = 0;
+        c.width = c.height = 0;
+      }
     };
 
     const tocar = (e: PointerEvent) => {
@@ -100,13 +106,14 @@ export function NieveToque() {
         });
       }
       if (copos.length > 160) copos = copos.slice(-160);
+      if (!c.width) medir();
       if (!marco) {
         antes = performance.now();
         marco = requestAnimationFrame(pintar);
       }
     };
 
-    medir();
+    c.width = c.height = 0;
     window.addEventListener("resize", medir);
     window.addEventListener("pointerdown", tocar, { passive: true });
     return () => {

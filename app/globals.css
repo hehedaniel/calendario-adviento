@@ -930,3 +930,42 @@ html[data-tema="bosque"] { background: #0a1d13; }
 .album-visor-botones button { width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); font-size: 1.3rem; }
 .album-visor-botones button:disabled { opacity: 0.3; }
 .boton-album { margin-top: 0.8rem; }
+
+/* ============ Rendimiento (scroll fluido en el móvil) ============
+ * - El fondo degradado va en una capa fija propia: con background-attachment: fixed el navegador
+ *   repinta toda la página en cada movimiento del scroll.
+ * - Las animaciones que se repiten sin parar solo mueven opacity y transform, que las hace la GPU.
+ *   Antes animaban box-shadow, filter y left, que obligan a repintar en cada fotograma.
+ */
+body, [data-tema="noche"] body, [data-tema="bosque"] body { background-attachment: scroll; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: inherit; background-attachment: scroll; transform: translateZ(0);
+}
+
+/* Puerta de hoy: el brillo es una capa aparte que solo cambia de opacidad */
+.hoy { animation: none; box-shadow: 0 0 0 2px var(--oro), 0 0 10px 1px rgba(232, 207, 138, 0.5); }
+.hoy::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  box-shadow: 0 0 0 2px var(--oro-claro), 0 0 22px 6px rgba(232, 207, 138, 0.75);
+  opacity: 0; animation: brillar-capa 2.2s ease-in-out infinite; will-change: opacity;
+}
+.hoy.vista::after { display: none; }
+@keyframes brillar-capa { 50% { opacity: 1; } }
+
+/* La que toca abrir: late con transform y el halo (ya difuminado por el degradado) solo escala y cambia de opacidad */
+.puerta.toca { animation: toca-latido-gpu 2.4s ease-in-out infinite; box-shadow: 0 0 0 3px var(--glow), 0 0 22px 8px var(--glow-suave); will-change: transform; }
+@keyframes toca-latido-gpu { 50% { transform: scale(1.05); } }
+.puerta.toca::before { filter: none; will-change: transform, opacity; }
+.puerta-reflejo::after { left: -60%; transform: translateX(0) skewX(-18deg); animation: toca-barrido-gpu 3.2s ease-in-out infinite; will-change: transform; }
+@keyframes toca-barrido-gpu { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(425%) skewX(-18deg); } }
+
+/* Bombillas: solo parpadean de opacidad */
+.bombilla { will-change: opacity; }
+@keyframes parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+@keyframes racha-latido { 50% { transform: scale(1.03); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hoy::after, .puerta.toca, .puerta-reflejo::after { animation: none; }
+}

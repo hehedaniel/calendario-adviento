@@ -65,7 +65,8 @@ export function Nieve() {
     });
 
     const medir = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // A resolución normal: son puntitos borrosos y así cuesta 4 veces menos pintarlos en pantallas retina.
+      const dpr = 1;
       ancho = window.innerWidth;
       alto = window.innerHeight;
       c.width = ancho * dpr;
