@@ -3,6 +3,7 @@ import { soloAdmin, usaNube } from "./admin";
 import * as almacen from "./almacen";
 import { extension, nombreValido } from "./tipos-medio";
 import { nombreSeguro } from "./nombres";
+import { DIA_SECRETO } from "./secreta-dia";
 import { APERTURAS, type Ajustes, type Bloque, type Puerta, type Reto } from "./tipos";
 
 export type { Archivo } from "./almacen";
@@ -15,6 +16,16 @@ export async function leerAjustesPanel(): Promise<Ajustes> {
 export async function escribirAjustes(a: Ajustes): Promise<void> {
   await soloAdmin();
   await almacen.guardarAjustes(a);
+}
+
+export async function leerSecretaPanel(): Promise<boolean> {
+  await soloAdmin();
+  return almacen.secretaDesbloqueada();
+}
+
+export async function escribirSecreta(desbloqueada: boolean): Promise<void> {
+  await soloAdmin();
+  await almacen.guardarSecretaDesbloqueada(desbloqueada);
 }
 
 export async function leerPuertaCruda(dia: number): Promise<Puerta | null> {
@@ -88,7 +99,7 @@ export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
   await soloAdmin();
   const existentes = new Set((await almacen.listarArchivos(dia)).map((a) => a.nombre));
   const limpia: Puerta = {
-    titulo: p.titulo?.trim() || `Puerta ${dia}`,
+    titulo: p.titulo?.trim() || (dia === DIA_SECRETO ? "Puerta secreta" : `Puerta ${dia}`),
     ...(p.subtitulo?.trim() && { subtitulo: p.subtitulo.trim() }),
     ...(p.apertura && p.apertura !== "auto" && APERTURAS.includes(p.apertura) && { apertura: p.apertura }),
     bloques: (p.bloques ?? []).map((b) => limpiarBloque(b, existentes)).filter((b): b is Bloque => !!b),

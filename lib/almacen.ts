@@ -101,6 +101,35 @@ export async function guardarPuerta(dia: number, p: Puerta): Promise<void> {
   await writeFile(path.join(/*turbopackIgnore: true*/ carpeta(dia), "puerta.json"), texto);
 }
 
+/* ---------------- Puerta secreta ---------------- */
+
+const RUTA_SECRETA_LOCAL = () => path.join(/*turbopackIgnore: true*/ CARPETA_CONTENIDO, "secreta.json");
+
+/** Si la puerta secreta está desbloqueada. Mientras no lo esté, la web hace como si no existiera. */
+export const secretaDesbloqueada = cache(async function secretaDesbloqueada(): Promise<boolean> {
+  const nube = await leerTextoNube("secreta.json");
+  let texto = nube;
+  if (!texto) {
+    try {
+      texto = await readFile(RUTA_SECRETA_LOCAL(), "utf8");
+    } catch {
+      return false;
+    }
+  }
+  try {
+    return JSON.parse(texto).desbloqueada === true;
+  } catch {
+    return false;
+  }
+});
+
+export async function guardarSecretaDesbloqueada(desbloqueada: boolean): Promise<void> {
+  const texto = JSON.stringify({ desbloqueada }, null, 2) + "\n";
+  if (usaNube()) return escribirTextoNube("secreta.json", texto);
+  await mkdir(CARPETA_CONTENIDO, { recursive: true });
+  await writeFile(RUTA_SECRETA_LOCAL(), texto);
+}
+
 /* ---------------- Archivos ---------------- */
 
 export async function listarArchivos(dia: number): Promise<Archivo[]> {

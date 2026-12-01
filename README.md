@@ -122,7 +122,25 @@ En `puerta.json` se escribe así:
    - Las que ya abrió se quedan entornadas.
 4. **Puerta:** la animación de apertura que toque, luego el contenido con lluvia de estrellas (y confeti el 24).
 5. **Nieve viva:** si la nieve está activada, cae en un canvas ligero. Al inclinar el móvil, el viento la lleva hacia ese lado, y también se puede empujar arrastrando el dedo. Al final del calendario hay dos botones discretos: "❄ Nieve: sí/no", para apagarla en ese móvil, y en iPhone "📱 Moverla inclinando el móvil", porque iOS pide permiso para usar el sensor. Si no da permiso, se sigue moviendo con el dedo. Con "reducir movimiento" activado en el móvil, la nieve se queda quieta. Se para sola cuando la pestaña no se ve.
-6. **Selector de diseño:** al final del calendario hay una fila discreta con 3 circulitos (Clásico, Noche de regalos, Bosque nevado). El que elija se guarda en su móvil y manda sobre el diseño del panel. El panel `/config` se pinta con el diseño guardado en los ajustes, y cambia al momento al elegir otro.
+6. **Nieve al tocar:** donde toque la pantalla salen unos copitos que caen despacio y se desvanecen (en todas las páginas menos `/config`; con "reducir movimiento" no salen).
+7. **Racha:** bajo la cabecera pone "Llevas N días seguidos abriendo puertas 🔥". Cuenta los días (hora de España) en los que ha abierto alguna puerta en ese móvil. Si se salta un día, sale una bronca graciosa hasta que abra la de hoy, y la racha vuelve a empezar.
+8. **Selector de diseño:** al final del calendario hay una fila discreta con 3 circulitos (Clásico, Noche de regalos, Bosque nevado). El que elija se guarda en su móvil y manda sobre el diseño del panel. El panel `/config` se pinta con el diseño guardado en los ajustes, y cambia al momento al elegir otro.
+
+### Puerta secreta
+
+Una estrellita ✦ casi invisible en la esquina de la cabecera, que brilla de vez en cuando y lleva a `/secreta`, una puerta extra con su propio contenido (mismos bloques, apertura y reto que cualquier puerta).
+
+- Se edita en `/config` → **Puerta secreta** → "Editar contenido" (por dentro es el hueco 25: `content/25/` o `puertas/25/` en la nube).
+- **Bloqueada** (lo normal hasta que la tengas lista) no existe para ella: ni la estrella ni sus estilos llegan al móvil, y `/secreta` y sus fotos dan el mismo 404 que una dirección inventada.
+- Con el botón **Desbloquearla** aparece la estrella al momento. Se puede volver a bloquear cuando quieras. El estado se guarda en `secreta.json` (en la nube, o en `content/` en local).
+
+### Aviso de cada mañana y globito del icono
+
+- Al final del calendario hay un botón "🔔 Avisarme cada mañana de la puerta nueva". Al aceptarlo, cada día sobre las 9:00 (hora de España) le llega "Tienes una puerta nueva 🎁". El 24 el mensaje es de Nochebuena.
+- **iPhone:** solo funciona con iOS 16.4 o más y abriendo el calendario desde la pantalla de inicio (Safari → Compartir → "Añadir a pantalla de inicio"). En Safari normal, el botón se cambia por esa explicación.
+- **Globito del icono:** iOS no deja cambiar el dibujo del icono de una web instalada, así que se usa el número rojo del icono: cuántas puertas disponibles le quedan por abrir. Se pone al llegar el aviso y se actualiza cada vez que abre la web (en iPhone, solo si ha aceptado los avisos).
+- **Configurarlo (una vez):** ejecuta `npx web-push generate-vapid-keys` y pon en Vercel → Settings → Environment Variables `VAPID_PUBLICA` (Public Key), `VAPID_PRIVADA` (Private Key) y `CRON_SECRET` (una cadena aleatoria de 16 caracteres o más). Luego **Redeploy**. El envío lo hace un cron de Vercel (`vercel.json`) a las 08:00 UTC, que en diciembre son las 9:00 en España; en el plan gratuito Vercel puede lanzarlo en cualquier momento de esa hora.
+- En `/config` → **Aviso de cada mañana** se ve cuántos móviles están apuntados y hay un botón para mandar un aviso de prueba.
 
 ### Precarga (sin tirones)
 
@@ -131,7 +149,7 @@ En `puerta.json` se escribe así:
 
 ### Volver a ver las puertas cerradas
 
-Las puertas abiertas se recuerdan en el `localStorage` del navegador (`puertas-vistas`, y `puertas-vistas-demo` en la demo). El diseño elegido está en `tema` / `tema-demo`. Borrando los datos del sitio en el navegador se vuelve a empezar; el bloqueo por fecha no cambia.
+Las puertas abiertas se recuerdan en el `localStorage` del navegador (`puertas-vistas`, y `puertas-vistas-demo` en la demo), y los días de la racha en `racha-dias`. El diseño elegido está en `tema` / `tema-demo`. Borrando los datos del sitio en el navegador se vuelve a empezar; el bloqueo por fecha no cambia.
 
 ## Versión de prueba (/demo)
 
@@ -230,6 +248,8 @@ Si un vídeo es muy largo, súbelo a YouTube como **oculto** y usa `"youtube": "
 | `SECRETO_SESION`  | Cadena aleatoria larga para firmar las sesiones (PIN y admin) |
 | `ADMIN_CLAVE`     | Contraseña del panel online (mínimo 8 caracteres) |
 | `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | Las pone Vercel al conectar el almacén Blob privado |
+| `VAPID_PUBLICA` / `VAPID_PRIVADA` | Claves de los avisos al móvil (`npx web-push generate-vapid-keys`) |
+| `CRON_SECRET`     | Cadena aleatoria (16+ caracteres) con la que Vercel llama cada mañana a `/api/avisos` |
 | `FECHA_SIMULADA`  | Solo desarrollo, ver [Arrancar en local](#arrancar-en-local). En producción se ignora |
 
 Todas son opcionales salvo `SECRETO_SESION` si usas `PIN` o `ADMIN_CLAVE`. Al cambiar cualquier variable en Vercel hay que hacer **Redeploy** para que se aplique.

@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       body,
       request: req,
       getSignedToken: async (pathname) => {
-        if (!/^puertas\/(0[1-9]|1\d|2[0-4])\/[a-z0-9][a-z0-9._-]*$/.test(pathname)) throw new Error("Ruta no válida");
+        if (!/^puertas\/(0[1-9]|1\d|2[0-5])\/[a-z0-9][a-z0-9._-]*$/.test(pathname)) throw new Error("Ruta no válida");
         const token = await issueSignedToken({
           pathname,
           operations: ["put"],

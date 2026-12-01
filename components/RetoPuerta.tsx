@@ -8,7 +8,8 @@ import type { RetoPublico } from "@/lib/tipos";
  * Puerta sorpresa. La respuesta la comprueba el servidor; cuando se acierta (o se rinde),
  * el servidor deja una cookie y la página se recarga ya con el contenido.
  */
-export function RetoPuerta({ dia, reto, demo }: { dia: number; reto: RetoPublico; demo: boolean }) {
+export function RetoPuerta({ dia, reto, demo, rotulo }: { dia: number; reto: RetoPublico; demo: boolean; rotulo?: string }) {
+  const nombre = rotulo ?? dia;
   const [solucion, setSolucion] = useState<string | null>(null);
   const [rendida, setRendida] = useState(false);
   const [abriendo, setAbriendo] = useState(false);
@@ -22,7 +23,7 @@ export function RetoPuerta({ dia, reto, demo }: { dia: number; reto: RetoPublico
   if (rendida) {
     return (
       <div className="reto reto-rendida">
-        <p className="reto-etq">Puerta {dia}</p>
+        <p className="reto-etq">Puerta {nombre}</p>
         {solucion ? (
           <>
             <p>La respuesta era</p>
@@ -46,17 +47,19 @@ export function RetoPuerta({ dia, reto, demo }: { dia: number; reto: RetoPublico
     }
   };
 
-  if (reto.tipo === "memoria") return <Memoria dia={dia} demo={demo} />;
-  return <Pregunta dia={dia} reto={reto} demo={demo} onRendirse={rendirse} />;
+  if (reto.tipo === "memoria") return <Memoria dia={dia} demo={demo} nombre={nombre} />;
+  return <Pregunta dia={dia} reto={reto} demo={demo} onRendirse={rendirse} nombre={nombre} />;
 }
 
 function Pregunta({
   dia,
+  nombre,
   reto,
   demo,
   onRendirse,
 }: {
   dia: number;
+  nombre: number | string;
   reto: Extract<RetoPublico, { tipo: "pregunta" | "opciones" }>;
   demo: boolean;
   onRendirse: () => void;
@@ -91,7 +94,7 @@ function Pregunta({
 
   return (
     <div className={`reto ${sacudir ? "sacudir" : ""} ${acierto ? "reto-acierto" : ""}`}>
-      <p className="reto-etq">🎁 Puerta sorpresa · {dia}</p>
+      <p className="reto-etq">🎁 Puerta sorpresa · {nombre}</p>
       <h2 className="reto-pregunta">{reto.pregunta}</h2>
 
       {reto.tipo === "pregunta" ? (
@@ -140,7 +143,7 @@ function Pregunta({
 
 const FIGURAS = ["🎄", "⭐", "🎁", "❄️", "🦌", "🔔"];
 
-function Memoria({ dia, demo }: { dia: number; demo: boolean }) {
+function Memoria({ dia, demo, nombre }: { dia: number; demo: boolean; nombre: number | string }) {
   const cartas = useMemo(() => {
     const c = [...FIGURAS, ...FIGURAS].map((f, i) => ({ f, id: i }));
     for (let i = c.length - 1; i > 0; i--) {
@@ -179,7 +182,7 @@ function Memoria({ dia, demo }: { dia: number; demo: boolean }) {
 
   return (
     <div className={`reto reto-memoria ${fin ? "reto-acierto" : ""}`}>
-      <p className="reto-etq">🎁 Puerta sorpresa · {dia}</p>
+      <p className="reto-etq">🎁 Puerta sorpresa · {nombre}</p>
       <h2 className="reto-pregunta">{fin ? "¡Conseguido! 🎉" : "Encuentra las parejas"}</h2>
       <div className="memoria">
         {cartas.map((c, i) => {

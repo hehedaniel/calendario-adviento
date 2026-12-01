@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Props = { dia: number; onFin: () => void };
+type Props = { dia: number | string; onFin: () => void };
 
 /** Números "aleatorios" fijos por índice, para que cada copo o miga tenga su sitio. */
 const azar = (i: number, s = 1) => {

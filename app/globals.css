@@ -881,3 +881,15 @@ html[data-tema="bosque"] { background: #0a1d13; }
 .panel-opcion { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
 .panel-opcion input[type="text"], .panel-opcion input:not([type]) { flex: 1; }
 .panel-mini { align-self: flex-start; white-space: nowrap; width: auto; height: auto; border: 1px dashed var(--p-borde); background: none; color: var(--p-texto); border-radius: 999px; padding: .3rem .8rem; font: inherit; font-size: .85rem; }
+
+/* ============ Nieve al tocar, racha y avisos ============ */
+.nieve-toque { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
+.racha { margin: 0.55rem auto 0; display: inline-block; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.85rem; background: rgba(255, 170, 60, 0.16); border: 1px solid rgba(255, 190, 90, 0.45); color: var(--oro-claro); }
+.racha-larga { animation: racha-latido 2.4s ease-in-out infinite; }
+.racha-bronca { background: rgba(255, 90, 90, 0.16); border-color: rgba(255, 130, 130, 0.5); color: inherit; max-width: 34ch; border-radius: 14px; line-height: 1.35; animation: racha-enfado 0.5s ease 2; }
+@keyframes racha-latido { 50% { box-shadow: 0 0 14px rgba(255, 170, 60, 0.55); } }
+@keyframes racha-enfado { 20%, 60% { transform: translateX(-4px) rotate(-1deg); } 40%, 80% { transform: translateX(4px) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { .racha-larga, .racha-bronca { animation: none; } }
+.avisos { display: flex; justify-content: center; margin: 0.7rem auto 0; font-size: 0.75rem; text-align: center; opacity: 0.7; }
+.avisos button { border: 1px solid currentColor; background: none; border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 0.78rem; }
+.panel-secreta-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }

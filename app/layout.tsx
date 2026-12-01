@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito } from "next/font/google";
 import { Nieve } from "@/components/Nieve";
+import { NieveToque } from "@/components/NieveToque";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import { leerAjustes } from "@/lib/almacen";
 import "./globals.css";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {ajustes.efectos.nieve && <Nieve />}
         {children}
+        <NieveToque />
       </body>
     </html>
   );

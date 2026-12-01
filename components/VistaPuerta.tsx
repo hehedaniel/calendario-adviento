@@ -125,7 +125,10 @@ export function VistaPuerta({
   vistaPrevia = false,
   base = "",
   reto,
+  secreta = false,
 }: {
+  /** La puerta escondida: sin fecha, sin orden y con una estrella en vez del número. */
+  secreta?: boolean;
   dia: number;
   puerta: Puerta;
   ajustes: Ajustes;
@@ -144,7 +147,7 @@ export function VistaPuerta({
         ← {vistaPrevia ? "Configuración" : "Calendario"}
       </Link>
       <header className="vista-cabecera">
-        <span className="vista-dia">{especial ? "Nochebuena" : `${dia} de diciembre`}</span>
+        <span className="vista-dia">{secreta ? "Puerta secreta ✦" : especial ? "Nochebuena" : `${dia} de diciembre`}</span>
         <h1>{puerta.titulo}</h1>
         {puerta.subtitulo && <p className="vista-subtitulo">{puerta.subtitulo}</p>}
       </header>
@@ -164,7 +167,8 @@ export function VistaPuerta({
       dia={dia}
       modo={reto || puerta.reto ? "nada" : aperturaDe(dia, puerta.apertura)}
       reto={vistaPrevia ? undefined : reto}
-      obligarOrden={ajustes.obligarOrden && !vistaPrevia}
+      obligarOrden={ajustes.obligarOrden && !vistaPrevia && !secreta}
+      rotulo={secreta ? "✦" : undefined}
       conDestellos={ajustes.efectos.destellos}
       especial={especial}
       vistaPrevia={vistaPrevia}

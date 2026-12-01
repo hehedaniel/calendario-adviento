@@ -46,8 +46,11 @@ export function Revelado({
   vistaPrevia = false,
   base = "",
   reto,
+  rotulo,
   children,
 }: {
+  /** Lo que se enseña en la animación en vez del número (la puerta secreta). */
+  rotulo?: string;
   /** Puerta sorpresa sin superar: se enseña el reto y el servidor no ha mandado el contenido. */
   reto?: RetoPublico;
   vistaPrevia?: boolean;
@@ -132,7 +135,7 @@ export function Revelado({
   if (fase === "reto" && reto) {
     return (
       <div className="revelado revelado-reto">
-        <RetoPuerta dia={dia} reto={reto} demo={!!base} />
+        <RetoPuerta dia={dia} reto={reto} demo={!!base} rotulo={rotulo} />
       </div>
     );
   }
@@ -155,20 +158,20 @@ export function Revelado({
       {fase === "cargando" && lento && <p className="revelado-esperando">Un momento…</p>}
       {fase === "revelando" && (
         <div className={`revelado revelado-${modo}`}>
-          {modo === "regalo" && <Regalo dia={dia} onFin={terminar} />}
-          {modo === "rasca" && <Rasca dia={dia} onFin={terminar} />}
-          {modo === "sobre" && <SobrePuerta dia={dia} onFin={terminar} />}
-          {modo === "hielo" && <Hielo dia={dia} onFin={terminar} />}
-          {modo === "telon" && <Telon dia={dia} onFin={terminar} />}
-          {modo === "bola" && <BolaNieve dia={dia} onFin={terminar} />}
-          {modo === "vaho" && <Vaho dia={dia} onFin={terminar} />}
-          {modo === "calcetin" && <Calcetin dia={dia} onFin={terminar} />}
-          {modo === "galleta" && <Galleta dia={dia} onFin={terminar} />}
-          {modo === "pergamino" && <Pergamino dia={dia} onFin={terminar} />}
-          {modo === "puzle" && <Puzle dia={dia} onFin={terminar} />}
-          {modo === "copo" && <Copo dia={dia} onFin={terminar} />}
-          {modo === "llave" && <Llave dia={dia} onFin={terminar} />}
-          {modo === "cascanueces" && <Cascanueces dia={dia} onFin={terminar} />}
+          {modo === "regalo" && <Regalo dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "rasca" && <Rasca dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "sobre" && <SobrePuerta dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "hielo" && <Hielo dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "telon" && <Telon dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "bola" && <BolaNieve dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "vaho" && <Vaho dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "calcetin" && <Calcetin dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "galleta" && <Galleta dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "pergamino" && <Pergamino dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "puzle" && <Puzle dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "copo" && <Copo dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "llave" && <Llave dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "cascanueces" && <Cascanueces dia={rotulo ?? dia} onFin={terminar} />}
         </div>
       )}
     </>
@@ -176,7 +179,7 @@ export function Revelado({
 }
 
 /* ---------- Regalo: tocas el lazo y la tapa sale volando ---------- */
-function Regalo({ dia, onFin }: { dia: number; onFin: () => void }) {
+function Regalo({ dia, onFin }: { dia: number | string; onFin: () => void }) {
   const [paso, setPaso] = useState(0);
   const tocar = () => {
     if (paso === 0) {
@@ -207,7 +210,7 @@ function Regalo({ dia, onFin }: { dia: number; onFin: () => void }) {
 }
 
 /* ---------- Rasca y gana ---------- */
-function Rasca({ dia, onFin }: { dia: number; onFin: () => void }) {
+function Rasca({ dia, onFin }: { dia: number | string; onFin: () => void }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const [hecho, setHecho] = useState(false);
   const pintando = useRef(false);
@@ -296,7 +299,7 @@ function Rasca({ dia, onFin }: { dia: number; onFin: () => void }) {
 }
 
 /* ---------- Sobre con sello de lacre ---------- */
-function SobrePuerta({ dia, onFin }: { dia: number; onFin: () => void }) {
+function SobrePuerta({ dia, onFin }: { dia: number | string; onFin: () => void }) {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
@@ -329,7 +332,7 @@ const GRIETAS = [
   "M50 50 L20 58 M50 50 L64 80 M38 20 L30 6",
   "M50 50 L88 56 M50 50 L40 92 M72 30 L86 12 M20 58 L6 50",
 ];
-function Hielo({ dia, onFin }: { dia: number; onFin: () => void }) {
+function Hielo({ dia, onFin }: { dia: number | string; onFin: () => void }) {
   const [golpes, setGolpes] = useState(0);
   const roto = golpes > GRIETAS.length;
   const tocar = () => {
@@ -358,7 +361,7 @@ function Hielo({ dia, onFin }: { dia: number; onFin: () => void }) {
 }
 
 /* ---------- Telón de teatro ---------- */
-function Telon({ dia, onFin }: { dia: number; onFin: () => void }) {
+function Telon({ dia, onFin }: { dia: number | string; onFin: () => void }) {
   const [abierto, setAbierto] = useState(false);
   return (
     <button

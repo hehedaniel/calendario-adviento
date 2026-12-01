@@ -1,5 +1,5 @@
 import { esAdmin } from "@/lib/admin";
-import { esDiaValido } from "@/lib/fechas";
+import { esDiaPanel } from "@/lib/fechas";
 import { noEncontrado, servirArchivo } from "@/lib/servirArchivo";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +10,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ dia: string; ar
   if (!(await esAdmin())) return noEncontrado();
   const { dia: diaTxt, archivo } = await ctx.params;
   const dia = Number(diaTxt);
-  if (!/^\d{2}$/.test(diaTxt) || !esDiaValido(dia)) return noEncontrado();
+  if (!/^\d{2}$/.test(diaTxt) || !esDiaPanel(dia)) return noEncontrado();
   return servirArchivo(req, dia, decodeURIComponent(archivo), "private, no-store");
 }

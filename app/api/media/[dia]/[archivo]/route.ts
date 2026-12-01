@@ -1,4 +1,6 @@
+import { secretaDesbloqueada } from "@/lib/almacen";
 import { esDiaValido, estadoPuerta } from "@/lib/fechas";
+import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { haySesion } from "@/lib/sesion";
 import { noEncontrado, servirArchivo } from "@/lib/servirArchivo";
 
@@ -10,9 +12,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ dia: string; ar
   const dia = Number(diaTxt);
 
   // Mismo 404 para "no existe", "no toca todavía" y "sin sesión": no se da ninguna pista.
-  if (!/^\d{2}$/.test(diaTxt) || !esDiaValido(dia)) return noEncontrado();
+  if (!/^\d{2}$/.test(diaTxt)) return noEncontrado();
   if (!(await haySesion())) return noEncontrado();
-  if (estadoPuerta(dia) !== "abierta") return noEncontrado();
+  if (dia === DIA_SECRETO) {
+    if (!(await secretaDesbloqueada())) return noEncontrado();
+  } else if (!esDiaValido(dia) || estadoPuerta(dia) !== "abierta") return noEncontrado();
 
   return servirArchivo(req, dia, decodeURIComponent(archivo), "private, max-age=3600");
 }

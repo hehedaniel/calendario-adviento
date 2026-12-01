@@ -27,7 +27,12 @@ export function Calendario({
   etiqueta,
   reiniciable = false,
   zona = "Europe/Madrid",
+  rincon,
+  pie,
 }: {
+  /** Lo que el servidor quiera añadir bajo la cabecera y al final (racha, avisos…). */
+  rincon?: React.ReactNode;
+  pie?: React.ReactNode;
   nombre: string;
   puertas: PuertaResumen[];
   ahoraServidor: number;
@@ -214,6 +219,7 @@ export function Calendario({
           <p className="cabecera-para">Para {nombre}</p>
           <h1>Calendario de adviento</h1>
           <p className="cabecera-estado" aria-live="polite">{cabecera}</p>
+          {rincon}
         </header>
 
         {luces && <Luces />}
@@ -265,6 +271,7 @@ export function Calendario({
         {expediente && expediente.dia === diaHoy && expediente.baneos >= 3 && !baneada && (
           <p className="expediente-nota">📁 Expediente abierto: {expediente.intentos} intentos de apertura ilegal hoy</p>
         )}
+        {pie}
       </main>
 
       {aviso && !baneada && (

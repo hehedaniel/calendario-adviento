@@ -7,6 +7,7 @@ import { uploadPresigned } from "@vercel/blob/client";
 import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones";
 import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
+import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { APERTURAS, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
 
 interface Archivo {
@@ -207,12 +208,15 @@ export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; in
       <nav className="panel-nav">
         <Link href="/config">← Todas las puertas</Link>
         <span>
-          {dia > 1 && <Link href={`/config/${dia - 1}`}>‹ {dia - 1}</Link>}
+          {dia > 1 && dia !== DIA_SECRETO && <Link href={`/config/${dia - 1}`}>‹ {dia - 1}</Link>}
           {dia < 24 && <Link href={`/config/${dia + 1}`}>{dia + 1} ›</Link>}
         </span>
       </nav>
 
-      <h1 className="panel-titulo-dia">Puerta {dia}</h1>
+      <h1 className="panel-titulo-dia">{dia === DIA_SECRETO ? "Puerta secreta ✦" : `Puerta ${dia}`}</h1>
+      {dia === DIA_SECRETO && (
+        <p className="panel-nota">Se bloquea y desbloquea desde la página principal de la configuración. Puedes prepararla tranquilo: bloqueada, ella no ve nada.</p>
+      )}
 
       <section className="panel-caja">
         <label className="panel-campo">

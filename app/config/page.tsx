@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { PanelAjustes } from "@/components/panel/PanelAjustes";
+import { PanelAvisos, PanelSecreta } from "@/components/panel/PanelExtras";
+import { avisosConfigurados, contarSuscripciones } from "@/lib/avisos";
+import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { soloAdmin, usaNube } from "@/lib/admin";
 import { aperturaDe } from "@/lib/ajustes";
-import { leerAjustesPanel, leerPuertaCruda, listarArchivos } from "@/lib/panel";
+import { leerAjustesPanel, leerPuertaCruda, leerSecretaPanel, listarArchivos } from "@/lib/panel";
 
 const ICONOS: Record<string, string> = {
   foto: "📷", fotos: "🖼️", carta: "💌", audio: "🎧", video: "🎬", vale: "🎟️", cancion: "🎵", texto: "📝",
@@ -12,6 +15,11 @@ export default async function PaginaConfig() {
   await soloAdmin();
   const ajustes = await leerAjustesPanel();
   const nube = usaNube();
+  const [secreta, puertaSecreta, suscritos] = await Promise.all([
+    leerSecretaPanel(),
+    leerPuertaCruda(DIA_SECRETO),
+    avisosConfigurados() ? contarSuscripciones().catch(() => 0) : 0,
+  ]);
   const puertas = await Promise.all(
     Array.from({ length: 24 }, async (_, i) => {
       const dia = i + 1;
@@ -36,6 +44,8 @@ export default async function PaginaConfig() {
       </header>
 
       <PanelAjustes inicial={ajustes} />
+      <PanelSecreta inicial={secreta} titulo={puertaSecreta?.titulo ?? null} />
+      <PanelAvisos configurados={avisosConfigurados()} suscritos={suscritos} />
 
       <h2 className="panel-h2">Las 24 puertas</h2>
       <ul className="panel-lista">

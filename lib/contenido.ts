@@ -1,5 +1,6 @@
 import "server-only";
-import { leerPuertaSinComprobar } from "./almacen";
+import { leerPuertaSinComprobar, secretaDesbloqueada } from "./almacen";
+import { DIA_SECRETO } from "./secreta-dia";
 import { dosCifras } from "./contenido-rutas";
 import { esDiaValido, estadoPuerta } from "./fechas";
 import type { Bloque, Puerta } from "./tipos";
@@ -42,6 +43,12 @@ async function leerYResolver(dia: number, base: string): Promise<Puerta> {
 export async function leerPuertaSiAbierta(dia: number): Promise<Puerta | null> {
   if (!esDiaValido(dia) || estadoPuerta(dia) !== "abierta") return null;
   return leerYResolver(dia, "/api/media");
+}
+
+/** La puerta secreta, solo si está desbloqueada. Bloqueada no se lee ni se dice nada. */
+export async function leerPuertaSecreta(): Promise<Puerta | null> {
+  if (!(await secretaDesbloqueada())) return null;
+  return leerYResolver(DIA_SECRETO, "/api/media");
 }
 
 /** Para la vista previa del panel. Quien llama tiene que haber comprobado que es admin. */

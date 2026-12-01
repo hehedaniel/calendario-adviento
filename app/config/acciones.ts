@@ -3,9 +3,10 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { COOKIE_ADMIN, claveCorrecta, panelDisponible, valorCookieAdmin } from "@/lib/admin";
-import { esDiaValido } from "@/lib/fechas";
-import { borrarArchivo, escribirAjustes, escribirPuerta } from "@/lib/panel";
+import { COOKIE_ADMIN, claveCorrecta, panelDisponible, soloAdmin, valorCookieAdmin } from "@/lib/admin";
+import { esDiaPanel } from "@/lib/fechas";
+import { enviarATodos, puertasDisponibles } from "@/lib/avisos";
+import { borrarArchivo, escribirAjustes, escribirPuerta, escribirSecreta } from "@/lib/panel";
 import type { Ajustes, Puerta } from "@/lib/tipos";
 
 // Todas las acciones del panel comprueban por dentro que eres admin (lib/panel.ts → soloAdmin).
@@ -33,15 +34,26 @@ export async function guardarAjustesAccion(a: Ajustes) {
 }
 
 export async function guardarPuertaAccion(dia: number, p: Puerta) {
-  if (!esDiaValido(dia)) return { ok: false };
+  if (!esDiaPanel(dia)) return { ok: false };
   const puerta = await escribirPuerta(dia, p);
   revalidatePath(`/config/${dia}`);
   return { ok: true, puerta };
 }
 
 export async function borrarArchivoAccion(dia: number, nombre: string) {
-  if (!esDiaValido(dia)) return { ok: false };
+  if (!esDiaPanel(dia)) return { ok: false };
   const r = await borrarArchivo(dia, nombre);
   revalidatePath(`/config/${dia}`);
   return r;
+}
+
+export async function cambiarSecretaAccion(desbloqueada: boolean) {
+  await escribirSecreta(desbloqueada);
+  revalidatePath("/", "layout");
+  return { ok: true, desbloqueada };
+}
+
+export async function avisoPruebaAccion() {
+  await soloAdmin();
+  return enviarATodos({ titulo: "Prueba 🔔", cuerpo: "Si ves esto, los avisos de la mañana funcionan", disponibles: puertasDisponibles() });
 }

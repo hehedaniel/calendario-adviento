@@ -1,7 +1,11 @@
+import { Avisos } from "@/components/Avisos";
 import { Calendario } from "@/components/Calendario";
+import { EnlaceSecreto } from "@/components/EnlaceSecreto";
+import { Racha } from "@/components/Racha";
+import { clavePublicaAvisos } from "@/lib/avisos";
 import { PantallaPin } from "@/components/PantallaPin";
-import { leerAjustes } from "@/lib/almacen";
-import { NOMBRE, ZONA } from "@/lib/config";
+import { leerAjustes, secretaDesbloqueada } from "@/lib/almacen";
+import { ANIO, NOMBRE, ZONA } from "@/lib/config";
 import { aperturaPuerta, ahora, estadoPuerta, finCalendario } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
 import type { PuertaResumen } from "@/lib/tipos";
@@ -14,7 +18,7 @@ const ORDEN = [7, 15, 2, 21, 11, 4, 18, 9, 24, 13, 1, 20, 6, 16, 10, 23, 3, 12, 
 export default async function Inicio() {
   if (!(await haySesion())) return <PantallaPin />;
 
-  const ajustes = await leerAjustes();
+  const [ajustes, secreta] = await Promise.all([leerAjustes(), secretaDesbloqueada()]);
   const t = ahora();
   const terminado = t >= finCalendario();
   const puertas: PuertaResumen[] = ORDEN.map((dia) => ({
@@ -33,6 +37,14 @@ export default async function Inicio() {
       luces={ajustes.efectos.luces}
       nieve={ajustes.efectos.nieve}
       zona={ZONA}
+      rincon={
+        <>
+          <Racha ahora={t} anio={ANIO} />
+          {/* La puerta secreta solo existe en la página cuando está desbloqueada */}
+          {secreta && <EnlaceSecreto />}
+        </>
+      }
+      pie={<Avisos clavePublica={clavePublicaAvisos()} disponibles={puertas.filter((p) => p.abierta).map((p) => p.dia).sort((a, b) => a - b)} />}
     />
   );
 }

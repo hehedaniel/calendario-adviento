@@ -10,5 +10,6 @@ const ROTACION: Apertura[] = [
 export function aperturaDe(dia: number, elegida?: Apertura): Exclude<Apertura, "auto"> {
   if (elegida && elegida !== "auto") return elegida;
   if (dia === 24) return "regalo";
+  if (dia === 25) return "llave"; // la puerta secreta: con llave dorada
   return ROTACION[(dia - 1) % ROTACION.length] as Exclude<Apertura, "auto">;
 }

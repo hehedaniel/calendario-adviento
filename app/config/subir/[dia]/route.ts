@@ -1,5 +1,5 @@
 import { esAdmin } from "@/lib/admin";
-import { esDiaValido } from "@/lib/fechas";
+import { esDiaPanel } from "@/lib/fechas";
 import { guardarSubidaLocal } from "@/lib/panel";
 import { noEncontrado } from "@/lib/servirArchivo";
 
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request, ctx: { params: Promise<{ dia: string }> }) {
   if (!(await esAdmin())) return noEncontrado();
   const dia = Number((await ctx.params).dia);
-  if (!esDiaValido(dia)) return noEncontrado();
+  if (!esDiaPanel(dia)) return noEncontrado();
   const datos = await req.formData();
   const resultados = [];
   for (const valor of datos.getAll("archivos")) {

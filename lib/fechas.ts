@@ -1,5 +1,6 @@
 import "server-only";
 import { ANIO, ZONA } from "./config";
+import { DIA_SECRETO } from "./secreta-dia";
 
 /** Diferencia (ms) entre la hora local de `zona` y UTC en el instante `t`. */
 function desfase(zona: string, t: number): number {
@@ -60,4 +61,9 @@ export function estadoPuerta(dia: number, t = ahora()): Estado {
 
 export function esDiaValido(dia: number): boolean {
   return Number.isInteger(dia) && dia >= 1 && dia <= 24;
+}
+
+/** Puertas que se pueden editar en el panel: las 24 y la secreta. */
+export function esDiaPanel(dia: number): boolean {
+  return esDiaValido(dia) || dia === DIA_SECRETO;
 }

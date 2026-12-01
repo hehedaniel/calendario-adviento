@@ -1,6 +1,7 @@
 "use server";
 
-import { leerPuertaSiAbierta } from "@/lib/contenido";
+import { leerPuertaSecreta, leerPuertaSiAbierta } from "@/lib/contenido";
+import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { leerPuertaDemo } from "@/lib/demo";
 import { esDiaValido } from "@/lib/fechas";
 import { marcarRetoSuperado, respuestaCorrecta, solucion } from "@/lib/reto";
@@ -12,6 +13,11 @@ import type { Reto } from "@/lib/tipos";
  * y la puerta ya se puede abrir por fecha: el reto nunca se salta el bloqueo.
  */
 async function leerReto(dia: number, demo: boolean): Promise<Reto | null | undefined> {
+  if (dia === DIA_SECRETO && !demo) {
+    if (!(await haySesion())) return undefined;
+    const secreta = await leerPuertaSecreta();
+    return secreta ? (secreta.reto ?? null) : undefined;
+  }
   if (!esDiaValido(dia)) return undefined;
   if (demo) return (await leerPuertaDemo(dia)).reto ?? null;
   if (!(await haySesion())) return undefined;

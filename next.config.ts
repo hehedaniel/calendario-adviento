@@ -6,7 +6,9 @@ const config: NextConfig = {
   // Aquí se le dice a Vercel que lo incluya en las funciones que lo necesitan.
   outputFileTracingIncludes: {
     "/api/media/[dia]/[archivo]": ["./content/**/*"],
+    "/": ["./content/secreta.json"],
     "/puerta/[dia]": ["./content/**/puerta.json"],
+    "/secreta": ["./content/25/puerta.json", "./content/secreta.json"],
     "/config/media/[dia]/[archivo]": ["./content/**/*"],
     "/config/[dia]": ["./content/**/*"],
     "/config/[dia]/vista": ["./content/**/puerta.json"],
@@ -18,6 +20,11 @@ const config: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // El service worker de los avisos: que el móvil coja siempre la última versión.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
       {
         source: "/:path*",
         headers: [
