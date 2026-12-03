@@ -5,16 +5,9 @@ import { imagenesDe } from "@/lib/imagenes";
 import { pegatinaDe, type Ajustes, type Bloque, type Puerta, type RetoPublico } from "@/lib/tipos";
 import { urlIncrustada } from "./incrustar";
 import { Revelado } from "./Revelado";
+import { EnLinea, TextoConFormato } from "./Formato";
 
-function Parrafos({ texto }: { texto: string }) {
-  return (
-    <>
-      {texto.split(/\n\s*\n/).map((p, i) => (
-        <p key={i}>{p}</p>
-      ))}
-    </>
-  );
-}
+const Parrafos = TextoConFormato;
 
 /** Lo que la puerta añade a sus colecciones: pegatina, sitio del mapa y pista de mañana. */
 function ExtrasPuerta({ dia, puerta, base, enlaces }: { dia: number; puerta: Puerta; base: string; enlaces: boolean }) {
@@ -57,7 +50,7 @@ function ExtrasPuerta({ dia, puerta, base, enlaces }: { dia: number; puerta: Pue
           </span>
           <span>
             <strong>Pista de mañana</strong>
-            <span>{puerta.pistaManana}</span>
+            <span><EnLinea texto={puerta.pistaManana} /></span>
           </span>
         </div>
       )}
@@ -72,7 +65,7 @@ function VistaBloque({ b }: { b: Bloque }) {
         <figure className="bloque bloque-foto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={b.archivo} alt={b.pie ?? ""} />
-          {b.pie && <figcaption>{b.pie}</figcaption>}
+          {b.pie && <figcaption><EnLinea texto={b.pie} /></figcaption>}
         </figure>
       );
     case "fotos":
@@ -84,7 +77,7 @@ function VistaBloque({ b }: { b: Bloque }) {
               <img key={a} src={a} alt={`Foto ${i + 1}`} />
             ))}
           </div>
-          {b.pie && <figcaption>{b.pie}</figcaption>}
+          {b.pie && <figcaption><EnLinea texto={b.pie} /></figcaption>}
         </figure>
       );
     case "carta":
@@ -126,7 +119,7 @@ function VistaBloque({ b }: { b: Bloque }) {
         <div className="bloque bloque-vale">
           <span className="vale-etq">Vale por</span>
           <span className="vale-texto">{b.texto}</span>
-          {b.detalle && <span className="vale-detalle">{b.detalle}</span>}
+          {b.detalle && <span className="vale-detalle"><EnLinea texto={b.detalle} /></span>}
           <span className="vale-sello">Válido para siempre</span>
           <span className="vale-cartera">👛 Guardado en tu cartera</span>
         </div>

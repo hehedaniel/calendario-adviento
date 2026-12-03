@@ -134,6 +134,20 @@ En `puerta.json`:
 "pistaManana": "Mañana toca algo que suena…"
 ```
 
+## Formato de los textos
+
+En las cartas, los textos y el texto de las canciones hay botones para dar formato: selecciona un trozo y toca uno. También se puede escribir a mano:
+
+| escribes | sale |
+|---|---|
+| `**negrita**` | **negrita** |
+| `*cursiva*` | *cursiva* |
+| `~~tachado~~` | ~~tachado~~ |
+| `==resaltado==` | subrayado con rotulador dorado |
+| `> una línea` | cita en cursiva con una raya dorada (ideal para trozos de canciones) |
+
+Un salto de línea se respeta tal cual y una línea en blanco separa párrafos. Los pies de foto, el detalle de los vales, la pista de mañana y la nota del mapa también admiten negrita, cursiva, tachado y resaltado.
+
 ## Qué ve ella
 
 1. **PIN** (si has puesto `PIN`): una pantalla con lazo pide el código. Se recuerda 90 días en ese navegador.

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { EnLinea } from "./Formato";
 
 export interface FotoAlbum {
   src: string;
@@ -49,9 +50,9 @@ export function Album({ fotos, nombre }: { fotos: FotoAlbum[]; nombre: string })
           {fotos.map((f, i) => (
             <button key={`${f.src}-${i}`} className="polaroid" style={{ rotate: `${giro(i)}deg` }} onClick={() => setAbierta(i)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f.src} alt={f.pie ?? f.titulo} loading="lazy" decoding="async" />
+              <img src={f.src} alt={(f.pie ?? f.titulo).replace(/[*_~=]/g, "")} loading="lazy" decoding="async" />
               <span className="polaroid-pie">
-                <strong>{f.dia}</strong> · {f.pie ?? f.titulo}
+                <strong>{f.dia}</strong> · <EnLinea texto={f.pie ?? f.titulo} />
               </span>
             </button>
           ))}
@@ -61,9 +62,9 @@ export function Album({ fotos, nombre }: { fotos: FotoAlbum[]; nombre: string })
       {actual && abierta !== null && (
         <div className="album-visor" role="dialog" aria-label="Foto" onClick={() => setAbierta(null)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={actual.src} alt={actual.pie ?? actual.titulo} onClick={(e) => e.stopPropagation()} />
+          <img src={actual.src} alt={(actual.pie ?? actual.titulo).replace(/[*_~=]/g, "")} onClick={(e) => e.stopPropagation()} />
           <p>
-            Puerta {actual.dia} · {actual.pie ?? actual.titulo}
+            Puerta {actual.dia} · <EnLinea texto={actual.pie ?? actual.titulo} />
           </p>
           <div className="album-visor-botones" onClick={(e) => e.stopPropagation()}>
             <button disabled={abierta === 0} onClick={() => setAbierta(abierta - 1)} aria-label="Anterior">

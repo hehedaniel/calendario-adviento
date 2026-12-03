@@ -1040,3 +1040,13 @@ body::before {
 .panel-pegatinas button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 2px solid transparent; background: var(--p-campo); font-size: 1.25rem; padding: 0; }
 .panel-pegatinas button.marcada { border-color: var(--p-acento); }
 .panel-pegatinas input { width: 7rem; }
+
+/* ============ Formato de los textos ============ */
+.vista-bloques mark, .extras mark, .album mark { background: linear-gradient(transparent 45%, rgba(232, 207, 138, .75) 45%); color: inherit; padding: 0 .1em; }
+.texto-cita { margin: .8rem 0; padding: .3rem 0 .3rem 1rem; border-left: 3px solid var(--oro); font-style: italic; opacity: .92; }
+.texto-cita em { font-style: normal; }
+.panel-formato { display: grid; gap: .3rem; }
+.panel-formato-botones { display: flex; gap: .3rem; }
+.panel-formato-botones button { min-width: 2.2rem; height: 2.1rem; border: 1px solid var(--p-borde); border-radius: 8px; background: var(--p-campo); color: var(--p-texto); font: inherit; font-size: 1rem; }
+.panel-formato-botones mark { background: #f3d77a; color: inherit; padding: 0 .15em; }
+.panel-formato .panel-nota { margin: 0; font-size: .78rem; }

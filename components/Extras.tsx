@@ -5,6 +5,7 @@ import Link from "next/link";
 import { canjearVale } from "@/app/cartera-acciones";
 import type { Lugar } from "@/lib/tipos";
 import { leerVistas } from "./vistas";
+import { EnLinea, TextoConFormato } from "./Formato";
 
 export interface ExtraDia {
   dia: number;
@@ -98,7 +99,7 @@ export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[
             <div key={v.clave} className={`bloque bloque-vale cartera-vale ${usado ? "usado" : ""}`}>
               <span className="vale-etq">Vale por</span>
               <span className="vale-texto">{v.texto}</span>
-              {v.detalle && <span className="vale-detalle">{v.detalle}</span>}
+              {v.detalle && <span className="vale-detalle"><EnLinea texto={v.detalle} /></span>}
               <span className="cartera-dia">Puerta {v.dia}</span>
               {usado ? (
                 <span className="cartera-sello">Canjeado el {fecha(usado)}</span>
@@ -301,7 +302,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
               <strong>
                 {sel.dia} · {sel.lugar.nombre}
               </strong>
-              {sel.lugar.nota && <p>{sel.lugar.nota}</p>}
+              {sel.lugar.nota && <TextoConFormato texto={sel.lugar.nota} />}
             </div>
           ) : (
             <p className="reto-ayuda">Toca una chincheta para ver qué pasó allí</p>

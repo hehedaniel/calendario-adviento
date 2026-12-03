@@ -307,6 +307,67 @@ export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; in
   );
 }
 
+/* ---------- Texto con botones de formato ---------- */
+const BOTONES_FORMATO: { etq: React.ReactNode; titulo: string; marca: string; linea?: boolean }[] = [
+  { etq: <b>N</b>, titulo: "Negrita", marca: "**" },
+  { etq: <i>C</i>, titulo: "Cursiva", marca: "*" },
+  { etq: <s>T</s>, titulo: "Tachado", marca: "~~" },
+  { etq: <mark>R</mark>, titulo: "Resaltado", marca: "==" },
+  { etq: "❝", titulo: "Cita (trozo de canción)", marca: "> ", linea: true },
+];
+
+function AreaFormato({ valor, onChange, rows, placeholder }: { valor: string; onChange: (v: string) => void; rows: number; placeholder?: string }) {
+  const area = useRef<HTMLTextAreaElement>(null);
+  const aplicar = (marca: string, linea?: boolean) => {
+    const el = area.current;
+    if (!el) return;
+    const { selectionStart: a, selectionEnd: z } = el;
+    let nuevo: string;
+    let selA: number;
+    let selZ: number;
+    if (linea) {
+      // Pone (o quita) "> " al principio de cada línea seleccionada.
+      const ini = valor.lastIndexOf("\n", a - 1) + 1;
+      const bloque = valor.slice(ini, z);
+      const lineas = bloque.split("\n");
+      const quitar = lineas.every((l) => l.startsWith(marca));
+      const cambiado = lineas.map((l) => (quitar ? l.slice(marca.length) : marca + l)).join("\n");
+      nuevo = valor.slice(0, ini) + cambiado + valor.slice(z);
+      selA = ini;
+      selZ = ini + cambiado.length;
+    } else {
+      const sel = valor.slice(a, z) || "texto";
+      const yaEsta = valor.slice(a - marca.length, a) === marca && valor.slice(z, z + marca.length) === marca;
+      if (yaEsta) {
+        nuevo = valor.slice(0, a - marca.length) + sel + valor.slice(z + marca.length);
+        selA = a - marca.length;
+      } else {
+        nuevo = valor.slice(0, a) + marca + sel + marca + valor.slice(z);
+        selA = a + marca.length;
+      }
+      selZ = selA + sel.length;
+    }
+    onChange(nuevo);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(selA, selZ);
+    });
+  };
+  return (
+    <div className="panel-formato">
+      <div className="panel-formato-botones">
+        {BOTONES_FORMATO.map((f) => (
+          <button key={f.titulo} type="button" title={f.titulo} aria-label={f.titulo} onMouseDown={(e) => e.preventDefault()} onClick={() => aplicar(f.marca, f.linea)}>
+            {f.etq}
+          </button>
+        ))}
+      </div>
+      <textarea ref={area} rows={rows} placeholder={placeholder} value={valor} onChange={(e) => onChange(e.target.value)} />
+      <small className="panel-nota">Selecciona un trozo y toca un botón. También puedes escribir **negrita**, *cursiva*, ~~tachado~~, ==resaltado== y empezar una línea con &gt; para una cita.</small>
+    </div>
+  );
+}
+
 function SelectorArchivo({ valor, opciones, onChange, vacio = "— elige un archivo —" }: { valor?: string; opciones: Archivo[]; onChange: (v: string) => void; vacio?: string }) {
   return (
     <select value={valor ?? ""} onChange={(e) => onChange(e.target.value)}>
@@ -373,7 +434,7 @@ function CamposBloque({
     case "carta":
       return (
         <>
-          <textarea rows={8} placeholder="Escribe la carta. Deja una línea en blanco entre párrafos." value={b.texto} onChange={(e) => onChange({ ...b, texto: e.target.value })} />
+          <AreaFormato rows={8} placeholder="Escribe la carta. Deja una línea en blanco entre párrafos." valor={b.texto} onChange={(v) => onChange({ ...b, texto: v })} />
           <input placeholder="Firma (opcional)" value={b.firma ?? ""} onChange={(e) => onChange({ ...b, firma: e.target.value })} />
         </>
       );
@@ -404,11 +465,11 @@ function CamposBloque({
       return (
         <>
           <input placeholder="Enlace de Spotify o YouTube" value={b.url} onChange={(e) => onChange({ ...b, url: e.target.value })} />
-          <textarea rows={3} placeholder="Por qué esta canción (opcional)" value={b.texto ?? ""} onChange={(e) => onChange({ ...b, texto: e.target.value })} />
+          <AreaFormato rows={5} placeholder={"Por qué esta canción (opcional)\n\n> Un trozo de la letra"} valor={b.texto ?? ""} onChange={(v) => onChange({ ...b, texto: v })} />
         </>
       );
     case "texto":
-      return <textarea rows={3} value={b.texto} onChange={(e) => onChange({ ...b, texto: e.target.value })} />;
+      return <AreaFormato rows={3} valor={b.texto} onChange={(v) => onChange({ ...b, texto: v })} />;
   }
 }
 
