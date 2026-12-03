@@ -10,6 +10,8 @@ import { ANIO, NOMBRE, ZONA } from "@/lib/config";
 import { albumDisponible, aperturaPuerta, ahora, estadoPuerta, finCalendario } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
 import { leerExtras } from "@/lib/extras";
+import { listarAperturas } from "@/lib/registro";
+import { fechaRacha } from "@/components/vistas";
 import type { PuertaResumen } from "@/lib/tipos";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +22,15 @@ const ORDEN = [7, 15, 2, 21, 11, 4, 18, 9, 24, 13, 1, 20, 6, 16, 10, 23, 3, 12, 
 export default async function Inicio() {
   if (!(await haySesion())) return <PantallaPin />;
 
-  const [ajustes, secreta, extras] = await Promise.all([leerAjustes(), secretaDesbloqueada(), leerExtras(false).catch(() => [])]);
+  const [ajustes, secreta, extras, aperturas] = await Promise.all([
+    leerAjustes(),
+    secretaDesbloqueada(),
+    leerExtras(false).catch(() => []),
+    listarAperturas().catch(() => []),
+  ]);
+  // Días en que ella abrió alguna puerta según el servidor, para que la racha cuente desde el principio
+  // y no solo desde que este móvil empezó a apuntarlo.
+  const diasRacha = [...new Set(aperturas.filter((a) => a.quien === "ella" && a.dia >= 1 && a.dia <= 24).map((a) => fechaRacha(a.t)))];
   const t = ahora();
   const terminado = t >= finCalendario();
   const puertas: PuertaResumen[] = ORDEN.map((dia) => ({
@@ -43,7 +53,7 @@ export default async function Inicio() {
       conLugar={extras.filter((e) => e.lugar).map((e) => e.dia)}
       rincon={
         <>
-          <Racha ahora={t} anio={ANIO} />
+          <Racha ahora={t} anio={ANIO} diasServidor={diasRacha} />
           {/* La puerta secreta solo existe en la página cuando está desbloqueada */}
           {secreta && <EnlaceSecreto />}
           {albumDisponible(t) && (

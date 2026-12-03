@@ -24,10 +24,10 @@ const broncaVariosDias = (n: number) =>
 type Estado = { tipo: "racha"; dias: number; hoyHecho: boolean } | { tipo: "bronca"; texto: string } | null;
 
 /**
- * "Llevas N días seguidos abriendo puertas 🔥", contando en este móvil.
+ * "Llevas N días seguidos abriendo puertas 🔥": junta lo que guarda el servidor con lo de este móvil.
  * Si se salta un día, bronca graciosa hasta que abra la de hoy.
  */
-export function Racha({ ahora, anio }: { ahora: number; anio: number }) {
+export function Racha({ ahora, anio, diasServidor = [] }: { ahora: number; anio: number; diasServidor?: string[] }) {
   const [estado, setEstado] = useState<Estado>(null);
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function Racha({ ahora, anio }: { ahora: number; anio: number }) {
     const inicio = `${anio}-12-01`;
     const fin = `${anio}-12-24`;
     if (hoy < inicio || hoy > fin) return setEstado(null);
-    const dias = new Set(leerDiasRacha());
+    const dias = new Set([...diasServidor, ...leerDiasRacha()]);
     if (!dias.size) return setEstado(null);
 
     const ayer = menos(hoy, 1);
@@ -54,7 +54,7 @@ export function Racha({ ahora, anio }: { ahora: number; anio: number }) {
       desde = menos(desde, 1);
     }
     setEstado({ tipo: "racha", dias: n, hoyHecho });
-  }, [ahora, anio]);
+  }, [ahora, anio, diasServidor]);
 
   if (!estado) return null;
   if (estado.tipo === "bronca") return <p className="racha racha-bronca">{estado.texto}</p>;
