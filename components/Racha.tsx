@@ -36,7 +36,7 @@ export function Racha({ ahora, anio, diasServidor = [] }: { ahora: number; anio:
     const fin = `${anio}-12-24`;
     if (hoy < inicio || hoy > fin) return setEstado(null);
     const dias = new Set([...diasServidor, ...leerDiasRacha()]);
-    if (!dias.size) return setEstado(null);
+    if (!dias.size) return setEstado({ tipo: "racha", dias: 0, hoyHecho: false });
 
     const ayer = menos(hoy, 1);
     const hoyHecho = dias.has(hoy);
@@ -59,8 +59,6 @@ export function Racha({ ahora, anio, diasServidor = [] }: { ahora: number; anio:
   if (!estado) return null;
   if (estado.tipo === "bronca") return <p className="racha racha-bronca">{estado.texto}</p>;
   const { dias, hoyHecho } = estado;
-  let texto: string;
-  if (dias === 1) texto = hoyHecho ? "Primer día de racha 🔥 ¡Mañana a por el segundo!" : "Ayer empezaste racha 🔥 ¡No la rompas hoy!";
-  else texto = `Llevas ${dias} días seguidos abriendo puertas 🔥${hoyHecho ? "" : " ¡Hoy toca seguir!"}`;
+  const texto = hoyHecho ? `Racha de ${dias} ${dias === 1 ? "día" : "días"} 🔥` : "Activa tu racha abriendo la puerta 🔥";
   return <p className={`racha ${dias >= 7 ? "racha-larga" : ""}`}>{texto}</p>;
 }
