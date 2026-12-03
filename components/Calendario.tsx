@@ -110,7 +110,10 @@ export function Calendario({
     try {
       sessionStorage.setItem(`sobre-abierto${base}`, "1");
     } catch {}
-    setTimeout(() => setSobre("fuera"), 3000);
+    setTimeout(() => {
+      setSobre("fuera");
+      window.dispatchEvent(new Event("sobre-fuera"));
+    }, 3000);
   }
 
   function avisar(dia: number, texto: string, nivel = 1, favorita = false) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PortadaFria } from "./PortadaFria";
 import { fechaRacha, leerDiasRacha } from "./vistas";
 
 const DIA = 86_400_000;
@@ -82,6 +83,7 @@ export function Racha({ ahora, anio, diasServidor = [] }: { ahora: number; anio:
   const premio = hoyHecho ? frasePremio(dias) : fria ? "La racha está fría, ¡actívala abriendo la puerta de hoy!" : null;
   return (
     <>
+      {fria && <PortadaFria dias={dias} />}
       <p className={`racha ${fria ? "racha-fria" : dias >= 7 ? "racha-larga" : ""}`}>{texto}</p>
       {premio && <p className="racha-premio">{premio}</p>}
     </>
