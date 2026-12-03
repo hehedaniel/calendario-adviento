@@ -21,6 +21,20 @@ const BRONCAS_UN_DIA = [
 const broncaVariosDias = (n: number) =>
   `¿${n} días sin pasarte por aquí? 😾 Esto no se le hace a un calendario. Racha a cero, a empezar de nuevo.`;
 
+/** Frase de ánimo que sale debajo, según los días de racha. */
+function frasePremio(n: number): string | null {
+  if (n >= 24) return "¡Racha perfecta! Has abierto todas 💖";
+  if (n >= 21) return "Ya casi está… no la rompas ahora 😬";
+  if (n >= 18) return "Leyenda de la Navidad 👑";
+  if (n >= 13) return "Ya no hay quien te pare ❄";
+  if (n === 12) return "¡Ya llevas la mitad! 🎉";
+  if (n >= 8) return "El calendario empieza a echarte de menos si no vienes 🥺";
+  if (n === 7) return "¡Una semana entera! Eres una máquina 🏆";
+  if (n >= 4) return "Esto ya va en serio 😏";
+  if (n >= 2) return "Buen comienzo, sigue así ✨";
+  return null;
+}
+
 type Estado = { tipo: "racha"; dias: number; hoyHecho: boolean } | { tipo: "bronca"; texto: string } | null;
 
 /**
@@ -60,5 +74,11 @@ export function Racha({ ahora, anio, diasServidor = [] }: { ahora: number; anio:
   if (estado.tipo === "bronca") return <p className="racha racha-bronca">{estado.texto}</p>;
   const { dias, hoyHecho } = estado;
   const texto = hoyHecho ? `Racha de ${dias} ${dias === 1 ? "día" : "días"} 🔥` : "Activa tu racha abriendo la puerta 🔥";
-  return <p className={`racha ${dias >= 7 ? "racha-larga" : ""}`}>{texto}</p>;
+  const premio = hoyHecho ? frasePremio(dias) : null;
+  return (
+    <>
+      <p className={`racha ${dias >= 7 ? "racha-larga" : ""}`}>{texto}</p>
+      {premio && <p className="racha-premio">{premio}</p>}
+    </>
+  );
 }
