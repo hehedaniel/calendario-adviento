@@ -73,11 +73,16 @@ export function Racha({ ahora, anio, diasServidor = [] }: { ahora: number; anio:
   if (!estado) return null;
   if (estado.tipo === "bronca") return <p className="racha racha-bronca">{estado.texto}</p>;
   const { dias, hoyHecho } = estado;
-  const texto = hoyHecho ? `Racha de ${dias} ${dias === 1 ? "día" : "días"} 🔥` : "Activa tu racha abriendo la puerta 🔥";
-  const premio = hoyHecho ? frasePremio(dias) : null;
+  const fria = !hoyHecho && dias > 0;
+  const texto = hoyHecho
+    ? `Racha de ${dias} ${dias === 1 ? "día" : "días"} 🔥`
+    : fria
+      ? `Racha de ${dias} ${dias === 1 ? "día" : "días"} enfriada… ❄`
+      : "Activa tu racha abriendo la puerta 🔥";
+  const premio = hoyHecho ? frasePremio(dias) : fria ? "La racha está fría, ¡actívala abriendo la puerta de hoy!" : null;
   return (
     <>
-      <p className={`racha ${dias >= 7 ? "racha-larga" : ""}`}>{texto}</p>
+      <p className={`racha ${fria ? "racha-fria" : dias >= 7 ? "racha-larga" : ""}`}>{texto}</p>
       {premio && <p className="racha-premio">{premio}</p>}
     </>
   );

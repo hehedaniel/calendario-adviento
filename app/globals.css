@@ -886,6 +886,7 @@ html[data-tema="bosque"] { background: #0a1d13; }
 .nieve-toque { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
 .racha { margin: 0.55rem auto 0; display: inline-block; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.85rem; background: rgba(255, 170, 60, 0.16); border: 1px solid rgba(255, 190, 90, 0.45); color: var(--oro-claro); }
 .racha-premio { margin: 0.3rem auto 0; font-size: 0.78rem; opacity: 0.85; color: var(--oro-claro); }
+.racha-fria { background: rgba(120, 190, 255, 0.14); border-color: rgba(150, 205, 255, 0.5); color: #cfe8ff; }
 .racha-larga { animation: racha-latido 2.4s ease-in-out infinite; }
 .racha-bronca { background: rgba(255, 90, 90, 0.16); border-color: rgba(255, 130, 130, 0.5); color: inherit; max-width: 34ch; border-radius: 14px; line-height: 1.35; animation: racha-enfado 0.5s ease 2; }
 @keyframes racha-latido { 50% { box-shadow: 0 0 14px rgba(255, 170, 60, 0.55); } }
