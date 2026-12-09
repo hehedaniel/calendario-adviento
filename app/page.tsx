@@ -10,7 +10,8 @@ import { ANIO, NOMBRE, ZONA } from "@/lib/config";
 import { albumDisponible, aperturaPuerta, ahora, estadoPuerta, finCalendario } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
 import { leerExtras } from "@/lib/extras";
-import { listarAperturas } from "@/lib/registro";
+import { contestacionesPara, listarAperturas } from "@/lib/registro";
+import { esAdmin } from "@/lib/admin";
 import { fechaRacha } from "@/components/vistas";
 import type { PuertaResumen } from "@/lib/tipos";
 
@@ -22,11 +23,14 @@ const ORDEN = [7, 15, 2, 21, 11, 4, 18, 9, 24, 13, 1, 20, 6, 16, 10, 23, 3, 12, 
 export default async function Inicio() {
   if (!(await haySesion())) return <PantallaPin />;
 
-  const [ajustes, secreta, extras, aperturas] = await Promise.all([
+  const [ajustes, secreta, extras, aperturas, contestaciones] = await Promise.all([
     leerAjustes(),
     secretaDesbloqueada(),
     leerExtras(false).catch(() => []),
     listarAperturas().catch(() => []),
+    esAdmin()
+      .then((admin) => contestacionesPara(admin ? "tu" : "ella"))
+      .catch(() => []),
   ]);
   // Días en que ella abrió alguna puerta según el servidor, para que la racha cuente desde el principio
   // y no solo desde que este móvil empezó a apuntarlo.
@@ -51,6 +55,7 @@ export default async function Inicio() {
       zona={ZONA}
       conVale={extras.filter((e) => e.vales.length).map((e) => e.dia)}
       conLugar={extras.filter((e) => e.lugar).map((e) => e.dia)}
+      contestaciones={contestaciones.filter((c) => c.dia === 25 ? secreta : estadoPuerta(c.dia, t) === "abierta")}
       rincon={
         <>
           <Racha ahora={t} anio={ANIO} diasServidor={diasRacha} />

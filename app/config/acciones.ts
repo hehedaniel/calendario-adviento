@@ -66,3 +66,19 @@ export async function borrarIntentosAccion() {
   revalidatePath("/config");
   return { ok: true };
 }
+
+export async function contestarAccion(id: string, texto: string) {
+  await soloAdmin();
+  const { ID_RESPUESTA, contestar } = await import("@/lib/registro");
+  const { ahora } = await import("@/lib/fechas");
+  if (!ID_RESPUESTA.test(String(id))) return { ok: false };
+  const limpio = String(texto ?? "").trim().slice(0, 1000);
+  try {
+    await contestar(id, limpio, ahora());
+  } catch (e) {
+    console.error("No se pudo guardar la contestación", e);
+    return { ok: false };
+  }
+  revalidatePath("/config");
+  return { ok: true, texto: limpio };
+}

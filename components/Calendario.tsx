@@ -9,6 +9,7 @@ import { Luces } from "./Luces";
 import { ControlesNieve } from "./Nieve";
 import { SelectorTema } from "./SelectorTema";
 import { borrarVistas, leerVistas } from "./vistas";
+import { leerLeidas } from "./vistas-contestaciones";
 import { reiniciarRetosDemo } from "@/app/reto-acciones";
 import { apuntarIntento } from "@/app/intentos-acciones";
 import { diaDe, duracionBaneo, guardarExpediente, intentar, leerExpediente, puertaMasAcosada, type Expediente } from "./travesuras";
@@ -30,6 +31,7 @@ export function Calendario({
   reiniciable = false,
   conVale = [],
   conLugar = [],
+  contestaciones = [],
   zona = "Europe/Madrid",
   rincon,
   pie,
@@ -52,6 +54,8 @@ export function Calendario({
   /** Puertas ya disponibles que traen un vale o un sitio del mapa: los botones salen al abrir una. */
   conVale?: number[];
   conLugar?: number[];
+  /** Lo que le has contestado a sus notitas (dia 25 = puerta secreta): sale un 💌 hasta que lo lea en la puerta. */
+  contestaciones?: { dia: number; clave: string }[];
   /** Zona horaria del calendario: a medianoche de aquí se perdonan los intentos de abrir antes de tiempo. */
   zona?: string;
 }) {
@@ -63,12 +67,14 @@ export function Calendario({
   const [aviso, setAviso] = useState<{ dia: number; texto: string; nivel: number; favorita?: boolean; n: number } | null>(null);
   const [expediente, setExpediente] = useState<Expediente | null>(null);
   const [resaltada, setResaltada] = useState<number | null>(null);
+  const [leidas, setLeidas] = useState<string[] | null>(null);
   const temporizadorAviso = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refrescado = useRef(false);
 
   useEffect(() => {
     setVistas(leerVistas(base));
     setExpediente(leerExpediente(base, ahoraServidor, zona));
+    setLeidas(leerLeidas(base));
     try {
       if (sessionStorage.getItem(`sobre-abierto${base}`)) setSobre("fuera");
     } catch {}
@@ -174,6 +180,12 @@ export function Calendario({
     window.scrollTo({ top: 0 });
   }
 
+  // Puertas con una contestación tuya que aún no ha leído en este aparato.
+  const conCarta = useMemo(
+    () => (leidas ? [...new Set(contestaciones.filter((c) => !leidas.includes(c.clave)).map((c) => c.dia))].sort((a, b) => a - b) : []),
+    [contestaciones, leidas],
+  );
+
   const todasVistas = puertas.every((p) => vistas.includes(p.dia));
 
   // La que toca abrir ahora: la primera ya disponible que aún no se ha abierto en este móvil.
@@ -232,6 +244,18 @@ export function Calendario({
           <h1>Calendario de adviento</h1>
           <p className="cabecera-estado" aria-live="polite">{cabecera}</p>
           {rincon}
+          {conCarta.length > 0 && (
+            <p className="aviso-contestacion">
+              <Link href={conCarta[0] === 25 ? `${base}/secreta#contestacion` : `${base}/puerta/${conCarta[0]}#contestacion`}>
+                💌 Te he contestado{" "}
+                {conCarta.length === 1
+                  ? conCarta[0] === 25
+                    ? "en la puerta secreta"
+                    : `en la puerta ${conCarta[0]}`
+                  : `en las puertas ${conCarta.map((d) => (d === 25 ? "secreta" : d)).join(", ").replace(/, ([^,]*)$/, " y $1")}`}
+              </Link>
+            </p>
+          )}
         </header>
 
         {luces && <Luces />}
@@ -260,6 +284,7 @@ export function Calendario({
                   <span className="puerta-num">{p.dia}</span>
                   {!p.abierta && <span className="puerta-candado" aria-hidden>🔒</span>}
                   {p.dia === toca && <span className="puerta-reflejo" aria-hidden />}
+                  {conCarta.includes(p.dia) && <span className="puerta-carta" aria-label="Tienes contestación">💌</span>}
                   {p.dia === hoy ? <span className="puerta-hoy">hoy</span> : p.dia === toca && <span className="puerta-hoy">ábreme</span>}
                   <span className="puerta-pomo" aria-hidden />
                 </span>

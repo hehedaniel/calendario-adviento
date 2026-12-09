@@ -2,7 +2,8 @@ import { soloAdmin } from "@/lib/admin";
 import { ZONA } from "@/lib/config";
 import { horaBonita } from "@/lib/intentos";
 import { NOMBRE_DISPOSITIVO } from "@/lib/intentos";
-import { listarAperturas, listarRespuestas, listarVisitas } from "@/lib/registro";
+import { leerContestaciones, listarAperturas, listarRespuestas, listarVisitas } from "@/lib/registro";
+import { ContestarNotita } from "./ContestarNotita";
 
 const nombre = (dia: number) => (dia === 25 ? "✦" : String(dia));
 
@@ -17,10 +18,11 @@ const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${St
 /** Cuándo abre cada puerta y lo que te responde. Solo para ti. */
 export async function PanelRegistro() {
   await soloAdmin();
-  const [aperturas, respuestas, todasVisitas] = await Promise.all([
+  const [aperturas, respuestas, todasVisitas, contestaciones] = await Promise.all([
     listarAperturas().catch(() => []),
     listarRespuestas().catch(() => []),
     listarVisitas().catch(() => []),
+    leerContestaciones().catch(() => new Map<string, { texto: string }>()),
   ]);
   const visitas = todasVisitas.filter((v) => v.quien === "ella");
   const entradas = visitas.filter((v) => v.dia === 0).length;
@@ -83,13 +85,16 @@ export async function PanelRegistro() {
 
       <section className="panel-caja">
         <h2>💌 Lo que te responde</h2>
-        <p className="panel-nota">Las reacciones y notitas que te deja al final de cada puerta.</p>
+        <p className="panel-nota">
+          Las reacciones y notitas que te deja al final de cada puerta. Si le contestas, lo verá en esa puerta y en el calendario le saldrá un
+          💌 en ella hasta que lo lea.
+        </p>
         {deElla.length === 0 ? (
           <p>Nada todavía.</p>
         ) : (
           <ul className="panel-respuestas">
             {deElla.map((r) => (
-              <li key={`${r.t}-${r.dia}`}>
+              <li key={r.id}>
                 <span className="panel-respuesta-meta">
                   Puerta {nombre(r.dia)} · {horaBonita(r.t)}
                 </span>
@@ -97,6 +102,7 @@ export async function PanelRegistro() {
                   {r.reaccion && <span className="panel-respuesta-emoji">{r.reaccion}</span>}
                   {r.nota}
                 </span>
+                <ContestarNotita id={r.id} inicial={contestaciones.get(r.id)?.texto ?? ""} />
               </li>
             ))}
           </ul>

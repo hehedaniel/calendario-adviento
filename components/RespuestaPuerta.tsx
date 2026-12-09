@@ -1,13 +1,73 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { responderPuerta } from "@/app/registro-acciones";
+import type { MensajeHilo } from "@/lib/registro";
+import { leerLeidas, marcarLeidas } from "./vistas-contestaciones";
 
 const REACCIONES = ["❤️", "😂", "🥹", "😍", "😭", "🔥"];
 const clave = (dia: number) => `respondida-${dia}`;
 
 /** Al final de cada puerta: una reacción y, si quiere, una notita que te llega a ti. */
-export function RespuestaPuerta({ dia }: { dia: number }) {
+export function RespuestaPuerta({ dia, hilo = [] }: { dia: number; hilo?: MensajeHilo[] }) {
+  return (
+    <>
+      {hilo.length > 0 && <Contestaciones hilo={hilo} />}
+      <FormularioRespuesta dia={dia} />
+    </>
+  );
+}
+
+/** Lo que le has contestado a sus notitas de esta puerta. Al verlo, deja de salir el 💌 en el calendario. */
+function Contestaciones({ hilo }: { hilo: MensajeHilo[] }) {
+  const [nuevas, setNuevas] = useState<string[]>([]);
+  const [visible, setVisible] = useState(false);
+  const caja = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const leidas = leerLeidas();
+    setNuevas(hilo.filter((m) => !leidas.includes(m.clave)).map((m) => m.clave));
+  }, [hilo]);
+
+  // Mientras la animación de abrir la puerta la tapa, no cuenta como leída.
+  useEffect(() => {
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const mirar = setInterval(() => {
+      if (!caja.current || caja.current.closest(".revelado-oculto")) return;
+      clearInterval(mirar);
+      setVisible(true);
+      marcarLeidas(hilo.map((m) => m.clave));
+      if (location.hash === "#contestacion")
+        espera = setTimeout(() => caja.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 900);
+    }, 400);
+    return () => {
+      clearInterval(mirar);
+      clearTimeout(espera);
+    };
+  }, [hilo]);
+
+  return (
+    <section className={`contestaciones ${visible ? "visible" : ""}`} id="contestacion" ref={caja}>
+      <p className="respuesta-titulo">💌 {hilo.length === 1 ? "Te he contestado" : "Te he contestado a tus notitas"}</p>
+      {hilo.map((m) => (
+        <div key={m.clave} className={`contestacion ${nuevas.includes(m.clave) ? "nueva" : ""}`}>
+          {(m.nota || m.reaccion) && (
+            <p className="contestacion-suya">
+              <span className="contestacion-quien">Tú</span>
+              {m.reaccion} {m.nota && `«${m.nota}»`}
+            </p>
+          )}
+          <p className="contestacion-mia">
+            {m.texto}
+            {nuevas.includes(m.clave) && <span className="contestacion-nueva">nueva</span>}
+          </p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function FormularioRespuesta({ dia }: { dia: number }) {
   const [reaccion, setReaccion] = useState<string | null>(null);
   const [nota, setNota] = useState("");
   const [enviada, setEnviada] = useState<string | null>(null);

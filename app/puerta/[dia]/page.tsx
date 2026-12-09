@@ -12,6 +12,7 @@ import { RespuestaPuerta } from "@/components/RespuestaPuerta";
 import { leerPuertaSiAbierta } from "@/lib/contenido";
 import { aperturaPuerta, ahora, esDiaValido, estadoPuerta } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
+import { hiloDePuerta } from "@/lib/registro";
 import { retoPublico, retoSuperado } from "@/lib/reto";
 
 export const dynamic = "force-dynamic";
@@ -55,11 +56,14 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
   if (puerta.reto && !(await retoSuperado(dia, false))) {
     return <VistaPuerta dia={dia} puerta={{ titulo: "", bloques: [] }} reto={retoPublico(puerta.reto)} ajustes={await leerAjustes()} />;
   }
-  const secreta = await leerEstadoSecreta();
+  const [secreta, hilo] = await Promise.all([
+    leerEstadoSecreta(),
+    esAdmin().then((admin) => hiloDePuerta(dia, admin ? "tu" : "ella")).catch(() => []),
+  ]);
   const pie = (
     <>
       {secreta.desbloqueada && secreta.pista?.dia === dia && <PistaSecreta texto={secreta.pista.texto} />}
-      <RespuestaPuerta dia={dia} />
+      <RespuestaPuerta dia={dia} hilo={hilo} />
     </>
   );
   return <VistaPuerta dia={dia} puerta={puerta} ajustes={await leerAjustes()} pie={pie} />;

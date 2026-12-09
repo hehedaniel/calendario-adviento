@@ -191,9 +191,9 @@ Cada vez que toca una puerta que aún no toca, o entra a mano en `/puerta/N` ant
 
 - **🎁 Cuándo abre cada puerta:** la primera vez que abre cada una, con la hora, y a qué hora suele abrirlas. Telegram: "🎁 Ha abierto la puerta 5 (3 dic, 08:42, desde un iPhone)".
 - **👋 Cuándo entra:** cada vez que entra al calendario y cada vez que vuelve a mirar una puerta que ya había abierto. Sin límite: cada vez, un Telegram.
-- **💌 Lo que te responde:** al final de cada puerta (y de la secreta) puede dejarte una reacción (❤️ 😂 🥹 😍 😭 🔥) y una notita. Te llega por Telegram al momento.
+- **💌 Lo que te responde:** al final de cada puerta (y de la secreta) puede dejarte una reacción (❤️ 😂 🥹 😍 😭 🔥) y una notita. Te llega por Telegram al momento. Desde el panel puedes **contestar** a cada notita (y cambiar o quitar la contestación): ella la ve al final de esa puerta, y mientras no la haya leído le sale un 💌 en la puerta y un aviso arriba del calendario.
 
-Como con los intentos, lo que haga un aparato con tu sesión de `/config` abierta se marca como tuyo y no cuenta ni manda Telegram. Todo se guarda en el almacén privado (`aperturas/`, `visitas/`, `respuestas/`).
+Como con los intentos, lo que haga un aparato con tu sesión de `/config` abierta se marca como tuyo y no cuenta ni manda Telegram. Todo se guarda en el almacén privado (`aperturas/`, `visitas/`, `respuestas/`, `contestaciones/`).
 
 ### Pista de la puerta secreta
 
