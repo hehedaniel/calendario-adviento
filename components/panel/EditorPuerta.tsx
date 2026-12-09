@@ -102,12 +102,14 @@ export function EditorPuerta({
   archivos,
   nube,
   pegatinasOtras = [],
+  abierta = false,
 }: {
   dia: number;
   inicial: Puerta;
   archivos: Archivo[];
   nube: boolean;
   pegatinasOtras?: PegatinaOtra[];
+  abierta?: boolean;
 }) {
   const router = useRouter();
   const [p, setP] = useState<Puerta>(inicial);
@@ -258,7 +260,7 @@ export function EditorPuerta({
 
       <EditorReto reto={p.reto} cambiar={(reto) => cambiar({ ...p, reto })} imagenes={de("imagen")} dia={dia} />
 
-      {dia !== DIA_SECRETO && <EditorExtras p={p} dia={dia} cambiar={cambiar} otras={pegatinasOtras} />}
+      {dia !== DIA_SECRETO && <EditorExtras p={p} dia={dia} cambiar={cambiar} otras={pegatinasOtras} abierta={abierta} />}
 
       <section className="panel-caja">
         <h2>Archivos de esta puerta</h2>
@@ -628,7 +630,19 @@ function leerCoordenadas(s: string): { lat: number; lon: number } | null {
 /** "2, 7 y 15" */
 const listaDias = (ds: number[]) => (ds.length > 1 ? `${ds.slice(0, -1).join(", ")} y ${ds[ds.length - 1]}` : `${ds[0]}`);
 
-function EditorExtras({ p, dia, cambiar, otras }: { p: Puerta; dia: number; cambiar: (p: Puerta) => void; otras: PegatinaOtra[] }) {
+function EditorExtras({
+  p,
+  dia,
+  cambiar,
+  otras,
+  abierta,
+}: {
+  p: Puerta;
+  dia: number;
+  cambiar: (p: Puerta) => void;
+  otras: PegatinaOtra[];
+  abierta: boolean;
+}) {
   const [coords, setCoords] = useState(p.lugar ? `${p.lugar.lat}, ${p.lugar.lon}` : "");
   const lugar = p.lugar ?? { nombre: "", lat: NaN, lon: NaN };
   const ponerLugar = (l: Partial<NonNullable<Puerta["lugar"]>>) => {
@@ -645,11 +659,12 @@ function EditorExtras({ p, dia, cambiar, otras }: { p: Puerta; dia: number; camb
 
   // Cuántas veces sale cada pegatina en el álbum: las otras 23 puertas más la que se está editando.
   const actual = pegatinaDe(dia, p.pegatina);
+  const cuentaActual = abierta || !!p.pegatina?.trim(); // en una puerta futura, la de por defecto aún no cuenta
   const usos = new Map<string, PegatinaOtra[]>();
   for (const o of otras) usos.set(o.pegatina, [...(usos.get(o.pegatina) ?? []), o]);
   const propiasOtras = [...usos.keys()].filter((e) => !(PEGATINAS as readonly string[]).includes(e));
   const repetida = usos.get(actual) ?? [];
-  const sinUsar = PEGATINAS.filter((e) => e !== actual && !usos.has(e));
+  const sinUsar = PEGATINAS.filter((e) => !(e === actual && cuentaActual) && !usos.has(e));
 
   return (
     <section className="panel-caja">
@@ -659,13 +674,13 @@ function EditorExtras({ p, dia, cambiar, otras }: { p: Puerta; dia: number; camb
         <span>Pegatina para su álbum (si no eliges, sale {pegatinaDe(dia)})</span>
         <div className="panel-pegatinas">
           {[...PEGATINAS, ...propiasOtras].map((e) => {
-            const n = (usos.get(e)?.length ?? 0) + (actual === e ? 1 : 0);
+            const n = (usos.get(e)?.length ?? 0) + (actual === e && cuentaActual ? 1 : 0);
             return (
               <button
                 key={e}
                 className={`${actual === e ? "marcada" : ""} ${n === 0 ? "sin-usar" : ""}`}
                 onClick={() => cambiar({ ...p, pegatina: e })}
-                title={n === 0 ? "Aún no sale en ninguna puerta" : `Sale ${n} ${n === 1 ? "vez" : "veces"}`}
+                title={n === 0 ? "Aún no se la has puesto" : `Puesta ${n} ${n === 1 ? "vez" : "veces"}`}
               >
                 {e}
                 <span className="panel-pegatina-usos">{n === 0 ? "nueva" : `×${n}`}</span>
@@ -680,11 +695,12 @@ function EditorExtras({ p, dia, cambiar, otras }: { p: Puerta; dia: number; camb
           />
         </div>
         <small className="panel-nota">
-          El número es cuántas veces sale en su álbum contando las 24 puertas (las que no tienen una elegida llevan la de por defecto).
+          El número es cuántas veces se la has puesto: las que elegiste en cualquier puerta y, en las puertas ya abiertas, la de por
+          defecto si no elegiste ninguna. Las puertas futuras sin elegir no cuentan.
           {repetida.length > 0 && (
             <>
               {" "}
-              {actual} también sale en la puerta {listaDias(repetida.map((o) => o.dia))}
+              {actual} ya está en la puerta {listaDias(repetida.map((o) => o.dia))}
               {repetida.some((o) => o.porDefecto) && ` (por defecto en la ${listaDias(repetida.filter((o) => o.porDefecto).map((o) => o.dia))})`}.
             </>
           )}
