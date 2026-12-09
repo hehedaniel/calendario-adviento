@@ -89,7 +89,26 @@ const NUEVOS: { tipo: Bloque["tipo"]; etq: string; crear: () => Bloque }[] = [
 const mb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
 const urlArchivo = (dia: number, n: string) => `/config/media/${String(dia).padStart(2, "0")}/${encodeURIComponent(n)}`;
 
-export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; inicial: Puerta; archivos: Archivo[]; nube: boolean }) {
+/** Pegatina que lleva otra puerta en su álbum. */
+export interface PegatinaOtra {
+  dia: number;
+  pegatina: string;
+  porDefecto: boolean;
+}
+
+export function EditorPuerta({
+  dia,
+  inicial,
+  archivos,
+  nube,
+  pegatinasOtras = [],
+}: {
+  dia: number;
+  inicial: Puerta;
+  archivos: Archivo[];
+  nube: boolean;
+  pegatinasOtras?: PegatinaOtra[];
+}) {
   const router = useRouter();
   const [p, setP] = useState<Puerta>(inicial);
   const [cambios, setCambios] = useState(false);
@@ -239,7 +258,7 @@ export function EditorPuerta({ dia, inicial, archivos, nube }: { dia: number; in
 
       <EditorReto reto={p.reto} cambiar={(reto) => cambiar({ ...p, reto })} imagenes={de("imagen")} dia={dia} />
 
-      {dia !== DIA_SECRETO && <EditorExtras p={p} dia={dia} cambiar={cambiar} />}
+      {dia !== DIA_SECRETO && <EditorExtras p={p} dia={dia} cambiar={cambiar} otras={pegatinasOtras} />}
 
       <section className="panel-caja">
         <h2>Archivos de esta puerta</h2>
@@ -606,7 +625,10 @@ function leerCoordenadas(s: string): { lat: number; lon: number } | null {
   return Math.abs(lat) <= 85 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-function EditorExtras({ p, dia, cambiar }: { p: Puerta; dia: number; cambiar: (p: Puerta) => void }) {
+/** "2, 7 y 15" */
+const listaDias = (ds: number[]) => (ds.length > 1 ? `${ds.slice(0, -1).join(", ")} y ${ds[ds.length - 1]}` : `${ds[0]}`);
+
+function EditorExtras({ p, dia, cambiar, otras }: { p: Puerta; dia: number; cambiar: (p: Puerta) => void; otras: PegatinaOtra[] }) {
   const [coords, setCoords] = useState(p.lugar ? `${p.lugar.lat}, ${p.lugar.lon}` : "");
   const lugar = p.lugar ?? { nombre: "", lat: NaN, lon: NaN };
   const ponerLugar = (l: Partial<NonNullable<Puerta["lugar"]>>) => {
@@ -621,6 +643,14 @@ function EditorExtras({ p, dia, cambiar }: { p: Puerta; dia: number; cambiar: (p
   const coordsMal = coords.trim() !== "" && !leerCoordenadas(coords);
   const faltaAlgo = !!p.lugar && (!p.lugar.nombre.trim() || !Number.isFinite(p.lugar.lat));
 
+  // Cuántas veces sale cada pegatina en el álbum: las otras 23 puertas más la que se está editando.
+  const actual = pegatinaDe(dia, p.pegatina);
+  const usos = new Map<string, PegatinaOtra[]>();
+  for (const o of otras) usos.set(o.pegatina, [...(usos.get(o.pegatina) ?? []), o]);
+  const propiasOtras = [...usos.keys()].filter((e) => !(PEGATINAS as readonly string[]).includes(e));
+  const repetida = usos.get(actual) ?? [];
+  const sinUsar = PEGATINAS.filter((e) => e !== actual && !usos.has(e));
+
   return (
     <section className="panel-caja">
       <h2>⭐ Pegatina, mapa y pista</h2>
@@ -628,11 +658,20 @@ function EditorExtras({ p, dia, cambiar }: { p: Puerta; dia: number; cambiar: (p
       <div className="panel-campo">
         <span>Pegatina para su álbum (si no eliges, sale {pegatinaDe(dia)})</span>
         <div className="panel-pegatinas">
-          {PEGATINAS.map((e) => (
-            <button key={e} className={pegatinaDe(dia, p.pegatina) === e ? "marcada" : ""} onClick={() => cambiar({ ...p, pegatina: e })}>
-              {e}
-            </button>
-          ))}
+          {[...PEGATINAS, ...propiasOtras].map((e) => {
+            const n = (usos.get(e)?.length ?? 0) + (actual === e ? 1 : 0);
+            return (
+              <button
+                key={e}
+                className={`${actual === e ? "marcada" : ""} ${n === 0 ? "sin-usar" : ""}`}
+                onClick={() => cambiar({ ...p, pegatina: e })}
+                title={n === 0 ? "Aún no sale en ninguna puerta" : `Sale ${n} ${n === 1 ? "vez" : "veces"}`}
+              >
+                {e}
+                <span className="panel-pegatina-usos">{n === 0 ? "nueva" : `×${n}`}</span>
+              </button>
+            );
+          })}
           <input
             value={p.pegatina && !(PEGATINAS as readonly string[]).includes(p.pegatina) ? p.pegatina : ""}
             onChange={(e) => cambiar({ ...p, pegatina: e.target.value })}
@@ -640,6 +679,17 @@ function EditorExtras({ p, dia, cambiar }: { p: Puerta; dia: number; cambiar: (p
             aria-label="Otro emoji"
           />
         </div>
+        <small className="panel-nota">
+          El número es cuántas veces sale en su álbum contando las 24 puertas (las que no tienen una elegida llevan la de por defecto).
+          {repetida.length > 0 && (
+            <>
+              {" "}
+              {actual} también sale en la puerta {listaDias(repetida.map((o) => o.dia))}
+              {repetida.some((o) => o.porDefecto) && ` (por defecto en la ${listaDias(repetida.filter((o) => o.porDefecto).map((o) => o.dia))})`}.
+            </>
+          )}
+          {sinUsar.length > 0 && <> Sin usar todavía: {sinUsar.join(" ")}</>}
+        </small>
       </div>
 
       <div className="panel-campo">
