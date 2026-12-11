@@ -12,7 +12,7 @@ export default async function PaginaEditar({ params }: { params: Promise<{ dia: 
   const otrosDias = Array.from({ length: 24 }, (_, i) => i + 1).filter((d) => d !== dia);
   const [puerta, archivos, otras] = await Promise.all([
     leerPuertaCruda(dia),
-    listarArchivos(dia),
+    listarArchivos(dia, { fresco: true }),
     // Pegatinas ya puestas en las otras puertas: las elegidas a mano y, en las puertas ya abiertas,
     // también la de por defecto (es la que ella tiene en el álbum). Las futuras sin elegir no cuentan.
     Promise.all(

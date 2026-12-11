@@ -1,7 +1,8 @@
 import "server-only";
 import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { del, list, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
+import { listarNube, olvidarListado } from "./listado";
 import { usaNube } from "./admin";
 import { horaBonita } from "./intentos";
 import { telegram } from "./telegram";
@@ -15,8 +16,7 @@ export const claveVale = (dia: number, i: number) => `${String(dia).padStart(2, 
 
 async function nombres(): Promise<{ nombre: string; url?: string }[]> {
   if (usaNube()) {
-    const r = await list({ prefix: "canjes/", limit: 1000 });
-    return r.blobs.map((b) => ({ nombre: b.pathname.slice("canjes/".length), url: b.url }));
+    return (await listarNube("canjes/")).map((b) => ({ nombre: b.pathname.slice("canjes/".length), url: b.url }));
   }
   try {
     return (await readdir(LOCAL)).map((nombre) => ({ nombre }));
@@ -40,8 +40,10 @@ export async function canjear(dia: number, i: number, texto: string, t: number):
   const ya = (await listarCanjes())[clave];
   if (ya) return ya;
   const nombre = `${clave}_${t}`;
-  if (usaNube()) await put(`canjes/${nombre}`, "1", { access: "private", addRandomSuffix: false, contentType: "text/plain" });
-  else {
+  if (usaNube()) {
+    await put(`canjes/${nombre}`, "1", { access: "private", addRandomSuffix: false, contentType: "text/plain" });
+    olvidarListado("canjes/");
+  } else {
     await mkdir(LOCAL, { recursive: true });
     await writeFile(path.join(/*turbopackIgnore: true*/ LOCAL, nombre), "1");
   }
@@ -53,7 +55,10 @@ export async function canjear(dia: number, i: number, texto: string, t: number):
 export async function devolverCanje(clave: string): Promise<void> {
   for (const n of await nombres()) {
     if (!n.nombre.startsWith(`${clave}_`)) continue;
-    if (usaNube()) await del(n.url ?? `canjes/${n.nombre}`);
+    if (usaNube()) {
+      await del(n.url ?? `canjes/${n.nombre}`);
+      olvidarListado("canjes/");
+    }
     else await unlink(path.join(/*turbopackIgnore: true*/ LOCAL, n.nombre)).catch(() => {});
   }
 }

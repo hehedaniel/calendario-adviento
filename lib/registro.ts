@@ -2,7 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { del, get, list, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
+import { leerTextoCacheado, listarNube, olvidarListado } from "./listado";
 import { usaNube } from "./admin";
 import { DISPOSITIVOS, NOMBRE_DISPOSITIVO, horaBonita, type Dispositivo, type Quien } from "./intentos";
 import { telegram } from "./telegram";
@@ -23,6 +24,7 @@ const nombrePuerta = (dia: number) => (dia === 25 ? "la puerta secreta ✦" : `l
 async function guardar(carpeta: string, nombre: string, contenido: string) {
   if (usaNube()) {
     await put(`${carpeta}/${nombre}`, contenido, { access: "private", addRandomSuffix: false, contentType: "text/plain" });
+    olvidarListado(`${carpeta}/`);
     return;
   }
   await mkdir(LOCAL(carpeta), { recursive: true });
@@ -32,13 +34,7 @@ async function guardar(carpeta: string, nombre: string, contenido: string) {
 async function listar(carpeta: string): Promise<string[]> {
   const res: string[] = [];
   if (usaNube()) {
-    let cursor: string | undefined;
-    do {
-      const r = await list({ prefix: `${carpeta}/`, cursor, limit: 1000 });
-      res.push(...r.blobs.map((b) => b.pathname.slice(carpeta.length + 1)));
-      cursor = r.hasMore ? r.cursor : undefined;
-    } while (cursor);
-    return res;
+    return (await listarNube(`${carpeta}/`)).map((b) => b.pathname.slice(carpeta.length + 1));
   }
   try {
     res.push(...(await readdir(LOCAL(carpeta))));
@@ -47,16 +43,17 @@ async function listar(carpeta: string): Promise<string[]> {
 }
 
 async function borrar(carpeta: string, nombre: string) {
-  if (usaNube()) await del(`${carpeta}/${nombre}`);
+  if (usaNube()) {
+    await del(`${carpeta}/${nombre}`);
+    olvidarListado(`${carpeta}/`);
+  }
   else await unlink(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre)).catch(() => {});
 }
 
 async function leer(carpeta: string, nombre: string): Promise<string | null> {
   try {
-    if (usaNube()) {
-      const r = await get(`${carpeta}/${nombre}`, { access: "private", useCache: false });
-      return r && r.statusCode === 200 ? await new Response(r.stream).text() : null;
-    }
+    // Estos archivos no cambian nunca (cada uno tiene nombre único): se leen una vez y quedan en caché.
+    if (usaNube()) return await leerTextoCacheado(`${carpeta}/${nombre}`);
     return await readFile(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre), "utf8");
   } catch {
     return null;

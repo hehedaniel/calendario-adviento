@@ -2,7 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { del, get, list, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
+import { leerTextoCacheado, listarNube, olvidarListado, olvidarTexto } from "./listado";
 import webpush from "web-push";
 import { usaNube } from "./admin";
 import { NOMBRE } from "./config";
@@ -46,6 +47,8 @@ export async function guardarSuscripcion(s: Suscripcion): Promise<void> {
   const nombre = `${idDe(s.endpoint)}.json`;
   if (usaNube()) {
     await put(`avisos/${nombre}`, texto, { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
+    olvidarListado("avisos/");
+    olvidarTexto(`avisos/${nombre}`);
     return;
   }
   await mkdir(CARPETA_LOCAL, { recursive: true });
@@ -55,12 +58,11 @@ export async function guardarSuscripcion(s: Suscripcion): Promise<void> {
 async function listarSuscripciones(): Promise<{ id: string; s: Suscripcion }[]> {
   const res: { id: string; s: Suscripcion }[] = [];
   if (usaNube()) {
-    const { blobs } = await list({ prefix: "avisos/" });
-    for (const b of blobs) {
+    for (const b of await listarNube("avisos/")) {
       try {
-        const r = await get(b.pathname, { access: "private", useCache: false });
-        if (!r || r.statusCode !== 200) continue;
-        const s = JSON.parse(await new Response(r.stream).text());
+        const texto = await leerTextoCacheado(b.pathname);
+        if (!texto) continue;
+        const s = JSON.parse(texto);
         if (suscripcionValida(s)) res.push({ id: b.pathname, s });
       } catch {}
     }
@@ -79,7 +81,10 @@ async function listarSuscripciones(): Promise<{ id: string; s: Suscripcion }[]> 
 
 async function borrarSuscripcion(id: string) {
   try {
-    if (usaNube()) await del(id);
+    if (usaNube()) {
+      await del(id);
+      olvidarListado("avisos/");
+    }
     else await unlink(path.join(/*turbopackIgnore: true*/ CARPETA_LOCAL, id));
   } catch {}
 }

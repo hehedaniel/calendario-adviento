@@ -2,7 +2,8 @@ import "server-only";
 import { readdir, readFile, rename, stat, unlink, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { del, get, list, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
+import { leerTextoCacheado, listarNube, olvidarListado, olvidarTexto } from "./listado";
 import repoAjustes from "@/ajustes.json";
 import { usaNube } from "./admin";
 import { CARPETA_CONTENIDO, dosCifras } from "./contenido-rutas";
@@ -33,9 +34,7 @@ const tipoDe = (nombre: string): Archivo["tipo"] | null => {
 async function leerTextoNube(pathname: string): Promise<string | null> {
   if (!usaNube()) return null;
   try {
-    const r = await get(pathname, { access: "private", useCache: false });
-    if (!r || r.statusCode !== 200) return null;
-    return await new Response(r.stream).text();
+    return await leerTextoCacheado(pathname);
   } catch {
     return null;
   }
@@ -49,6 +48,7 @@ async function escribirTextoNube(pathname: string, texto: string) {
     contentType: "application/json",
     cacheControlMaxAge: 60,
   });
+  olvidarTexto(pathname);
 }
 
 /* ---------------- Ajustes ---------------- */
@@ -152,7 +152,11 @@ export async function guardarEstadoSecreta(e: EstadoSecreta): Promise<EstadoSecr
 
 /* ---------------- Archivos ---------------- */
 
-export async function listarArchivos(dia: number): Promise<Archivo[]> {
+/**
+ * Los medios de una puerta. Sin `fresco`, sale de un único listado cacheado de todas las puertas
+ * (así la portada del panel hace un list() en vez de 24). El editor de cada puerta pide `fresco`.
+ */
+export async function listarArchivos(dia: number, { fresco = false } = {}): Promise<Archivo[]> {
   const res = new Map<string, Archivo>();
   try {
     for (const nombre of (await readdir(carpeta(dia))).sort()) {
@@ -164,7 +168,9 @@ export async function listarArchivos(dia: number): Promise<Archivo[]> {
   } catch {}
   if (usaNube()) {
     try {
-      const { blobs } = await list({ prefix: rutaNube(dia) });
+      const blobs = fresco
+        ? await listarNube(rutaNube(dia), { fresco: true })
+        : (await listarNube("puertas/")).filter((b) => b.pathname.startsWith(rutaNube(dia)));
       for (const b of blobs) {
         const nombre = b.pathname.slice(rutaNube(dia).length);
         const tipo = tipoDe(nombre);
@@ -195,6 +201,9 @@ export async function existeArchivoLocal(dia: number, nombre: string): Promise<b
 
 export async function borrarArchivo(dia: number, a: Archivo): Promise<void> {
   if (!nombreValido(a.nombre)) return;
-  if (a.origen === "nube") await del(rutaNube(dia, a.nombre));
+  if (a.origen === "nube") {
+    await del(rutaNube(dia, a.nombre));
+    olvidarListado("puertas/");
+  }
   else if (process.env.NODE_ENV === "development") await unlink(path.join(/*turbopackIgnore: true*/ carpeta(dia), a.nombre));
 }

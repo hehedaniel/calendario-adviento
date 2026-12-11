@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { olvidarListado } from "@/lib/listado";
 import { redirect } from "next/navigation";
 import { COOKIE_ADMIN, claveCorrecta, panelDisponible, soloAdmin, valorCookieAdmin } from "@/lib/admin";
 import { esDiaPanel } from "@/lib/fechas";
@@ -37,6 +38,8 @@ export async function guardarAjustesAccion(a: Ajustes) {
 export async function guardarPuertaAccion(dia: number, p: Puerta) {
   if (!esDiaPanel(dia)) return { ok: false };
   const puerta = await escribirPuerta(dia, p);
+  // Puede venir de subir archivos nuevos: que el resumen del panel los cuente.
+  olvidarListado("puertas/");
   revalidatePath(`/config/${dia}`);
   return { ok: true, puerta };
 }

@@ -2,7 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { del, list, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
+import { listarNube, olvidarListado } from "./listado";
 import { usaNube } from "./admin";
 import { ZONA } from "./config";
 import { aperturaPuerta } from "./fechas";
@@ -60,6 +61,7 @@ async function guardar(i: Intento) {
   if (usaNube()) {
     // El contenido da igual (todo va en el nombre), pero Blob no acepta archivos vacíos.
     await put(`intentos/${nombre(i)}`, "1", { access: "private", addRandomSuffix: false, contentType: "text/plain" });
+    olvidarListado("intentos/");
     return;
   }
   await mkdir(CARPETA_LOCAL, { recursive: true });
@@ -70,15 +72,10 @@ async function guardar(i: Intento) {
 export async function listarIntentos(): Promise<Intento[]> {
   const res: Intento[] = [];
   if (usaNube()) {
-    let cursor: string | undefined;
-    do {
-      const r = await list({ prefix: "intentos/", cursor, limit: 1000 });
-      for (const b of r.blobs) {
-        const i = leerNombre(b.pathname.slice("intentos/".length));
-        if (i) res.push(i);
-      }
-      cursor = r.hasMore ? r.cursor : undefined;
-    } while (cursor);
+    for (const b of await listarNube("intentos/")) {
+      const i = leerNombre(b.pathname.slice("intentos/".length));
+      if (i) res.push(i);
+    }
   } else {
     try {
       for (const n of await readdir(CARPETA_LOCAL)) {
@@ -92,12 +89,9 @@ export async function listarIntentos(): Promise<Intento[]> {
 
 export async function borrarIntentos(): Promise<void> {
   if (usaNube()) {
-    let cursor: string | undefined;
-    do {
-      const r = await list({ prefix: "intentos/", cursor, limit: 1000 });
-      if (r.blobs.length) await del(r.blobs.map((b) => b.url));
-      cursor = r.hasMore ? r.cursor : undefined;
-    } while (cursor);
+    const todos = await listarNube("intentos/", { fresco: true });
+    if (todos.length) await del(todos.map((b) => b.url));
+    olvidarListado("intentos/");
     return;
   }
   const { rm } = await import("node:fs/promises");

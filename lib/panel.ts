@@ -33,9 +33,9 @@ export async function leerPuertaCruda(dia: number): Promise<Puerta | null> {
   return almacen.leerPuertaSinComprobar(dia);
 }
 
-export async function listarArchivos(dia: number) {
+export async function listarArchivos(dia: number, opciones?: { fresco?: boolean }) {
   await soloAdmin();
-  return almacen.listarArchivos(dia);
+  return almacen.listarArchivos(dia, opciones);
 }
 
 function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
@@ -116,7 +116,7 @@ function limpiarLugar(l: Puerta["lugar"]): Puerta["lugar"] | null {
 
 export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
   await soloAdmin();
-  const existentes = new Set((await almacen.listarArchivos(dia)).map((a) => a.nombre));
+  const existentes = new Set((await almacen.listarArchivos(dia, { fresco: true })).map((a) => a.nombre));
   const limpia: Puerta = {
     titulo: p.titulo?.trim() || (dia === DIA_SECRETO ? "Puerta secreta" : `Puerta ${dia}`),
     ...(p.subtitulo?.trim() && { subtitulo: p.subtitulo.trim() }),
@@ -168,7 +168,7 @@ export async function guardarSubidaLocal(dia: number, archivo: File): Promise<al
 
 export async function borrarArchivo(dia: number, nombre: string): Promise<{ ok: boolean; error?: string }> {
   await soloAdmin();
-  const a = (await almacen.listarArchivos(dia)).find((x) => x.nombre === nombre);
+  const a = (await almacen.listarArchivos(dia, { fresco: true })).find((x) => x.nombre === nombre);
   if (!a) return { ok: false, error: "No existe" };
   if (a.origen === "repo" && process.env.NODE_ENV !== "development") return { ok: false, error: "Ese archivo está en el repositorio: bórralo desde tu ordenador" };
   await almacen.borrarArchivo(dia, a);
