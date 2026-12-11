@@ -131,6 +131,8 @@ export async function escribirPuerta(dia: number, p: Puerta): Promise<Puerta> {
   if (pegatina) limpia.pegatina = pegatina;
   const lugar = limpiarLugar(p.lugar);
   if (lugar) limpia.lugar = lugar;
+  const codigo = typeof p.codigo === "string" ? p.codigo.trim().slice(0, 40) : "";
+  if (codigo && dia !== DIA_SECRETO) limpia.codigo = codigo;
   await almacen.guardarPuerta(dia, limpia);
   return limpia;
 }

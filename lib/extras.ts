@@ -3,6 +3,7 @@ import { leerPuertaSinComprobar } from "./almacen";
 import { leerPuertaDemo } from "./demo";
 import { estadoPuerta } from "./fechas";
 import { retoSuperado } from "./reto";
+import { faltaCodigo } from "./codigo";
 import { pegatinaDe, type Lugar, type Puerta } from "./tipos";
 
 /** Lo que cada puerta ya abierta aporta a la cartera, el mapa y el álbum de pegatinas. */
@@ -23,7 +24,7 @@ function extraDe(dia: number, p: Puerta | null): ExtraDia {
 }
 
 /**
- * Solo las puertas que ya se pueden abrir por fecha y, si son sorpresa, con el reto superado.
+ * Solo las puertas que ya se pueden abrir por fecha y, si son sorpresa o con código, ya superadas.
  * De las futuras no se lee nada. El navegador además esconde las que aún no ha abierto en ese móvil.
  */
 export async function leerExtras(demo: boolean): Promise<ExtraDia[]> {
@@ -32,6 +33,7 @@ export async function leerExtras(demo: boolean): Promise<ExtraDia[]> {
     dias.map(async (dia) => {
       const p = demo ? await leerPuertaDemo(dia) : await leerPuertaSinComprobar(dia);
       if (p?.reto && !(await retoSuperado(dia, demo))) return null;
+      if (!demo && (await faltaCodigo(dia, p))) return null;
       return extraDe(dia, p);
     }),
   );

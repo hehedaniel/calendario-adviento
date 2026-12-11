@@ -63,6 +63,7 @@ export default async function PaginaConfig() {
                 <strong>{p?.titulo ?? "Sin contenido"}</strong>
                 <span className="panel-tipos">
                   {p?.bloques?.map((b, i) => <span key={i} title={b.tipo}>{ICONOS[b.tipo] ?? "•"}</span>)}
+                  {p?.codigo && <span title="Con código">🔐</span>}
                   {p?.reto && <span title="Puerta sorpresa">🎁</span>}
                   {p?.lugar && <span title={`Mapa: ${p.lugar.nombre}`}>📍</span>}
                   {p?.pistaManana && <span title="Pista de mañana">🔮</span>}

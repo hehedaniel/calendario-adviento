@@ -14,6 +14,8 @@ import { aperturaPuerta, ahora, esDiaValido, estadoPuerta } from "@/lib/fechas";
 import { haySesion } from "@/lib/sesion";
 import { hiloDePuerta } from "@/lib/registro";
 import { retoPublico, retoSuperado } from "@/lib/reto";
+import { faltaCodigo, sinCodigo } from "@/lib/codigo";
+import { CodigoPuerta } from "@/components/CodigoPuerta";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,9 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
     );
   }
 
+  // Ya toca, pero necesita el código: no viaja nada de la puerta.
+  if (await faltaCodigo(dia, puerta)) return <CodigoPuerta dia={dia} />;
+
   // Puerta sorpresa sin superar: solo viaja la pregunta, ni el contenido ni la respuesta.
   if (puerta.reto && !(await retoSuperado(dia, false))) {
     return <VistaPuerta dia={dia} puerta={{ titulo: "", bloques: [] }} reto={retoPublico(puerta.reto)} ajustes={await leerAjustes()} />;
@@ -66,5 +71,5 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
       <RespuestaPuerta dia={dia} hilo={hilo} />
     </>
   );
-  return <VistaPuerta dia={dia} puerta={puerta} ajustes={await leerAjustes()} pie={pie} />;
+  return <VistaPuerta dia={dia} puerta={sinCodigo(puerta)} ajustes={await leerAjustes()} pie={pie} />;
 }

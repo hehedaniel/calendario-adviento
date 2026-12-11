@@ -53,6 +53,8 @@ export interface Puerta {
   pegatina?: string;
   /** Sitio vuestro que se desbloquea en el mapa de recuerdos. */
   lugar?: Lugar;
+  /** Código para abrirla (además de la fecha). Nunca sale del servidor. */
+  codigo?: string;
 }
 
 export interface Lugar {

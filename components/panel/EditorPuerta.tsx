@@ -258,6 +258,26 @@ export function EditorPuerta({
         </label>
       </section>
 
+      {dia !== DIA_SECRETO && (
+        <section className="panel-caja">
+          <h2>🔐 Código para abrirla</h2>
+          <p className="panel-nota">
+            Opcional. Cuando ya toque por fecha, le saldrá «Esta puerta necesita un código» y no verá nada hasta escribirlo (da igual
+            mayúsculas, tildes o espacios). Una vez acertado, ese móvil lo recuerda. Déjalo vacío para una puerta normal.
+          </p>
+          <label className="panel-campo">
+            <span>Código</span>
+            <input
+              value={p.codigo ?? ""}
+              onChange={(e) => cambiar({ ...p, codigo: e.target.value })}
+              placeholder="por ejemplo 1312"
+              autoComplete="off"
+              maxLength={40}
+            />
+          </label>
+        </section>
+      )}
+
       <EditorReto reto={p.reto} cambiar={(reto) => cambiar({ ...p, reto })} imagenes={de("imagen")} dia={dia} />
 
       {dia !== DIA_SECRETO && <EditorExtras p={p} dia={dia} cambiar={cambiar} otras={pegatinasOtras} abierta={abierta} />}
