@@ -32,7 +32,7 @@ export function aperturaPuerta(dia: number): number {
   return instanteLocal(ANIO, 12, dia);
 }
 
-/** Desde cuándo ya no se puede abrir nada: 7 de enero a las 00:00. */
+/** Desde el 7 de enero la portada da las gracias por las 24 puertas (todas siguen abiertas para siempre). */
 export function finCalendario(): number {
   return instanteLocal(ANIO + 1, 1, 7);
 }
@@ -54,8 +54,8 @@ export function ahora(): number {
 
 export type Estado = "abierta" | "futura" | "terminado";
 
+// Ya no hay cierre: una vez abierta, una puerta se queda abierta para siempre (lo desbloquea la puerta secreta).
 export function estadoPuerta(dia: number, t = ahora()): Estado {
-  if (t >= finCalendario()) return "terminado";
   return t >= aperturaPuerta(dia) ? "abierta" : "futura";
 }
 
