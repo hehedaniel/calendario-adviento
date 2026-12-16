@@ -787,7 +787,7 @@ html[data-tema="bosque"] { background: #0a1d13; }
 .puzle-pieza.puesta { box-shadow: none; z-index: 1; }
 .puzle-pieza.p0 { left: 0; top: 0; border-radius: 14px 0 0 0; } .puzle-pieza.p1 { left: 50%; top: 0; border-radius: 0 14px 0 0; }
 .puzle-pieza.p2 { left: 0; top: 50%; border-radius: 0 0 0 14px; } .puzle-pieza.p3 { left: 50%; top: 50%; border-radius: 0 0 14px 0; }
-.puzle-lamina { position: absolute; width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.puzle-lamina { position: absolute; left: 0; top: 0; width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 50%, #fff3c4 0 18%, transparent 19%), repeating-conic-gradient(from 0deg at 50% 50%, #b3263a 0 15deg, #c23347 15deg 30deg); color: #7d1525; }
 .p1 .puzle-lamina { left: -110px; } .p2 .puzle-lamina { top: -110px; } .p3 .puzle-lamina { left: -110px; top: -110px; }
 .puzle-estrella { position: absolute; top: 22px; font-size: 1.6rem; color: #ffd96b; }
@@ -1014,10 +1014,10 @@ body::before {
 .reto-puzle, .reto-sopa { width: min(94vw, 420px); }
 .puzle-tablero { position: relative; width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; padding: 3px; border-radius: 12px; background: var(--oro); transition: gap .5s ease, padding .5s ease; }
 .puzle-tablero.completo { gap: 0; padding: 0; }
-.puzle-pieza { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 4px; background: #e8e1d3; transition: transform .15s ease, box-shadow .15s ease; touch-action: manipulation; }
+.puzle-tablero .puzle-pieza { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 4px; background: #e8e1d3; transition: transform .15s ease, box-shadow .15s ease; touch-action: manipulation; }
 .puzle-tablero.completo .puzle-pieza { border-radius: 0; }
-.puzle-pieza img { position: absolute; width: calc(var(--n) * 100%); height: calc(var(--n) * 100%); max-width: none; object-fit: cover; pointer-events: none; user-select: none; }
-.puzle-pieza.elegida { transform: scale(.9); box-shadow: 0 0 0 3px #fff, 0 0 14px 4px var(--glow-suave); z-index: 1; }
+.puzle-tablero .puzle-pieza img { position: absolute; width: calc(var(--n) * 100%); height: calc(var(--n) * 100%); max-width: none; object-fit: cover; pointer-events: none; user-select: none; }
+.puzle-tablero .puzle-pieza.elegida { transform: scale(.9); box-shadow: 0 0 0 3px #fff, 0 0 14px 4px var(--glow-suave); z-index: 1; }
 .puzle-modelo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; z-index: 2; pointer-events: none; }
 .sopa-rejilla { width: 100%; display: grid; grid-template-columns: repeat(var(--lado), 1fr); gap: 2px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #e0d4bd; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sopa-celda { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 800; font-size: clamp(.72rem, 3.6vw, 1.05rem); color: #2b1a12; transition: background .15s ease, transform .15s ease; }
