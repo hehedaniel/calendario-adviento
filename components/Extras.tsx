@@ -219,10 +219,9 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
   const oy = cy - alto / 2;
   const n = 2 ** z;
   const teselas: { x: number; y: number; src: string }[] = [];
-  const retina = typeof window !== "undefined" && window.devicePixelRatio > 1 ? "@2x" : "";
   for (let tx = Math.floor(ox / TESELA); tx <= Math.floor((ox + ancho) / TESELA); tx++)
     for (let ty = Math.max(0, Math.floor(oy / TESELA)); ty <= Math.min(n - 1, Math.floor((oy + alto) / TESELA)); ty++)
-      teselas.push({ x: tx, y: ty, src: `https://${"abcd"[(((tx % 4) + 4) % 4)]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${((tx % n) + n) % n}/${ty}${retina}.png` });
+      teselas.push({ x: tx, y: ty, src: `https://tile.openstreetmap.org/${z}/${((tx % n) + n) % n}/${ty}.png` });
 
   const puntos = ps.map((p) => ({ x: p.x - ox, y: p.y - oy }));
   const camino = puntos.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
@@ -295,7 +294,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
               <button onClick={() => zoom(1)} aria-label="Acercar">＋</button>
               <button onClick={() => zoom(-1)} aria-label="Alejar">－</button>
             </div>
-            <span className="mapa-credito">© OpenStreetMap · © CARTO</span>
+            <span className="mapa-credito">© OpenStreetMap</span>
           </div>
           {sel ? (
             <div className="mapa-ficha">
