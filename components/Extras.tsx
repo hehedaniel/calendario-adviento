@@ -5,6 +5,7 @@ import Link from "next/link";
 import { canjearVale } from "@/app/cartera-acciones";
 import type { Lugar } from "@/lib/tipos";
 import { leerVistas } from "./vistas";
+import { BASE_PANEL } from "@/lib/nombres";
 import { EnLinea, TextoConFormato } from "./Formato";
 
 export interface ExtraDia {
@@ -19,22 +20,26 @@ export interface ExtraDia {
  * De lo que manda el servidor (puertas ya disponibles), solo se enseña lo de las que ha abierto en este móvil.
  * Si el móvil no recuerda ninguna (otro aparato, caché borrada), se enseña todo lo disponible.
  */
+const etiqueta = (dia: number) => (dia > 30 ? `✎${dia - 30}` : String(dia));
+
 function useAbiertas(extras: ExtraDia[], base: string) {
   const [vistas, setVistas] = useState<number[] | null>(null);
   useEffect(() => setVistas(leerVistas(base)), [base]);
   return useMemo(() => {
+    if (base === BASE_PANEL) return extras;
     if (vistas === null) return null;
     if (!vistas.length) return extras;
     return extras.filter((e) => vistas.includes(e.dia));
-  }, [extras, vistas]);
+  }, [extras, vistas, base]);
 }
 
 function Cabecera({ base, titulo, texto }: { base: string; titulo: string; texto: React.ReactNode }) {
   return (
     <>
       <Link href={base || "/"} className="boton-volver arriba">
-        ← Calendario
+        {base === BASE_PANEL ? "← Configuración" : "← Calendario"}
       </Link>
+      {base === BASE_PANEL && <p className="panel-aviso-vista">Vista del panel: salen todas las puertas y los días preparados (✎). Ella solo ve lo que ya ha abierto.</p>}
       <header className="album-cabecera">
         <h1>{titulo}</h1>
         <p>{texto}</p>
@@ -49,7 +54,8 @@ const fecha = (t: number) => new Date(t).toLocaleDateString("es-ES", { day: "num
 
 export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[]; canjes: Record<string, number>; base: string }) {
   const abiertas = useAbiertas(extras, base);
-  const demo = !!base;
+  const panel = base === BASE_PANEL;
+  const demo = !!base && !panel;
   const [canjes, setCanjes] = useState(iniciales);
   const [confirmar, setConfirmar] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -65,6 +71,7 @@ export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[
   const libres = vales.filter((v) => !canjes[v.clave]).length;
 
   const canjearlo = async (dia: number, i: number, clave: string) => {
+    if (panel) return; // en el panel solo se mira: los canjes de verdad los hace ella
     setError(false);
     let t = Date.now();
     if (demo) {
@@ -100,7 +107,7 @@ export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[
               <span className="vale-etq">Vale por</span>
               <span className="vale-texto">{v.texto}</span>
               {v.detalle && <span className="vale-detalle"><EnLinea texto={v.detalle} /></span>}
-              <span className="cartera-dia">Puerta {v.dia}</span>
+              <span className="cartera-dia">{v.dia > 30 ? `Día preparado ${v.dia - 30}` : `Puerta ${v.dia}`}</span>
               {usado ? (
                 <span className="cartera-sello">Canjeado el {fecha(usado)}</span>
               ) : confirmar === v.clave ? (
@@ -133,7 +140,7 @@ const giro = (d: number) => ((d * 53) % 21) - 10;
 
 export function Pegatinas({ extras, base }: { extras: ExtraDia[]; base: string }) {
   const abiertas = useAbiertas(extras, base);
-  const por = new Map((abiertas ?? []).map((e) => [e.dia, e]));
+  const por = new Map((abiertas ?? []).filter((e) => e.dia <= 24).map((e) => [e.dia, e]));
   const [vista, setVista] = useState<ExtraDia | null>(null);
   const n = por.size;
   return (
@@ -158,9 +165,24 @@ export function Pegatinas({ extras, base }: { extras: ExtraDia[]; base: string }
           );
         })}
       </div>
+      {base === BASE_PANEL && (abiertas ?? []).some((e) => e.dia > 30) && (
+        <>
+          <p className="panel-aviso-vista">Días preparados (aún sin puerta):</p>
+          <div className="pegatinas">
+            {(abiertas ?? [])
+              .filter((e) => e.dia > 30)
+              .map((e) => (
+                <button key={e.dia} className="pegatina" style={{ rotate: `${giro(e.dia)}deg` }} onClick={() => setVista(e)} aria-label={`Día preparado ${e.dia - 30}`}>
+                  <span className="pegatina-dibujo">{e.pegatina}</span>
+                  <span className="pegatina-num">{etiqueta(e.dia)}</span>
+                </button>
+              ))}
+          </div>
+        </>
+      )}
       {vista && (
         <p className="pegatina-info" onClick={() => setVista(null)}>
-          <span>{vista.pegatina}</span> Puerta {vista.dia} · {vista.titulo}
+          <span>{vista.pegatina}</span> {vista.dia > 30 ? `Día preparado ${vista.dia - 30}` : `Puerta ${vista.dia}`} · {vista.titulo}
         </p>
       )}
     </main>
@@ -224,7 +246,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
       teselas.push({ x: tx, y: ty, src: `https://tile.openstreetmap.org/${z}/${((tx % n) + n) % n}/${ty}.png` });
 
   const puntos = ps.map((p) => ({ x: p.x - ox, y: p.y - oy }));
-  const camino = puntos.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const camino = puntos.filter((_, i) => lugares[i].dia <= 24).map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
   const sel = lugares.find((l) => l.dia === elegido);
   const zoom = (d: number) => {
     setExtraZoom((e) => e + d);
@@ -277,7 +299,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
               />
             ))}
             <svg className="mapa-capa" width={ancho} height={alto} aria-hidden>
-              {puntos.length > 1 && <path d={camino} className="mapa-camino" pathLength={1} />}
+              {camino.includes("L") && <path d={camino} className="mapa-camino" pathLength={1} />}
             </svg>
             {lugares.map((l, i) => (
               <button
@@ -287,7 +309,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
                 onClick={() => setElegido(elegido === l.dia ? null : l.dia)}
                 aria-label={l.lugar.nombre}
               >
-                {l.dia}
+                {etiqueta(l.dia)}
               </button>
             ))}
             <div className="mapa-zoom">
@@ -299,7 +321,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
           {sel ? (
             <div className="mapa-ficha">
               <strong>
-                {sel.dia} · {sel.lugar.nombre}
+                {etiqueta(sel.dia)} · {sel.lugar.nombre}
               </strong>
               {sel.lugar.nota && <TextoConFormato texto={sel.lugar.nota} />}
             </div>
@@ -310,7 +332,7 @@ export function MapaRecuerdos({ extras, base }: { extras: ExtraDia[]; base: stri
             {lugares.map((l) => (
               <li key={l.dia}>
                 <button onClick={() => setElegido(l.dia)}>
-                  <strong>{l.dia}</strong> {l.lugar.nombre}
+                  <strong>{etiqueta(l.dia)}</strong> {l.lugar.nombre}
                 </button>
               </li>
             ))}

@@ -1,7 +1,7 @@
 import "server-only";
 import { leerPuertaSinComprobar } from "./almacen";
 import { leerPuertaDemo } from "./demo";
-import { estadoPuerta } from "./fechas";
+import { BORRADORES, estadoPuerta } from "./fechas";
 import { retoSuperado } from "./reto";
 import { faltaCodigo } from "./codigo";
 import { pegatinaDe, type Lugar, type Puerta } from "./tipos";
@@ -35,6 +35,18 @@ export async function leerExtras(demo: boolean): Promise<ExtraDia[]> {
       if (p?.reto && !(await retoSuperado(dia, demo))) return null;
       if (!demo && (await faltaCodigo(dia, p))) return null;
       return extraDe(dia, p);
+    }),
+  );
+  return res.filter((x): x is ExtraDia => !!x);
+}
+
+/** Para el panel: todas las puertas con contenido y los días preparados, sin mirar fechas. Solo para admin. */
+export async function leerExtrasPanel(): Promise<ExtraDia[]> {
+  const dias = [...Array.from({ length: 24 }, (_, i) => i + 1), ...BORRADORES];
+  const res = await Promise.all(
+    dias.map(async (dia) => {
+      const p = await leerPuertaSinComprobar(dia);
+      return p ? extraDe(dia, p) : null;
     }),
   );
   return res.filter((x): x is ExtraDia => !!x);

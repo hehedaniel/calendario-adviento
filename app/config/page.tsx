@@ -53,6 +53,10 @@ export default async function PaginaConfig() {
           </p>
         )}
         <Link href="/" className="panel-enlace">Ver el calendario →</Link>
+        <p className="panel-enlaces-vista">
+          Como lo verá ella, pero con todo (también lo que aún no ha abierto y los días preparados):{" "}
+          <Link href="/config/mapa">🗺️ Mapa</Link> · <Link href="/config/pegatinas">⭐ Pegatinas</Link> · <Link href="/config/cartera">👛 Cartera</Link>
+        </p>
       </header>
 
       <PanelAjustes inicial={ajustes} />

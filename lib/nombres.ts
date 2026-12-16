@@ -14,3 +14,6 @@ export function nombreSeguro(original: string): string {
 }
 
 export const rutaNube = (dia: number, nombre = "") => `puertas/${String(dia).padStart(2, "0")}/${nombre}`;
+
+/** En el panel (/config) el mapa, las pegatinas y la cartera enseñan todo: las 24 puertas y los días preparados. */
+export const BASE_PANEL = "/config";
