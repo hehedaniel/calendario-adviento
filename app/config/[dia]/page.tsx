@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { EditorPuerta } from "@/components/panel/EditorPuerta";
 import { soloAdmin, usaNube } from "@/lib/admin";
-import { esDiaPanel, estadoPuerta } from "@/lib/fechas";
+import { BORRADORES, esDiaPanel, esMovible, estadoPuerta } from "@/lib/fechas";
 import { leerPuertaCruda, listarArchivos } from "@/lib/panel";
 import { aperturaDe } from "@/lib/ajustes";
 import { pegatinaDe } from "@/lib/tipos";
@@ -11,7 +11,8 @@ export default async function PaginaEditar({ params }: { params: Promise<{ dia: 
   const dia = Number((await params).dia);
   if (!esDiaPanel(dia)) notFound();
   const otrosDias = Array.from({ length: 24 }, (_, i) => i + 1).filter((d) => d !== dia);
-  const [puerta, archivos, otras, aperturasOtras] = await Promise.all([
+  const huecos = esMovible(dia) ? [...BORRADORES, ...Array.from({ length: 24 }, (_, i) => i + 1)].filter((d) => d !== dia && esMovible(d)) : [];
+  const [puerta, archivos, otras, aperturasOtras, destinos] = await Promise.all([
     leerPuertaCruda(dia),
     listarArchivos(dia, { fresco: true }),
     // Pegatinas ya puestas en las otras puertas: las elegidas a mano y, en las puertas ya abiertas,
@@ -30,6 +31,7 @@ export default async function PaginaEditar({ params }: { params: Promise<{ dia: 
         return { dia: d, apertura: o?.reto ? "reto" : aperturaDe(d, o?.apertura), vista: estadoPuerta(d) !== "futura" };
       }),
     ),
+    Promise.all(huecos.map(async (d) => ({ dia: d, titulo: (await leerPuertaCruda(d))?.titulo ?? null }))),
   ]);
   return (
     <EditorPuerta
@@ -40,6 +42,7 @@ export default async function PaginaEditar({ params }: { params: Promise<{ dia: 
       nube={usaNube()}
       pegatinasOtras={otras}
       aperturasOtras={aperturasOtras}
+      destinos={destinos}
       abierta={estadoPuerta(dia) !== "futura"}
     />
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import { soloAdmin, usaNube } from "./admin";
+import { esMovible } from "./fechas";
 import * as almacen from "./almacen";
 import { extension, nombreValido } from "./tipos-medio";
 import { nombreSeguro } from "./nombres";
@@ -183,5 +184,14 @@ export async function borrarArchivo(dia: number, nombre: string): Promise<{ ok: 
   if (!a) return { ok: false, error: "No existe" };
   if (a.origen === "repo" && process.env.NODE_ENV !== "development") return { ok: false, error: "Ese archivo está en el repositorio: bórralo desde tu ordenador" };
   await almacen.borrarArchivo(dia, a);
+  return { ok: true };
+}
+
+/** Pasa un día preparado a una puerta (o cambia dos puertas entre sí). Solo con huecos que ella aún no puede ver. */
+export async function intercambiar(a: number, b: number): Promise<{ ok: boolean; error?: string }> {
+  await soloAdmin();
+  if (a === b) return { ok: false, error: "Es el mismo sitio" };
+  if (!esMovible(a) || !esMovible(b)) return { ok: false, error: "Solo se puede mover entre días preparados y puertas que aún no tocan" };
+  await almacen.intercambiarHuecos(a, b);
   return { ok: true };
 }

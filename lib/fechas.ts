@@ -63,10 +63,17 @@ export function esDiaValido(dia: number): boolean {
   return Number.isInteger(dia) && dia >= 1 && dia <= 24;
 }
 
-/** Puertas que se pueden editar en el panel: las 24 y la secreta. */
+/** Días preparados: huecos 31-40 del almacén para montar un día antes de decidir en qué puerta va. */
+export const BORRADORES = Array.from({ length: 10 }, (_, i) => 31 + i);
+export const esBorrador = (dia: number) => BORRADORES.includes(dia);
+
+/** Puertas que se pueden editar en el panel: las 24, la secreta y los días preparados. */
 export function esDiaPanel(dia: number): boolean {
-  return esDiaValido(dia) || dia === DIA_SECRETO;
+  return esDiaValido(dia) || dia === DIA_SECRETO || esBorrador(dia);
 }
+
+/** Se puede mover contenido entre días preparados y puertas que ella todavía no puede abrir. */
+export const esMovible = (dia: number, t = ahora()) => esBorrador(dia) || (esDiaValido(dia) && estadoPuerta(dia, t) === "futura");
 
 /** Desde Navidad se puede ver el álbum con todas las fotos (y se queda para siempre). */
 export function albumDisponible(t = ahora()): boolean {

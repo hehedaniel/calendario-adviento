@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { COOKIE_ADMIN, claveCorrecta, panelDisponible, soloAdmin, valorCookieAdmin } from "@/lib/admin";
 import { esDiaPanel } from "@/lib/fechas";
 import { enviarATodos, puertasDisponibles } from "@/lib/avisos";
-import { borrarArchivo, escribirAjustes, escribirPuerta, escribirSecreta } from "@/lib/panel";
+import { borrarArchivo, escribirAjustes, escribirPuerta, escribirSecreta, intercambiar } from "@/lib/panel";
 import type { EstadoSecreta } from "@/lib/almacen";
 import type { Ajustes, Puerta } from "@/lib/tipos";
 
@@ -84,4 +84,15 @@ export async function contestarAccion(id: string, texto: string) {
   }
   revalidatePath("/config");
   return { ok: true, texto: limpio };
+}
+
+export async function intercambiarAccion(a: number, b: number) {
+  try {
+    const r = await intercambiar(Number(a), Number(b));
+    revalidatePath("/config", "layout");
+    return r;
+  } catch (e) {
+    console.error("No se pudo mover el día", e);
+    return { ok: false, error: "No se ha podido mover. Prueba otra vez." };
+  }
 }

@@ -220,7 +220,7 @@ export function VistaPuerta({
       modo={reto || puerta.reto ? "nada" : aperturaDe(dia, puerta.apertura)}
       reto={reto}
       obligarOrden={ajustes.obligarOrden && !vistaPrevia && !secreta}
-      rotulo={secreta ? "✦" : undefined}
+      rotulo={secreta ? "✦" : dia > 30 ? "✎" : undefined}
       conDestellos={ajustes.efectos.destellos}
       especial={especial}
       vistaPrevia={vistaPrevia}

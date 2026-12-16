@@ -1,3 +1,4 @@
+import { BORRADORES } from "@/lib/fechas";
 import Link from "next/link";
 import { PanelAjustes } from "@/components/panel/PanelAjustes";
 import { PanelAvisos, PanelSecreta } from "@/components/panel/PanelExtras";
@@ -11,7 +12,7 @@ import { aperturaDe } from "@/lib/ajustes";
 import { leerAjustesPanel, leerPuertaCruda, leerSecretaPanel, listarArchivos } from "@/lib/panel";
 
 const ICONOS: Record<string, string> = {
-  foto: "📷", fotos: "🖼️", carta: "💌", audio: "🎧", video: "🎬", vale: "🎟️", cancion: "🎵", texto: "📝",
+  foto: "📷", fotos: "🖼️", carta: "💌", audio: "🎧", video: "🎬", vale: "🎟️", cancion: "🎵", texto: "📝", steam: "🎮",
 };
 
 export default async function PaginaConfig() {
@@ -26,6 +27,13 @@ export default async function PaginaConfig() {
   const puertas = await Promise.all(
     Array.from({ length: 24 }, async (_, i) => {
       const dia = i + 1;
+      const [p, archivos] = await Promise.all([leerPuertaCruda(dia), listarArchivos(dia)]);
+      return { dia, p, archivos: archivos.length };
+    }),
+  );
+
+  const preparados = await Promise.all(
+    BORRADORES.map(async (dia) => {
       const [p, archivos] = await Promise.all([leerPuertaCruda(dia), listarArchivos(dia)]);
       return { dia, p, archivos: archivos.length };
     }),
@@ -52,6 +60,32 @@ export default async function PaginaConfig() {
       <PanelIntentos />
       <PanelSecreta inicial={secreta} titulo={puertaSecreta?.titulo ?? null} />
       <PanelAvisos configurados={avisosConfigurados()} suscritos={suscritos} />
+
+      <h2 className="panel-h2">Días preparados</h2>
+      <p className="panel-nota">
+        Monta aquí los días sin decidir todavía en qué puerta van. Ella no ve nada de esto. Cuando lo tengas, dentro del día eliges «Ponerlo en una
+        puerta» (si la puerta ya tenía algo, se intercambian).
+      </p>
+      <ul className="panel-lista">
+        {preparados.map(({ dia, p, archivos }) => (
+          <li key={dia}>
+            <Link href={`/config/${dia}`} className={`panel-tarjeta ${p ? "" : "vacia"}`}>
+              <span className="panel-dia">✎{dia - 30}</span>
+              <span className="panel-info">
+                <strong>{p?.titulo ?? "Vacío: toca para prepararlo"}</strong>
+                {p && (
+                  <span className="panel-tipos">
+                    {p.bloques?.map((b, i) => <span key={i} title={b.tipo}>{ICONOS[b.tipo] ?? "•"}</span>)}
+                    <span className="panel-meta">
+                      {archivos} archivo{archivos === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                )}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       <h2 className="panel-h2">Las 24 puertas</h2>
       <ul className="panel-lista">

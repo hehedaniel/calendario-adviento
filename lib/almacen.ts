@@ -2,7 +2,7 @@ import "server-only";
 import { readdir, readFile, rename, stat, unlink, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { del, put } from "@vercel/blob";
+import { copy, del, put } from "@vercel/blob";
 import { leerTextoCacheado, listarNube, olvidarListado, olvidarTexto } from "./listado";
 import repoAjustes from "@/ajustes.json";
 import { usaNube } from "./admin";
@@ -206,4 +206,46 @@ export async function borrarArchivo(dia: number, a: Archivo): Promise<void> {
     olvidarListado("puertas/");
   }
   else if (process.env.NODE_ENV === "development") await unlink(path.join(/*turbopackIgnore: true*/ carpeta(dia), a.nombre));
+}
+
+/* ---------------- Mover días ---------------- */
+
+/**
+ * Intercambia todo lo de dos huecos (puerta.json y sus archivos): lo de A pasa a B y lo de B a A.
+ * Si uno está vacío, es simplemente mover. Los bloques nombran sus archivos sin carpeta, así que siguen valiendo.
+ */
+export async function intercambiarHuecos(a: number, b: number): Promise<void> {
+  if (usaNube()) {
+    const [enA, enB] = await Promise.all([listarNube(rutaNube(a), { fresco: true }), listarNube(rutaNube(b), { fresco: true })]);
+    const tmp = `intercambio/${Date.now()}`;
+    const opciones = { access: "private" as const, addRandomSuffix: false, allowOverwrite: true };
+    const nombre = (x: { pathname: string }, dia: number) => x.pathname.slice(rutaNube(dia).length);
+    // 1) copia de seguridad de los dos lados, 2) se vacían, 3) cada uno a su nuevo sitio, 4) limpieza.
+    await Promise.all([
+      ...enA.map((x) => copy(x.url, `${tmp}/a/${nombre(x, a)}`, opciones)),
+      ...enB.map((x) => copy(x.url, `${tmp}/b/${nombre(x, b)}`, opciones)),
+    ]);
+    const originales = [...enA, ...enB].map((x) => x.url);
+    if (originales.length) await del(originales);
+    const copias = await listarNube(`${tmp}/`, { fresco: true });
+    await Promise.all(
+      copias.map((x) => {
+        const resto = x.pathname.slice(tmp.length + 1);
+        const destino = resto.startsWith("a/") ? rutaNube(b, resto.slice(2)) : rutaNube(a, resto.slice(2));
+        return copy(x.url, destino, opciones);
+      }),
+    );
+    if (copias.length) await del(copias.map((x) => x.url));
+    olvidarListado("puertas/");
+    olvidarTexto(rutaNube(a, "puerta.json"));
+    olvidarTexto(rutaNube(b, "puerta.json"));
+    return;
+  }
+  const ca = carpeta(a);
+  const cb = carpeta(b);
+  const tmp = `${ca}.intercambio`;
+  const existe = async (c: string) => stat(c).then(() => true, () => false);
+  if (await existe(ca)) await rename(ca, tmp);
+  if (await existe(cb)) await rename(cb, ca);
+  if (await existe(tmp)) await rename(tmp, cb);
 }

@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { uploadPresigned } from "@vercel/blob/client";
-import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones";
+import { borrarArchivoAccion, guardarPuertaAccion, intercambiarAccion } from "@/app/config/acciones";
 import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
@@ -125,6 +125,59 @@ export interface PegatinaOtra {
   porDefecto: boolean;
 }
 
+/** Un sitio al que se puede mover este día: un día preparado o una puerta que aún no toca. */
+export interface Destino {
+  dia: number;
+  titulo: string | null;
+}
+
+const nombreHueco = (dia: number) => (dia >= 31 ? `Día preparado ${dia - 30}` : dia === DIA_SECRETO ? "Puerta secreta ✦" : `Puerta ${dia}`);
+
+/** Mover el día a otra puerta. Lo que hubiera allí viene aquí, así que nunca se pierde nada. */
+function MoverDia({ dia, destinos, cambios }: { dia: number; destinos: Destino[]; cambios: boolean }) {
+  const router = useRouter();
+  const [destino, setDestino] = useState(0);
+  const [moviendo, setMoviendo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const elegido = destinos.find((d) => d.dia === destino);
+  const mover = async () => {
+    if (!elegido) return;
+    setMoviendo(true);
+    setError(null);
+    const r = await intercambiarAccion(dia, destino);
+    setMoviendo(false);
+    if (!r.ok) return setError(r.error ?? "No se ha podido mover");
+    router.push(`/config/${destino}`);
+    router.refresh();
+  };
+  return (
+    <section className="panel-caja">
+      <h2>📦 {dia >= 31 ? "Ponerlo en una puerta" : "Mover a otro sitio"}</h2>
+      <p className="panel-nota">
+        Se lleva todo (bloques, fotos, apertura, código…). Si en el destino ya había algo, se intercambian: lo de allí pasa aquí. Solo salen las
+        puertas que aún no puede abrir.
+      </p>
+      <label className="panel-campo">
+        <span>Llevarlo a</span>
+        <select value={destino} onChange={(e) => setDestino(Number(e.target.value))}>
+          <option value={0}>— elige —</option>
+          {destinos.map((d) => (
+            <option key={d.dia} value={d.dia}>
+              {nombreHueco(d.dia)}
+              {d.titulo ? ` · ${d.titulo} (se intercambian)` : " · vacía"}
+            </option>
+          ))}
+        </select>
+      </label>
+      {cambios && <p className="panel-nota">Guarda primero los cambios: se mueve lo que está guardado.</p>}
+      <button className="boton" disabled={!elegido || moviendo || cambios} onClick={mover}>
+        {moviendo ? "Moviendo…" : elegido ? `Mover a ${nombreHueco(elegido.dia)}` : "Mover"}
+      </button>
+      {error && <p className="panel-nota">⚠️ {error}</p>}
+    </section>
+  );
+}
+
 /** Cómo se abre otra puerta (ya resuelta la automática). "reto" = sorpresa, sin animación. */
 export interface AperturaOtra {
   dia: number;
@@ -140,6 +193,7 @@ export function EditorPuerta({
   nube,
   pegatinasOtras = [],
   aperturasOtras = [],
+  destinos = [],
   abierta = false,
 }: {
   dia: number;
@@ -148,6 +202,8 @@ export function EditorPuerta({
   nube: boolean;
   pegatinasOtras?: PegatinaOtra[];
   aperturasOtras?: AperturaOtra[];
+  /** Si se puede mover (día preparado o puerta futura), a dónde. */
+  destinos?: Destino[];
   abierta?: boolean;
 }) {
   const router = useRouter();
@@ -268,12 +324,15 @@ export function EditorPuerta({
       <nav className="panel-nav">
         <Link href="/config">← Todas las puertas</Link>
         <span>
-          {dia > 1 && dia !== DIA_SECRETO && <Link href={`/config/${dia - 1}`}>‹ {dia - 1}</Link>}
+          {dia > 1 && dia <= 24 && <Link href={`/config/${dia - 1}`}>‹ {dia - 1}</Link>}
           {dia < 24 && <Link href={`/config/${dia + 1}`}>{dia + 1} ›</Link>}
         </span>
       </nav>
 
-      <h1 className="panel-titulo-dia">{dia === DIA_SECRETO ? "Puerta secreta ✦" : `Puerta ${dia}`}</h1>
+      <h1 className="panel-titulo-dia">{nombreHueco(dia)}</h1>
+      {dia >= 31 && (
+        <p className="panel-nota">Ella no ve nada de aquí. Prepáralo, mira la vista previa y cuando lo tengas claro, ponlo en una puerta abajo del todo.</p>
+      )}
       {dia === DIA_SECRETO && (
         <p className="panel-nota">Se bloquea y desbloquea desde la página principal de la configuración. Puedes prepararla tranquilo: bloqueada, ella no ve nada.</p>
       )}
@@ -386,6 +445,7 @@ export function EditorPuerta({
         </button>
       </div>
       {msg && <div className={`panel-toast ${msg.ok ? "" : "error"}`}>{msg.texto}</div>}
+      {destinos.length > 0 && <MoverDia dia={dia} destinos={destinos} cambios={cambios} />}
     </main>
   );
 }
