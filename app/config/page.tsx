@@ -1,3 +1,4 @@
+import { Plegables } from "@/components/panel/Plegables";
 import { BORRADORES } from "@/lib/fechas";
 import Link from "next/link";
 import { PanelAjustes } from "@/components/panel/PanelAjustes";
@@ -61,6 +62,8 @@ export default async function PaginaConfig() {
       <PanelSecreta inicial={secreta} titulo={puertaSecreta?.titulo ?? null} />
       <PanelAvisos configurados={avisosConfigurados()} suscritos={suscritos} />
 
+      <Plegables />
+      <section className="panel-grupo" data-abierto>
       <h2 className="panel-h2">Días preparados</h2>
       <p className="panel-nota">
         Monta aquí los días sin decidir todavía en qué puerta van. Ella no ve nada de esto. Cuando lo tengas, dentro del día eliges «Ponerlo en una
@@ -87,6 +90,9 @@ export default async function PaginaConfig() {
         ))}
       </ul>
 
+      </section>
+
+      <section className="panel-grupo" data-abierto>
       <h2 className="panel-h2">Las 24 puertas</h2>
       <ul className="panel-lista">
         {puertas.map(({ dia, p, archivos }) => (
@@ -111,6 +117,7 @@ export default async function PaginaConfig() {
           </li>
         ))}
       </ul>
+      </section>
     </main>
   );
 }
