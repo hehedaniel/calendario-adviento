@@ -9,7 +9,8 @@ import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
 import { aperturaDe } from "@/lib/ajustes";
-import { APERTURAS, PEGATINAS, pegatinaDe, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
+import { NOMBRES_TEMA } from "../SelectorTema";
+import { APERTURAS, PEGATINAS, TEMAS, pegatinaDe, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
 
 interface Archivo {
   nombre: string;
@@ -594,6 +595,26 @@ function CamposBloque({
           <SelectorArchivo valor={b.archivo} opciones={videos} onChange={(v) => onChange({ ...b, archivo: v, youtube: v ? undefined : b.youtube })} vacio="— archivo de vídeo, o usa YouTube abajo —" />
           {!b.archivo && <input placeholder="Enlace de YouTube (puede ser vídeo oculto)" value={b.youtube ?? ""} onChange={(e) => onChange({ ...b, youtube: e.target.value })} />}
           {b.archivo && <SelectorArchivo valor={b.poster} opciones={imagenes} onChange={(v) => onChange({ ...b, poster: v })} vacio="— imagen de portada (opcional) —" />}
+          {b.archivo && (
+            <details className="video-temas" open={!!b.porTema && Object.keys(b.porTema).length > 0}>
+              <summary>🎨 Otra versión según el diseño que tenga ella (opcional)</summary>
+              {TEMAS.map((tema) => (
+                <label key={tema}>
+                  {NOMBRES_TEMA[tema]}
+                  <SelectorArchivo
+                    valor={b.porTema?.[tema]}
+                    opciones={videos}
+                    onChange={(v) => {
+                      const porTema = { ...b.porTema, [tema]: v || undefined };
+                      if (!v) delete porTema[tema];
+                      onChange({ ...b, porTema: Object.keys(porTema).length ? porTema : undefined });
+                    }}
+                    vacio="— el de arriba —"
+                  />
+                </label>
+              ))}
+            </details>
+          )}
           <input placeholder="Título (opcional)" value={b.titulo ?? ""} onChange={(e) => onChange({ ...b, titulo: e.target.value })} />
         </>
       );

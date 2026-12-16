@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { preload } from "react-dom";
+import { VideoTema } from "./VideoTema";
 import { aperturaDe } from "@/lib/ajustes";
 import { imagenesDe } from "@/lib/imagenes";
 import { pegatinaDe, type Ajustes, type Bloque, type Puerta, type RetoPublico } from "@/lib/tipos";
@@ -110,7 +111,7 @@ function VistaBloque({ b }: { b: Bloque }) {
               className="video-incrustado"
             />
           ) : (
-            <video controls playsInline preload="metadata" poster={b.poster} src={b.archivo} />
+            <VideoTema archivo={b.archivo} porTema={b.porTema} poster={b.poster} />
           )}
         </div>
       );

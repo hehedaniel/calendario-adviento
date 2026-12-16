@@ -1175,3 +1175,6 @@ body::before {
 .panel-enlaces-vista { font-size: .9rem; margin: .6rem 0 0; }
 .panel-enlaces-vista a { color: var(--oro-claro); font-weight: 700; }
 .panel-aviso-vista { text-align: center; font-size: .85rem; opacity: .75; margin: .4rem auto; max-width: 32rem; }
+.video-temas { margin-top: .2rem; }
+.video-temas summary { cursor: pointer; font-size: .85rem; opacity: .85; }
+.video-temas label { display: grid; gap: .2rem; margin-top: .5rem; font-size: .8rem; }

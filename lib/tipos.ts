@@ -5,7 +5,7 @@ export type Bloque =
   | { tipo: "fotos"; archivos: string[]; pie?: string }
   | { tipo: "carta"; texto: string; firma?: string }
   | { tipo: "audio"; archivo: string; titulo?: string }
-  | { tipo: "video"; archivo?: string; youtube?: string; poster?: string; titulo?: string }
+  | { tipo: "video"; archivo?: string; youtube?: string; poster?: string; titulo?: string; porTema?: Partial<Record<Tema, string>> }
   | { tipo: "vale"; texto: string; detalle?: string }
   | { tipo: "cancion"; url: string; texto?: string }
   /** Vale por un juego de Steam ya regalado: a los 2 s de verlo se marca solo como canjeado. */

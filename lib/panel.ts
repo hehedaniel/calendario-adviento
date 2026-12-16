@@ -5,7 +5,7 @@ import * as almacen from "./almacen";
 import { extension, nombreValido } from "./tipos-medio";
 import { nombreSeguro } from "./nombres";
 import { DIA_SECRETO } from "./secreta-dia";
-import { APERTURAS, type Ajustes, type Bloque, type Puerta, type Reto } from "./tipos";
+import { APERTURAS, TEMAS, type Ajustes, type Bloque, type Puerta, type Reto } from "./tipos";
 
 export type { Archivo } from "./almacen";
 
@@ -39,6 +39,15 @@ export async function listarArchivos(dia: number, opciones?: { fresco?: boolean 
   return almacen.listarArchivos(dia, opciones);
 }
 
+/** Versiones del vídeo según el diseño que tenga ella. Solo las que apuntan a un archivo que existe. */
+function porTemaLimpio(x: unknown, archivo: (s: unknown) => string) {
+  if (!x || typeof x !== "object") return null;
+  const limpio = Object.fromEntries(
+    TEMAS.map((tema) => [tema, archivo((x as Record<string, unknown>)[tema])] as const).filter(([, v]) => v),
+  );
+  return Object.keys(limpio).length ? { porTema: limpio } : null;
+}
+
 function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
   const t = (s: unknown) => (typeof s === "string" ? s.trim() : "");
   const archivo = (s: unknown) => (existentes.has(t(s)) ? t(s) : "");
@@ -60,6 +69,7 @@ function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
         ...(archivo(b.archivo) ? { archivo: archivo(b.archivo) } : { youtube: t(b.youtube) }),
         ...(archivo(b.poster) && { poster: archivo(b.poster) }),
         ...(t(b.titulo) && { titulo: t(b.titulo) }),
+        ...(archivo(b.archivo) && porTemaLimpio(b.porTema, archivo)),
       };
     case "vale":
       return t(b.texto) ? { tipo: "vale", texto: t(b.texto), ...(t(b.detalle) && { detalle: t(b.detalle) }) } : null;

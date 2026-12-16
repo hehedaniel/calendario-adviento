@@ -21,7 +21,12 @@ function resolverMedios(dia: number, b: Bloque, base: string): Bloque {
     case "steam":
       return { ...b, archivo: b.archivo ? u(b.archivo) : undefined };
     case "video":
-      return { ...b, archivo: b.archivo ? u(b.archivo) : undefined, poster: b.poster ? u(b.poster) : undefined };
+      return {
+        ...b,
+        archivo: b.archivo ? u(b.archivo) : undefined,
+        poster: b.poster ? u(b.poster) : undefined,
+        porTema: b.porTema ? Object.fromEntries(Object.entries(b.porTema).map(([k, v]) => [k, u(v as string)])) : undefined,
+      };
     default:
       return b;
   }
