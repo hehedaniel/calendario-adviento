@@ -783,16 +783,16 @@ html[data-tema="bosque"] { background: #0a1d13; }
 /* --- Puzle --- */
 .puzle { position: relative; width: 220px; height: 220px; margin-bottom: 110px; }
 .puzle-hueco { position: absolute; inset: 0; border-radius: 14px; border: 3px dashed rgba(255,255,255,.35); }
-.puzle-pieza { position: absolute; width: 50%; height: 50%; border: 0; padding: 0; overflow: hidden; background: none; transition: transform .5s cubic-bezier(.3,1.5,.5,1), box-shadow .3s ease; box-shadow: 0 8px 16px rgba(0,0,0,.35); z-index: 2; }
-.puzle-pieza.puesta { box-shadow: none; z-index: 1; }
-.puzle-pieza.p0 { left: 0; top: 0; border-radius: 14px 0 0 0; } .puzle-pieza.p1 { left: 50%; top: 0; border-radius: 0 14px 0 0; }
-.puzle-pieza.p2 { left: 0; top: 50%; border-radius: 0 0 0 14px; } .puzle-pieza.p3 { left: 50%; top: 50%; border-radius: 0 0 14px 0; }
+.puzle .puzle-pieza { position: absolute; width: 50%; height: 50%; border: 0; padding: 0; overflow: hidden; background: none; transition: transform .5s cubic-bezier(.3,1.5,.5,1), box-shadow .3s ease; box-shadow: 0 8px 16px rgba(0,0,0,.35); z-index: 2; }
+.puzle .puzle-pieza.puesta { box-shadow: none; z-index: 1; }
+.puzle .puzle-pieza.p0 { left: 0; top: 0; border-radius: 14px 0 0 0; } .puzle .puzle-pieza.p1 { left: 50%; top: 0; border-radius: 0 14px 0 0; }
+.puzle .puzle-pieza.p2 { left: 0; top: 50%; border-radius: 0 0 0 14px; } .puzle .puzle-pieza.p3 { left: 50%; top: 50%; border-radius: 0 0 14px 0; }
 .puzle-lamina { position: absolute; left: 0; top: 0; width: 220px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 50%, #fff3c4 0 18%, transparent 19%), repeating-conic-gradient(from 0deg at 50% 50%, #b3263a 0 15deg, #c23347 15deg 30deg); color: #7d1525; }
 .p1 .puzle-lamina { left: -110px; } .p2 .puzle-lamina { top: -110px; } .p3 .puzle-lamina { left: -110px; top: -110px; }
 .puzle-estrella { position: absolute; top: 22px; font-size: 1.6rem; color: #ffd96b; }
 .puzle-num { font-family: var(--fuente-titulos), serif; font-weight: 700; font-size: 3rem; }
-.puzle-pieza:not(.puesta) { outline: 2px solid rgba(255,255,255,.7); outline-offset: -2px; }
+.puzle .puzle-pieza:not(.puesta) { outline: 2px solid rgba(255,255,255,.7); outline-offset: -2px; }
 .puzle.completo { animation: latido .6s ease .2s; filter: drop-shadow(0 0 24px rgba(255,230,160,.8)); }
 
 /* --- Copo que se derrite --- */
