@@ -110,6 +110,7 @@ const NUEVOS: { tipo: Bloque["tipo"]; etq: string; crear: () => Bloque }[] = [
   { tipo: "audio", etq: "🎧 Audio", crear: () => ({ tipo: "audio", archivo: "" }) },
   { tipo: "video", etq: "🎬 Vídeo", crear: () => ({ tipo: "video", archivo: "" }) },
   { tipo: "vale", etq: "🎟️ Vale", crear: () => ({ tipo: "vale", texto: "" }) },
+  { tipo: "steam", etq: "🎮 Juego de Steam", crear: () => ({ tipo: "steam", juego: "" }) },
   { tipo: "cancion", etq: "🎵 Canción", crear: () => ({ tipo: "cancion", url: "" }) },
   { tipo: "texto", etq: "📝 Texto", crear: () => ({ tipo: "texto", texto: "" }) },
 ];
@@ -548,6 +549,19 @@ function CamposBloque({
         <>
           <input placeholder="Enlace de Spotify o YouTube" value={b.url} onChange={(e) => onChange({ ...b, url: e.target.value })} />
           <AreaFormato rows={5} placeholder={"Por qué esta canción (opcional)\n\n> Un trozo de la letra"} valor={b.texto ?? ""} onChange={(v) => onChange({ ...b, texto: v })} />
+        </>
+      );
+    case "steam":
+      return (
+        <>
+          <input placeholder="Nombre del juego" value={b.juego} onChange={(e) => onChange({ ...b, juego: e.target.value })} />
+          <input
+            placeholder="Enlace de la tienda (https://store.steampowered.com/app/…)"
+            value={b.url ?? ""}
+            onChange={(e) => onChange({ ...b, url: e.target.value })}
+          />
+          <SelectorArchivo valor={b.archivo} opciones={imagenes} onChange={(v) => onChange({ ...b, archivo: v })} vacio="— miniatura: la de Steam (o elige una foto subida) —" />
+          <p className="panel-nota">Sale como vale y, a los 2 segundos de verlo, se sella solo: «Canjeado con éxito, ¡revisa tu cuenta de Steam!».</p>
         </>
       );
     case "texto":

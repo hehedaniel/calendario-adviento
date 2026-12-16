@@ -66,6 +66,17 @@ function limpiarBloque(b: Bloque, existentes: Set<string>): Bloque | null {
       return t(b.url) ? { tipo: "cancion", url: t(b.url), ...(t(b.texto) && { texto: t(b.texto) }) } : null;
     case "texto":
       return t(b.texto) ? { tipo: "texto", texto: t(b.texto) } : null;
+    case "steam": {
+      const url = t(b.url);
+      return t(b.juego)
+        ? {
+            tipo: "steam",
+            juego: t(b.juego).slice(0, 120),
+            ...(/^https:\/\/store\.steampowered\.com\/app\/\d+/.test(url) && { url }),
+            ...(archivo(b.archivo) && { archivo: archivo(b.archivo) }),
+          }
+        : null;
+    }
     default:
       return null;
   }

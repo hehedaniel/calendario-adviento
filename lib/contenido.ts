@@ -18,6 +18,8 @@ function resolverMedios(dia: number, b: Bloque, base: string): Bloque {
       return { ...b, archivo: u(b.archivo) };
     case "fotos":
       return { ...b, archivos: b.archivos.map(u) };
+    case "steam":
+      return { ...b, archivo: b.archivo ? u(b.archivo) : undefined };
     case "video":
       return { ...b, archivo: b.archivo ? u(b.archivo) : undefined, poster: b.poster ? u(b.poster) : undefined };
     default:

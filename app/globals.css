@@ -1153,3 +1153,14 @@ body::before {
 @keyframes estrella-gira { from { transform: translate(-50%, -50%) rotate(0) scale(1.4); } to { transform: translate(-50%, -50%) rotate(360deg) scale(1); } }
 .estrella-num { position: absolute; left: 50%; top: 170px; transform: translate(-50%, -50%) scale(.6); font-family: var(--fuente-titulos), serif; font-weight: 700; font-size: 3.4rem; color: var(--oro-claro); opacity: 0; transition: opacity .6s .6s, transform .6s .6s; text-shadow: 0 0 18px rgba(0,0,0,.6); }
 .estrella-escena.puesta .estrella-num { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* ---------- Vale por un juego de Steam ---------- */
+.bloque-steam { position: relative; overflow: hidden; }
+.steam-miniatura { display: block; width: 100%; max-width: 460px; aspect-ratio: 460 / 215; object-fit: cover; border-radius: 8px; margin: .5rem auto; box-shadow: 0 6px 18px rgba(0,0,0,.25); transition: filter .6s; }
+.bloque-steam.canjeado .steam-miniatura { filter: saturate(1.15) brightness(1.05); }
+.steam-estado { display: flex; flex-direction: column; align-items: center; gap: .2rem; min-height: 3.2em; justify-content: center; }
+.bloque-steam.canjeado .steam-estado { animation: steam-aparece .6s ease both; color: #1f6b3a; }
+.steam-sello { position: absolute; top: 1.1rem; right: .9rem; padding: .1rem .7rem; border: 4px solid #1f8a46; border-radius: 10px; color: #1f8a46; font-family: var(--fuente-titulos), serif; font-weight: 800; font-size: 1.15rem; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,255,255,.6); opacity: 0; transform: rotate(12deg) scale(2.4); pointer-events: none; z-index: 1; }
+.bloque-steam.canjeado .steam-sello { animation: steam-sellar .45s cubic-bezier(.3,1.5,.5,1) forwards; }
+@keyframes steam-sellar { to { opacity: .92; transform: rotate(12deg) scale(1); } }
+@keyframes steam-aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

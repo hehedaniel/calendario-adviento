@@ -5,6 +5,7 @@ import { imagenesDe } from "@/lib/imagenes";
 import { pegatinaDe, type Ajustes, type Bloque, type Puerta, type RetoPublico } from "@/lib/tipos";
 import { urlIncrustada } from "./incrustar";
 import { Revelado } from "./Revelado";
+import { ValeSteam } from "./ValeSteam";
 import { EnLinea, TextoConFormato } from "./Formato";
 
 const Parrafos = TextoConFormato;
@@ -124,6 +125,8 @@ function VistaBloque({ b }: { b: Bloque }) {
           <span className="vale-cartera">👛 Guardado en tu cartera</span>
         </div>
       );
+    case "steam":
+      return <ValeSteam juego={b.juego} url={b.url} imagen={b.archivo} />;
     case "cancion": {
       const inc = urlIncrustada(b.url);
       return (
