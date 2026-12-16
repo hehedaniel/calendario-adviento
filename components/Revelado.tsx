@@ -8,7 +8,7 @@ import { RetoPuerta } from "./RetoPuerta";
 import { apuntarApertura } from "@/app/registro-acciones";
 import { avisarVisita } from "./ApuntarVisita";
 import { leerVistas, marcarVista } from "./vistas";
-import { BolaNieve, Calcetin, Cascanueces, Copo, Galleta, Llave, Pergamino, Puzle, Vaho } from "./AperturasNuevas";
+import { BolaNieve, Calcetin, Cascanueces, Copo, Estrella, Galleta, Llave, Muneco, Pergamino, Puzle, Vaho, Velas } from "./AperturasNuevas";
 
 type Modo = Exclude<Apertura, "auto">;
 type Fase = "comprobando" | "orden" | "reto" | "revelando" | "cargando" | "contenido";
@@ -197,6 +197,9 @@ export function Revelado({
           {modo === "copo" && <Copo dia={rotulo ?? dia} onFin={terminar} />}
           {modo === "llave" && <Llave dia={rotulo ?? dia} onFin={terminar} />}
           {modo === "cascanueces" && <Cascanueces dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "velas" && <Velas dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "muneco" && <Muneco dia={rotulo ?? dia} onFin={terminar} />}
+          {modo === "estrella" && <Estrella dia={rotulo ?? dia} onFin={terminar} />}
         </div>
       )}
     </>

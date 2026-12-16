@@ -552,3 +552,147 @@ export function Cascanueces({ dia, onFin }: Props) {
     </>
   );
 }
+
+/* ---------- Corona de adviento: se encienden las cuatro velas una a una ---------- */
+export function Velas({ dia, onFin }: Props) {
+  const [encendidas, setEncendidas] = useState<boolean[]>([false, false, false, false]);
+  const hecho = encendidas.every(Boolean);
+  const encender = (i: number) => {
+    if (encendidas[i] || hecho) return;
+    vibrar(20);
+    const n = encendidas.map((v, j) => v || j === i);
+    setEncendidas(n);
+    if (n.every(Boolean)) setTimeout(onFin, 1400);
+  };
+  const quedan = encendidas.filter((v) => !v).length;
+  return (
+    <>
+      <p className="revelado-pista">{hecho ? " " : quedan === 4 ? "Enciende las cuatro velas" : `Quedan ${quedan}…`}</p>
+      <div className={`velas-escena ${hecho ? "hecho" : ""}`}>
+        <span className="velas-num">{dia}</span>
+        <div className="velas-fila">
+          {encendidas.map((on, i) => (
+            <button key={i} className={`vela vela-${i} ${on ? "encendida" : ""}`} onClick={() => encender(i)} aria-label={`Encender la vela ${i + 1}`}>
+              <span className="vela-llama" />
+              <span className="vela-mecha" />
+              <span className="vela-cera" />
+            </button>
+          ))}
+        </div>
+        <span className="velas-corona" aria-hidden>
+          {Array.from({ length: 14 }, (_, i) => (
+            <span key={i} className="velas-hoja" style={{ left: `${i * 7.2}%`, transform: `rotate(${(azar(i, 21) - 0.5) * 60}deg)` }} />
+          ))}
+          {Array.from({ length: 5 }, (_, i) => (
+            <span key={i} className="velas-baya" style={{ left: `${10 + i * 19}%` }} />
+          ))}
+        </span>
+      </div>
+    </>
+  );
+}
+
+/* ---------- Muñeco de nieve: cada toque añade una parte ---------- */
+export function Muneco({ dia, onFin }: Props) {
+  const [partes, setPartes] = useState(0);
+  const TOTAL = 4;
+  const tocar = () => {
+    if (partes >= TOTAL) return;
+    vibrar(25);
+    const n = partes + 1;
+    setPartes(n);
+    if (n === TOTAL) setTimeout(onFin, 1700);
+  };
+  const pistas = ["Toca para hacer un muñeco de nieve", "¡Otra bola!", "Ahora la cabeza", "Le falta algo…"];
+  return (
+    <>
+      <p className="revelado-pista">{partes >= TOTAL ? " " : pistas[partes]}</p>
+      <button className={`muneco-escena p${partes}`} onClick={tocar} aria-label="Hacer el muñeco de nieve">
+        <span className="muneco-suelo" />
+        <span className="muneco-bola muneco-base" />
+        <span className="muneco-bola muneco-cuerpo">
+          <span className="muneco-boton" />
+          <span className="muneco-boton" />
+        </span>
+        <span className="muneco-bola muneco-cabeza">
+          <span className="muneco-ojo" />
+          <span className="muneco-ojo" />
+          <span className="muneco-nariz" />
+        </span>
+        <span className="muneco-gorro" />
+        <span className="muneco-bufanda" />
+        <span className="muneco-cartel">{dia}</span>
+      </button>
+    </>
+  );
+}
+
+/* ---------- La estrella del árbol: hay que subirla hasta la punta ---------- */
+export function Estrella({ dia, onFin }: Props) {
+  const escena = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [puesta, setPuesta] = useState(false);
+  const toques = useRef(0);
+
+  const ponerla = () => {
+    setPuesta(true);
+    setPos(null);
+    vibrar(40);
+    setTimeout(onFin, 1600);
+  };
+
+  const mover = (e: React.PointerEvent) => {
+    if (pos === null || puesta) return;
+    const r = escena.current!.getBoundingClientRect();
+    setPos({ x: e.clientX - r.left, y: e.clientY - r.top });
+  };
+
+  const soltar = (e: React.PointerEvent) => {
+    if (puesta) return;
+    const r = escena.current!.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    // La punta del árbol está arriba en el centro.
+    if (Math.hypot(x - r.width / 2, y - 34) < 60) return ponerla();
+    setPos(null);
+    // Si solo la toca sin arrastrar, a la tercera sube sola.
+    if (++toques.current >= 3) ponerla();
+  };
+
+  return (
+    <>
+      <p className="revelado-pista">{puesta ? " " : "Sube la estrella a lo alto del árbol"}</p>
+      <div ref={escena} className={`estrella-escena ${puesta ? "puesta" : ""}`} onPointerMove={mover}>
+        <span className="estrella-hueco" />
+        <span className="estrella-arbol">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span
+              key={i}
+              className="estrella-bombilla"
+              style={{ left: `${22 + azar(i, 31) * 56}%`, top: `${22 + (i / 12) * 64}%`, animationDelay: `${azar(i, 32) * 1.5}s` }}
+            />
+          ))}
+        </span>
+        <span className="estrella-tronco" />
+        <span className="estrella-num">{dia}</span>
+        <button
+          className="estrella"
+          style={pos ? { left: pos.x, top: pos.y, transition: "none" } : undefined}
+          aria-label="Poner la estrella en el árbol"
+          onPointerDown={(e) => {
+            if (puesta) return;
+            (e.target as HTMLElement).setPointerCapture(e.pointerId);
+            const r = escena.current!.getBoundingClientRect();
+            setPos({ x: e.clientX - r.left, y: e.clientY - r.top });
+          }}
+          onPointerMove={mover}
+          onPointerUp={soltar}
+          onPointerCancel={() => setPos(null)}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && ponerla()}
+        >
+          ★
+        </button>
+      </div>
+    </>
+  );
+}

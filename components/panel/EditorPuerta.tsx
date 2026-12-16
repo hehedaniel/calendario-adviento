@@ -8,6 +8,7 @@ import { borrarArchivoAccion, guardarPuertaAccion } from "@/app/config/acciones"
 import { nombreSeguro, rutaNube } from "@/lib/nombres";
 import { nombreValido } from "@/lib/tipos-medio";
 import { DIA_SECRETO } from "@/lib/secreta-dia";
+import { aperturaDe } from "@/lib/ajustes";
 import { APERTURAS, PEGATINAS, pegatinaDe, type Apertura, type Bloque, type Puerta, type Reto } from "@/lib/tipos";
 
 interface Archivo {
@@ -72,8 +73,35 @@ const NOMBRES_APERTURA: Record<Apertura, string> = {
   copo: "❄️ Copo que se derrite",
   llave: "🗝️ Llave dorada",
   cascanueces: "🥜 Cascanueces",
+  velas: "🕯️ Corona de adviento",
+  muneco: "⛄ Muñeco de nieve",
+  estrella: "⭐ Estrella del árbol",
   nada: "Sin animación",
 };
+
+function textoUsos(a: string, otras: AperturaOtra[]): string {
+  const usos = otras.filter((o) => o.apertura === a);
+  if (!usos.length) return "sin usar";
+  const vistas = usos.filter((o) => o.vista).length;
+  return `×${usos.length}${vistas ? ` (${vistas === usos.length ? (vistas === 1 ? "ya vista" : "todas ya vistas") : `${vistas} ya vista${vistas === 1 ? "" : "s"}`})` : " (aún no la ha visto)"}`;
+}
+
+/** Debajo del selector: en qué otras puertas sale la elegida y cuáles no ha visto nunca. */
+function UsoAperturas({ elegida, otras }: { elegida: string; otras: AperturaOtra[] }) {
+  if (!otras.length) return null;
+  const conEsta = otras.filter((o) => o.apertura === elegida).map((o) => o.dia);
+  const sinUsar = APERTURAS.filter((a) => a !== "auto" && a !== "nada" && !otras.some((o) => o.apertura === a));
+  return (
+    <p className="panel-nota">
+      {elegida === "nada"
+        ? "Sin animación."
+        : conEsta.length
+          ? `${NOMBRES_APERTURA[elegida as Apertura]} también sale en la${conEsta.length === 1 ? "" : "s"} puerta${conEsta.length === 1 ? "" : "s"} ${conEsta.join(", ").replace(/, ([^,]*)$/, " y $1")}.`
+          : `${NOMBRES_APERTURA[elegida as Apertura]} no sale en ninguna otra puerta ✨`}
+      {sinUsar.length > 0 && <> Sin usar en ninguna puerta: {sinUsar.map((a) => NOMBRES_APERTURA[a]).join(", ")}.</>}
+    </p>
+  );
+}
 
 const NUEVOS: { tipo: Bloque["tipo"]; etq: string; crear: () => Bloque }[] = [
   { tipo: "foto", etq: "📷 Foto", crear: () => ({ tipo: "foto", archivo: "" }) },
@@ -96,12 +124,21 @@ export interface PegatinaOtra {
   porDefecto: boolean;
 }
 
+/** Cómo se abre otra puerta (ya resuelta la automática). "reto" = sorpresa, sin animación. */
+export interface AperturaOtra {
+  dia: number;
+  apertura: string;
+  /** Si ya toca por fecha (ella ya la ha podido ver). */
+  vista: boolean;
+}
+
 export function EditorPuerta({
   dia,
   inicial,
   archivos,
   nube,
   pegatinasOtras = [],
+  aperturasOtras = [],
   abierta = false,
 }: {
   dia: number;
@@ -109,6 +146,7 @@ export function EditorPuerta({
   archivos: Archivo[];
   nube: boolean;
   pegatinasOtras?: PegatinaOtra[];
+  aperturasOtras?: AperturaOtra[];
   abierta?: boolean;
 }) {
   const router = useRouter();
@@ -252,10 +290,13 @@ export function EditorPuerta({
           <span>Cómo se abre</span>
           <select value={p.apertura ?? "auto"} onChange={(e) => cambiar({ ...p, apertura: e.target.value as Apertura })}>
             {APERTURAS.map((a) => (
-              <option key={a} value={a}>{NOMBRES_APERTURA[a]}</option>
+              <option key={a} value={a}>
+                {a === "auto" ? `Automática (sería ${NOMBRES_APERTURA[aperturaDe(dia)]})` : `${NOMBRES_APERTURA[a]} · ${textoUsos(a, aperturasOtras)}`}
+              </option>
             ))}
           </select>
         </label>
+        <UsoAperturas elegida={aperturaDe(dia, p.apertura)} otras={aperturasOtras} />
       </section>
 
       {dia !== DIA_SECRETO && (

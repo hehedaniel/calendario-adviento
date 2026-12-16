@@ -1093,3 +1093,63 @@ body::before {
 .panel-formato-botones button { min-width: 2.2rem; height: 2.1rem; border: 1px solid var(--p-borde); border-radius: 8px; background: var(--p-campo); color: var(--p-texto); font: inherit; font-size: 1rem; }
 .panel-formato-botones mark { background: #f3d77a; color: inherit; padding: 0 .15em; }
 .panel-formato .panel-nota { margin: 0; font-size: .78rem; }
+
+/* ---------- Corona de adviento ---------- */
+.velas-escena { position: relative; width: 280px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.velas-num { position: absolute; top: 20px; font-family: var(--fuente-titulos), serif; font-weight: 700; font-size: 4rem; color: var(--oro-claro); opacity: 0; transform: scale(.6); transition: opacity .8s, transform .8s; text-shadow: 0 0 24px rgba(255,200,110,.8); }
+.velas-escena.hecho .velas-num { opacity: 1; transform: scale(1); }
+.velas-fila { display: flex; gap: 14px; align-items: flex-end; position: relative; z-index: 1; margin-bottom: -6px; }
+.vela { position: relative; width: 44px; height: 150px; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vela-1, .vela-2 { height: 170px; }
+.vela-cera { width: 30px; height: 100px; border-radius: 6px 6px 3px 3px; background: linear-gradient(90deg, #7a1424, #b8323f 45%, #8f1d2e); box-shadow: inset 0 6px 0 rgba(255,255,255,.12); }
+.vela-1 .vela-cera, .vela-2 .vela-cera { height: 120px; }
+.vela-2 .vela-cera { background: linear-gradient(90deg, #b88aa0, #e3b9cc 45%, #b88aa0); }
+.vela-mecha { width: 3px; height: 10px; background: #2b2018; border-radius: 2px; }
+.vela-llama { width: 16px; height: 26px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 70%, #fff8d6, #ffcf4d 45%, #ff8a1f 80%, transparent 82%); opacity: 0; transform: scale(.2); transform-origin: 50% 100%; transition: opacity .3s, transform .4s; filter: drop-shadow(0 0 10px rgba(255,190,80,.9)); }
+.vela.encendida .vela-llama { opacity: 1; transform: scale(1); animation: llama-baile 1.1s ease-in-out infinite alternate; }
+.vela:not(.encendida) .vela-mecha { animation: latir 1.6s ease-in-out infinite; }
+@keyframes llama-baile { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08, .94) rotate(3deg); } }
+.velas-corona { position: relative; width: 260px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #2f6b3a, #1d4a27 70%); box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+.velas-hoja { position: absolute; top: 6px; width: 26px; height: 14px; border-radius: 50% 0; background: #3c8a4a; }
+.velas-baya { position: absolute; top: 14px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7a7a, #b3121f); }
+
+/* ---------- Muñeco de nieve ---------- */
+.muneco-escena { position: relative; width: 240px; height: 300px; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.muneco-suelo { position: absolute; bottom: 8px; left: 10px; right: 10px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, #f4f9ff, #cfdceb 70%, transparent 72%); }
+.muneco-bola { position: absolute; left: 50%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #e6eef7 60%, #c3d1e2); box-shadow: inset -6px -8px 14px rgba(120,150,190,.35); opacity: 0; transform: translate(-50%, -40px) scale(.6); transition: opacity .35s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.muneco-base { bottom: 22px; width: 130px; height: 120px; }
+.muneco-cuerpo { bottom: 124px; width: 96px; height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.muneco-cabeza { bottom: 200px; width: 70px; height: 66px; }
+.p1 .muneco-base, .p2 .muneco-base, .p3 .muneco-base, .p4 .muneco-base,
+.p2 .muneco-cuerpo, .p3 .muneco-cuerpo, .p4 .muneco-cuerpo,
+.p3 .muneco-cabeza, .p4 .muneco-cabeza { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.muneco-boton { width: 10px; height: 10px; border-radius: 50%; background: #2b2b33; }
+.muneco-ojo { position: absolute; top: 22px; width: 8px; height: 8px; border-radius: 50%; background: #2b2b33; }
+.muneco-ojo:first-of-type { left: 20px; } .muneco-ojo:nth-of-type(2) { right: 20px; }
+.muneco-nariz { position: absolute; top: 32px; left: 50%; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 24px solid #f07a1a; }
+.muneco-gorro { position: absolute; left: 50%; bottom: 258px; width: 52px; height: 40px; background: #2b2b33; border-radius: 4px 4px 0 0; opacity: 0; transform: translate(-50%, -60px) rotate(-20deg); transition: opacity .3s, transform .6s cubic-bezier(.3,1.6,.5,1); }
+.muneco-gorro::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: -6px; height: 8px; background: #2b2b33; border-radius: 4px; }
+.muneco-gorro::before { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 8px; background: var(--rojo, #b8323f); }
+.muneco-bufanda { position: absolute; left: 50%; bottom: 196px; width: 84px; height: 14px; border-radius: 7px; background: var(--rojo, #b8323f); opacity: 0; transform: translateX(-50%) scaleX(.2); transition: opacity .3s .2s, transform .5s .2s; }
+.muneco-bufanda::after { content: ""; position: absolute; right: 12px; top: 8px; width: 14px; height: 36px; border-radius: 4px; background: inherit; transform: rotate(-12deg); }
+.p4 .muneco-gorro { opacity: 1; transform: translate(-50%, 0) rotate(-6deg); }
+.p4 .muneco-bufanda { opacity: 1; transform: translateX(-50%) scaleX(1); }
+.muneco-cartel { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); font-family: var(--fuente-titulos), serif; font-weight: 700; font-size: 2.6rem; color: var(--vino, #8f1d2e); opacity: 0; transition: opacity .5s .5s; }
+.p4 .muneco-cartel { opacity: 1; animation: latido .6s .9s ease; }
+.p4 { animation: muneco-saluda 1s .6s ease-in-out; }
+@keyframes muneco-saluda { 30% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
+
+/* ---------- Estrella del árbol ---------- */
+.estrella-escena { position: relative; width: 260px; height: 320px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.estrella-arbol { position: absolute; left: 50%; top: 50px; width: 200px; height: 220px; transform: translateX(-50%); background: linear-gradient(180deg, #2f7a3c, #1d4a27); clip-path: polygon(50% 0, 62% 22%, 56% 22%, 74% 46%, 66% 46%, 88% 72%, 78% 72%, 100% 100%, 0 100%, 22% 72%, 12% 72%, 34% 46%, 26% 46%, 44% 22%, 38% 22%); }
+.estrella-tronco { position: absolute; left: 50%; top: 268px; width: 34px; height: 30px; transform: translateX(-50%); background: #6b4426; border-radius: 0 0 4px 4px; }
+.estrella-bombilla { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #5a4a2a; transition: background .4s, box-shadow .4s; }
+.estrella-escena.puesta .estrella-bombilla { background: #ffd970; box-shadow: 0 0 10px #ffcf4d; animation: latir 1.4s ease-in-out infinite; }
+.estrella-escena.puesta .estrella-bombilla:nth-child(3n) { background: #ff8a8a; box-shadow: 0 0 10px #ff6b6b; }
+.estrella-hueco { position: absolute; left: 50%; top: 34px; width: 48px; height: 48px; transform: translate(-50%, -50%); border: 2px dashed rgba(241,220,156,.55); border-radius: 50%; animation: latir 1.6s ease-in-out infinite; }
+.estrella-escena.puesta .estrella-hueco { display: none; }
+.estrella { position: absolute; left: 50%; top: 300px; transform: translate(-50%, -50%); width: 64px; height: 64px; border: 0; padding: 0; background: none; font-size: 3.4rem; line-height: 1; color: #ffd34d; text-shadow: 0 0 14px rgba(255,210,80,.9); cursor: grab; touch-action: none; transition: left .5s cubic-bezier(.3,1.4,.5,1), top .5s cubic-bezier(.3,1.4,.5,1); z-index: 2; }
+.estrella-escena.puesta .estrella { left: 50%; top: 34px; animation: estrella-gira 1.2s ease; }
+@keyframes estrella-gira { from { transform: translate(-50%, -50%) rotate(0) scale(1.4); } to { transform: translate(-50%, -50%) rotate(360deg) scale(1); } }
+.estrella-num { position: absolute; left: 50%; top: 170px; transform: translate(-50%, -50%) scale(.6); font-family: var(--fuente-titulos), serif; font-weight: 700; font-size: 3.4rem; color: var(--oro-claro); opacity: 0; transition: opacity .6s .6s, transform .6s .6s; text-shadow: 0 0 18px rgba(0,0,0,.6); }
+.estrella-escena.puesta .estrella-num { opacity: 1; transform: translate(-50%, -50%) scale(1); }

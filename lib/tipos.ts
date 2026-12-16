@@ -26,6 +26,9 @@ export const APERTURAS = [
   "copo",
   "llave",
   "cascanueces",
+  "velas",
+  "muneco",
+  "estrella",
   "nada",
 ] as const;
 export type Apertura = (typeof APERTURAS)[number];
