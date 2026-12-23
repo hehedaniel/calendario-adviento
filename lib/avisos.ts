@@ -5,7 +5,7 @@ import path from "node:path";
 import { del, put } from "@vercel/blob";
 import { leerTextoCacheado, listarNube, olvidarListado, olvidarTexto } from "./listado";
 import webpush from "web-push";
-import { usaNube } from "./admin";
+import { soloLectura, usaNube } from "./admin";
 import { NOMBRE } from "./config";
 import { aperturaPuerta, ahora, estadoPuerta } from "./fechas";
 
@@ -51,6 +51,7 @@ export async function guardarSuscripcion(s: Suscripcion): Promise<void> {
     olvidarTexto(`avisos/${nombre}`);
     return;
   }
+  if (soloLectura()) return;
   await mkdir(CARPETA_LOCAL, { recursive: true });
   await writeFile(path.join(/*turbopackIgnore: true*/ CARPETA_LOCAL, nombre), texto);
 }

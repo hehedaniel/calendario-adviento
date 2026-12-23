@@ -17,6 +17,11 @@ export const enDesarrollo = () => process.env.NODE_ENV === "development";
 // Vercel conecta el almacén Blob de dos formas: con BLOB_READ_WRITE_TOKEN (la clásica)
 // o con BLOB_STORE_ID + OIDC (la nueva, sin token). La librería sabe usar las dos.
 export const usaNube = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+/**
+ * Sin almacén en producción la web es de solo lectura: todo sale del repo (content/ y public/medios/)
+ * y lo que ella haga ya no se guarda en el servidor. SOLO_LECTURA=1 lo fuerza para probarlo en local.
+ */
+export const soloLectura = () => process.env.SOLO_LECTURA === "1" || (!usaNube() && !enDesarrollo());
 export const panelDisponible = () => enDesarrollo() || (CLAVE.length >= 8 && usaNube());
 
 const firma = () => createHmac("sha256", `${SECRETO}:admin:${CLAVE}`).update("panel-calendario").digest("hex");

@@ -3,15 +3,16 @@ import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, put } from "@vercel/blob";
 import { listarNube, olvidarListado } from "./listado";
-import { usaNube } from "./admin";
+import { soloLectura, usaNube } from "./admin";
+import { CARPETA_CONTENIDO } from "./contenido-rutas";
 import { horaBonita } from "./intentos";
 import { telegram } from "./telegram";
 
 /*
- * Vales canjeados: canjes/<puerta>-<bloque>_<instante> en el almacén (o .registro/canjes en local).
+ * Vales canjeados: canjes/<puerta>-<bloque>_<instante> en el almacén (o content/_registro/canjes en local).
  * La clave "07-2" es el bloque 2 de la puerta 7.
  */
-const LOCAL = path.join(process.cwd(), ".registro", "canjes");
+const LOCAL = path.join(/*turbopackIgnore: true*/ CARPETA_CONTENIDO, "_registro", "canjes");
 export const claveVale = (dia: number, i: number) => `${String(dia).padStart(2, "0")}-${i}`;
 
 async function nombres(): Promise<{ nombre: string; url?: string }[]> {
@@ -43,7 +44,8 @@ export async function canjear(dia: number, i: number, texto: string, t: number):
   if (usaNube()) {
     await put(`canjes/${nombre}`, "1", { access: "private", addRandomSuffix: false, contentType: "text/plain" });
     olvidarListado("canjes/");
-  } else {
+  } else if (!soloLectura()) {
+    // En solo lectura no se guarda en el servidor: lo recuerda su móvil, y a ti te llega el aviso igual.
     await mkdir(LOCAL, { recursive: true });
     await writeFile(path.join(/*turbopackIgnore: true*/ LOCAL, nombre), "1");
   }

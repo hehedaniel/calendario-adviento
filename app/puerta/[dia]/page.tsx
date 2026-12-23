@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { headers } from "next/headers";
-import { esAdmin } from "@/lib/admin";
+import { esAdmin, soloLectura } from "@/lib/admin";
 import { dispositivoDe, registrarIntento } from "@/lib/intentos";
 import { CuentaAtras } from "@/components/CuentaAtras";
 import { VistaPuerta } from "@/components/VistaPuerta";
@@ -68,7 +68,7 @@ export default async function PaginaPuerta({ params }: { params: Promise<{ dia: 
   const pie = (
     <>
       {secreta.desbloqueada && secreta.pista?.dia === dia && <PistaSecreta texto={secreta.pista.texto} />}
-      <RespuestaPuerta dia={dia} hilo={hilo} />
+      <RespuestaPuerta dia={dia} hilo={hilo} soloLectura={soloLectura()} />
     </>
   );
   return <VistaPuerta dia={dia} puerta={sinCodigo(puerta)} ajustes={await leerAjustes()} pie={pie} />;

@@ -4,7 +4,8 @@ import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, put } from "@vercel/blob";
 import { leerTextoCacheado, listarNube, olvidarListado } from "./listado";
-import { usaNube } from "./admin";
+import { soloLectura, usaNube } from "./admin";
+import { CARPETA_CONTENIDO } from "./contenido-rutas";
 import { DISPOSITIVOS, NOMBRE_DISPOSITIVO, horaBonita, type Dispositivo, type Quien } from "./intentos";
 import { telegram } from "./telegram";
 
@@ -16,7 +17,8 @@ import { telegram } from "./telegram";
  * La puerta secreta se apunta como puerta 25.
  */
 
-const LOCAL = (carpeta: string) => path.join(process.cwd(), ".registro", carpeta);
+// En local (y en la copia para siempre) va dentro de content/, para que el repo lo lleve consigo.
+const LOCAL = (carpeta: string) => path.join(/*turbopackIgnore: true*/ CARPETA_CONTENIDO, "_registro", carpeta);
 const azar = () => randomBytes(3).toString("hex");
 const dd = (n: number) => String(n).padStart(2, "0");
 const nombrePuerta = (dia: number) => (dia === 25 ? "la puerta secreta ✦" : `la puerta ${dia}`);
@@ -27,6 +29,7 @@ async function guardar(carpeta: string, nombre: string, contenido: string) {
     olvidarListado(`${carpeta}/`);
     return;
   }
+  if (soloLectura()) return;
   await mkdir(LOCAL(carpeta), { recursive: true });
   await writeFile(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre), contenido);
 }
@@ -47,7 +50,7 @@ async function borrar(carpeta: string, nombre: string) {
     await del(`${carpeta}/${nombre}`);
     olvidarListado(`${carpeta}/`);
   }
-  else await unlink(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre)).catch(() => {});
+  else if (!soloLectura()) await unlink(path.join(/*turbopackIgnore: true*/ LOCAL(carpeta), nombre)).catch(() => {});
 }
 
 async function leer(carpeta: string, nombre: string): Promise<string | null> {

@@ -52,7 +52,18 @@ function Cabecera({ base, titulo, texto }: { base: string; titulo: string; texto
 
 const fecha = (t: number) => new Date(t).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 
-export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[]; canjes: Record<string, number>; base: string }) {
+export function Cartera({
+  extras,
+  canjes: iniciales,
+  base,
+  soloLectura = false,
+}: {
+  extras: ExtraDia[];
+  canjes: Record<string, number>;
+  base: string;
+  /** Copia para siempre: los canjes nuevos los recuerda su móvil (el aviso por Telegram te llega igual). */
+  soloLectura?: boolean;
+}) {
   const abiertas = useAbiertas(extras, base);
   const panel = base === BASE_PANEL;
   const demo = !!base && !panel;
@@ -60,12 +71,14 @@ export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[
   const [confirmar, setConfirmar] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
+  const claveLocal = demo ? "demo-canjes" : soloLectura ? "canjes-locales" : null;
   useEffect(() => {
-    if (!demo) return;
+    if (!claveLocal) return;
     try {
-      setCanjes(JSON.parse(localStorage.getItem("demo-canjes") || "{}"));
+      const locales = JSON.parse(localStorage.getItem(claveLocal) || "{}");
+      setCanjes((c) => (demo ? locales : { ...locales, ...c }));
     } catch {}
-  }, [demo]);
+  }, [claveLocal, demo]);
 
   const vales = (abiertas ?? []).flatMap((e) => e.vales.map((v) => ({ ...v, dia: e.dia, clave: `${String(e.dia).padStart(2, "0")}-${v.i}` })));
   const libres = vales.filter((v) => !canjes[v.clave]).length;
@@ -74,15 +87,16 @@ export function Cartera({ extras, canjes: iniciales, base }: { extras: ExtraDia[
     if (panel) return; // en el panel solo se mira: los canjes de verdad los hace ella
     setError(false);
     let t = Date.now();
-    if (demo) {
-      const n = { ...canjes, [clave]: t };
-      try {
-        localStorage.setItem("demo-canjes", JSON.stringify(n));
-      } catch {}
-    } else {
+    if (!demo) {
       const r = await canjearVale(dia, i).catch(() => ({ ok: false, t: undefined }));
       if (!r.ok || !r.t) return setError(true);
       t = r.t;
+    }
+    if (claveLocal) {
+      try {
+        const n = JSON.parse(localStorage.getItem(claveLocal) || "{}");
+        localStorage.setItem(claveLocal, JSON.stringify({ ...n, [clave]: t }));
+      } catch {}
     }
     setCanjes((c) => ({ ...c, [clave]: t }));
     setConfirmar(null);

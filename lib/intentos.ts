@@ -4,7 +4,7 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, put } from "@vercel/blob";
 import { listarNube, olvidarListado } from "./listado";
-import { usaNube } from "./admin";
+import { soloLectura, usaNube } from "./admin";
 import { ZONA } from "./config";
 import { aperturaPuerta } from "./fechas";
 import { telegram, telegramConfigurado } from "./telegram";
@@ -64,6 +64,7 @@ async function guardar(i: Intento) {
     olvidarListado("intentos/");
     return;
   }
+  if (soloLectura()) return;
   await mkdir(CARPETA_LOCAL, { recursive: true });
   await writeFile(path.join(/*turbopackIgnore: true*/ CARPETA_LOCAL, nombre(i)), "");
 }

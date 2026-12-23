@@ -1,4 +1,5 @@
 import "server-only";
+import { soloLectura } from "./admin";
 import { leerPuertaSinComprobar, secretaDesbloqueada } from "./almacen";
 import { DIA_SECRETO } from "./secreta-dia";
 import { dosCifras } from "./contenido-rutas";
@@ -7,8 +8,10 @@ import type { Bloque, Puerta } from "./tipos";
 
 export { CARPETA_CONTENIDO, dosCifras } from "./contenido-rutas";
 
+// En solo lectura los medios van como archivos estáticos (public/medios/NN/…): no pasan por ninguna función
+// y no cuentan para el tamaño máximo de las funciones de Vercel.
 const urlMedio = (dia: number, archivo: string, base: string) =>
-  `${base}/${dosCifras(dia)}/${encodeURIComponent(archivo)}`;
+  `${base === "/api/media" && soloLectura() ? "/medios" : base}/${dosCifras(dia)}/${encodeURIComponent(archivo)}`;
 
 function resolverMedios(dia: number, b: Bloque, base: string): Bloque {
   const u = (a: string) => urlMedio(dia, a, base);

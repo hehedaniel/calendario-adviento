@@ -9,11 +9,12 @@ const REACCIONES = ["❤️", "😂", "🥹", "😍", "😭", "🔥"];
 const clave = (dia: number) => `respondida-${dia}`;
 
 /** Al final de cada puerta: una reacción y, si quiere, una notita que te llega a ti. */
-export function RespuestaPuerta({ dia, hilo = [] }: { dia: number; hilo?: MensajeHilo[] }) {
+export function RespuestaPuerta({ dia, hilo = [], soloLectura = false }: { dia: number; hilo?: MensajeHilo[]; soloLectura?: boolean }) {
   return (
     <>
       {hilo.length > 0 && <Contestaciones hilo={hilo} />}
-      <FormularioRespuesta dia={dia} />
+      {/* En la copia para siempre ya no se guardan notitas nuevas: se ve lo que hubo, sin formulario */}
+      {!soloLectura && <FormularioRespuesta dia={dia} />}
     </>
   );
 }

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "comprobar": "node scripts/comprobar-contenido.mjs",
-    "optimizar": "node scripts/optimizar-medios.mjs"
+    "optimizar": "node scripts/optimizar-medios.mjs",
+    "copiar-almacen": "node --env-file=.env.local scripts/copiar-almacen.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
